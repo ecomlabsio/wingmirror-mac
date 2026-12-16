@@ -1,16 +1,16 @@
 # Wingmirror
 
-Wingmirror is a free Mac app that brings your AI coding tasks into one window. When Claude Code or Codex pauses to ask a question or change a file, you can see what it needs, review the change and answer from the panel.
+Wingmirror is a free Mac app that shows your AI coding tasks in one window. When Claude Code or Codex needs permission to run a command or edit a file, you can review the request and approve or deny it there.
 
 [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
 
 ![Wingmirror showing four sample coding sessions with a request for approval and a question](docs/images/panel-attention.png)
 
-Use a window on any display, or tap the panel on a Corsair Xeneon Edge. A second screen is optional. The app is free and runs locally on Apple silicon Macs with macOS 14 or later.
+Use your usual screen and mouse or trackpad. For touch, you can put the panel on an optional [Corsair Xeneon Edge](docs/manual.md#corsair-xeneon-edge). Wingmirror runs on Apple silicon Macs with macOS 14 or later.
 
 ## Quick start
 
-Install a current Xcode or its matching Command Line Tools with the macOS SDK. For a first install, run these commands in Terminal from your projects folder.
+Wingmirror is available as source code only. To build it, install a current version of Xcode or the matching Command Line Tools with the macOS SDK. For a first install, run these commands in Terminal from your projects folder.
 
 ```sh
 git clone https://github.com/ecomlabsio/wingmirror-mac.git &&
@@ -21,7 +21,8 @@ open "$HOME/Applications/Wingmirror.app"
 
 1. Open the dotted **w** in the menu bar. Choose **Show Demo** to try a review with sample data. No account, agent or store is needed.
 2. Choose **Exit Demo**, open **Setup…** and use **Send Test** to check the panel.
-3. Read the settings changes for your agent before connecting it. Start a new local session. For Codex, [review and trust the hooks](https://wingmirror.app/docs/codex/).
+3. In Setup, review what will change and choose **Connect** for your coding tool. For Codex, [review and trust the hooks](docs/manual.md#2-trust-the-hooks-in-codex) before starting a new session.
+4. Start a local session in your coding tool and send a prompt. Look for its card on the **Agents** page.
 
 Already installed? Follow the [update instructions](https://wingmirror.app/docs/files/#updating).
 
@@ -29,13 +30,14 @@ Already installed? Follow the [update instructions](https://wingmirror.app/docs/
 
 - **Claude Code and Codex** can show local sessions and send requests for review.
 - **GitHub Copilot and Cursor** have experimental activity monitoring. Both still need verification with live sessions.
-- **Other tools** can post [status updates and messages](https://wingmirror.app/docs/other-agents/) over loopback. Optional widgets show pull requests, Mac performance and Shopify sales.
+- **Multiple-choice questions** need a tool that uses the optional [HTTP or MCP connection](docs/manual.md#other-agents). Connecting Claude Code or Codex alone enables permission requests.
+- **Widgets** can show messages, pull requests, Mac performance and Shopify sales.
 
 Treat panel decisions like terminal prompts. Approving a live request can run a real command. [Review local data, network access and permissions](https://wingmirror.app/docs/privacy/) before connecting tools.
 
 ## Known limits and support
 
-Changing pages closes an open review. Reopen it on the Agents page. Claude Code can report a weekly quota without a five-hour reading. [See all known limits](https://wingmirror.app/docs/status/) and [what’s planned for v1.1](docs/ROADMAP.md). The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1) is available separately for testing.
+Changing pages closes an open review. Reopen it on the Agents page. Claude Code can report a weekly quota without a five-hour reading. [See all known limits](https://wingmirror.app/docs/status/) and [what’s planned](docs/ROADMAP.md). The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start) is available separately for testing.
 
 - [Search the manual](https://wingmirror.app/docs/) or [read it offline](docs/manual.md).
 - [Troubleshoot a missing session](https://wingmirror.app/docs/troubleshooting/) or [report an issue](https://github.com/ecomlabsio/wingmirror-mac/issues). Use Show Demo for screenshots and redact private data.

@@ -1,6 +1,8 @@
 # Connecting coding agents
 
-Wingmirror has built-in connections for Claude Code, Codex, GitHub Copilot and Cursor. This page covers those four briefly, then three agents that have no connection of their own yet (Gemini CLI, OpenCode and Grok Build) and how to put them on the panel today with what the app already accepts. The [manual](manual.md#other-agents) is the reference for the built-in connections and for the HTTP addresses; this page does not repeat it.
+The stable app connects to Claude Code, Codex, GitHub Copilot and Cursor. This guide also covers manual setups for Gemini CLI, OpenCode and Grok Build through Wingmirror’s [local HTTP interface](manual.md#other-agents).
+
+The [separate v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1) adds Grok Build terminal status, local task reports from ChatGPT Dot and Grok Bot with saved instructions, and a Claude Duet shortcut. Open **Try the integrations** on the preview branch for setup guides. Quit the stable app before starting the preview. Both use the same settings and live port.
 
 The agents were chosen from those developers reported using in the [2026 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent) (read 17 Nov 2026). The survey lists Google's Antigravity and Gemini Code Assist, not Gemini CLI; Gemini CLI is covered because it has a documented hook system. Antigravity is not covered. Grok Build is not in the survey; it is included because its hooks are documented.
 
@@ -23,13 +25,13 @@ The agents were chosen from those developers reported using in the [2026 Stack O
 
 ## How much of this has been tried
 
-Only the Claude Code and Codex connections have been used with a real install; the manual’s [Status and known limits](manual.md#status-and-known-limits) says what was seen working.
+We’ve used the Claude Code and Codex connections with live sessions. See [Status and known limits](manual.md#status-and-known-limits) for current limitations.
 
-Everything else follows each tool's own documentation as read on 17 November 2026 (Cursor's on 18 November) and is untested:
+The checks below cover the stable app. The manual examples follow the tools’ documentation as read on 17 November 2026 (Cursor on 18 November).
 
 - **GitHub Copilot.** The built-in connection is written from GitHub's hooks reference and has not been run against a real Copilot install.
 - **Cursor.** The built-in connection is written from Cursor's hooks reference and from reading the code of an installed Cursor. No Cursor session was run with it.
-- **Gemini CLI, OpenCode and Grok Build.** None was run. Every snippet for them is marked untested. Where the documentation does not say something, the text says so and does not guess.
+- **Gemini CLI, OpenCode and Grok Build.** The manual connections in this guide have not been tested in those clients. The preview has a separate Grok Build connection.
 - **The MCP server** has not been tried with a real client, so every MCP command on this page is untested too, Claude Code's included.
 - **The bridge script** was run against a spare-port instance of the app with made-up events in the documented shapes: Approve, Deny, no answer, no match, and nothing listening. It was not run under any agent.
 
@@ -43,7 +45,7 @@ These tools change often. Check the linked page before relying on an event name 
 
 Three things to know about route 2:
 
-- Send `"reports_end": true` if the agent has a hook for a session ending. The card is then kept through the agent's silences until it reports `"ended": true`, or for a day without a word. Without it, a quiet session is dimmed after two minutes and removed after ten.
+- Send `"reports_end": true` if the agent has a hook for a session ending. The card stays until the agent reports `"ended": true` or a day passes without an update. Otherwise, a running, idle or completed card goes quiet after two minutes and disappears after ten. Waiting states can persist, so send a new state when the request is resolved.
 - `activity` (up to 120 characters) is the line on a running card that says what the session is doing. It stands until the next one is sent; an empty string, or any state but `running`, clears it.
 - A request through `/hooks/agent/<name>/permission` is badged **Advisory approval** on the panel, always. The app cannot tell whether the agent will obey the answer. Where the request comes from a hook the agent waits on, a Deny does block the call, but that is the hook's doing; keep the agent's own permission settings as the real guard.
 
@@ -60,7 +62,7 @@ Shell commands expand `$HOME`. In JSON and JSONC, replace `/Users/YOU/Applicatio
 
 ## Comparison
 
-"Documented" means the tool's documentation says so; none of the rows below Codex has been run.
+“Documented” means the tool’s reference describes the behaviour. See [what we’ve tried](#how-much-of-this-has-been-tried) for live and simulated checks.
 
 | Agent | Route today | Session card | Live activity | Approve / Deny on the panel | Model / context % |
 | --- | --- | --- | --- | --- | --- |
@@ -398,9 +400,11 @@ For notes and questions, add this entry to `~/.config/opencode/opencode.jsonc` a
 
 ## Grok Build
 
-The `grok` terminal agent. No connection is built for it and nothing here has been run.
+**Choose one connection.** For local status only, follow the Grok Build guide under **Try the integrations** in the [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1). It leaves approvals in the terminal. Grok Bot is a separate app.
 
-**On the panel:** a session card, working or idle; Deny for shell commands; with the MCP server, notes and questions. All documented, none run.
+**Stable app only.** The manual example below and the preview both use `~/.grok/hooks/wingmirror.json`. Never overwrite an existing file. Move a previous Wingmirror registration outside the hooks folder before switching. Keeping both active can duplicate events.
+
+The untested example below adds a session card and requests a panel decision for matching shell commands. Keep Grok Build’s own permission checks enabled.
 
 **Connect (untested).** Save [the bridge script](#the-bridge-script), then save as `~/.grok/hooks/wingmirror.json`:
 
@@ -458,9 +462,9 @@ None of this exists in the app. The details come from the documentation listed u
 
 **OpenCode (medium to large).** Copy a plugin into `~/.config/opencode/plugins/` and remove it again; no merging. The mapping would live in the plugin, which is a second language to ship against an API that has just been replaced, and possibly two versions to support. Unknown: which version most people run, the session event names, and whether `ctx.session.get` gives a model or context figure.
 
-**Grok Build (small).** One file of its own in `~/.grok/hooks/`, `/hooks/grok/*` paths with a camelCase mapping, and possibly the status line script: its documentation describes a status line command receiving `model.display_name` and `context_window.used_percentage`.
+**Grok Build.** The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1) implements local terminal status. Model and context figures remain open questions. Check whether a status line command receives a stable session ID before trying to associate figures with a card.
 
-**Cross-loading.** Cursor's documentation says it loads Claude Code's hooks from `~/.claude/settings.json` by default. Wingmirror's Claude Code hooks are HTTP hooks, and the code of the Cursor that was read (the editor 3.30.14 and the command line tool 2026.01.23) keeps only entries of type `prompt` or with a `command` when it converts that file, so they are dropped and a Cursor session is not also posted to `/hooks/claude/*`. That was read, not watched: to confirm it, run the app with `WINGMIRROR_CAPTURE_DIR` set while Cursor works and check that nothing arrives under `/hooks/claude/` with a `cursor_version` in it. Grok Build's documentation says it reads Claude Code's and Cursor's hook files; with the Cursor connection in place its sessions could be posted to `/hooks/cursor/*` and show as Cursor's. That has not been looked at, and is the thing to test before connecting Grok Build.
+**Imported hooks.** Grok Build can import hooks from Claude Code and Cursor. Check `/hooks` in a new Grok Build session for extra commands or HTTP hooks, especially if you see duplicate or mislabelled cards. Test with a harmless prompt and review the origin of each hook before changing any registration. We haven’t verified how every client handles imported hooks.
 
 ## Sources
 

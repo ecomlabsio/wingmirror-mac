@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -225,17 +225,19 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <li><strong>Touch.</strong> If the build was signed ad hoc and you use an Edge, <a href="/docs/install/#permissions-it-asks-for">check Input Monitoring</a>.</li>
 <li><strong>Connections.</strong> Review any request to update the Claude Code or Codex connection. If you accept the changes, choose <strong>Update</strong>. Check the menu for <strong>Connection Out of Date</strong> beside Copilot or Cursor.</li>
 <li><strong>Codex.</strong> Review changed hooks in <strong>Settings → Hooks</strong> or with <code>/hooks</code> in the terminal.</li>
-<li><strong>Verify the update.</strong> Check the version at the bottom of the Wingmirror menu, run <strong>Send Test</strong> in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.</li>
+<li><strong>Verify the update.</strong> Check the version on the <strong>Release Notes</strong> line in the Wingmirror menu, run <strong>Send Test</strong> in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.</li>
 </ol>
 <p>An update preserves your layout, logo, actions, widgets and rules. The stronger widget fingerprint in this version invalidates earlier custom widget permissions. Review the files and grant only the actions you still want under <strong>Widget Permissions</strong>.</p>
 <p><strong>Check for Updates…</strong> looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. Open <strong>Release Notes</strong> in the menu for known issues and planned upgrades. Wingmirror never installs updates itself.</p>
 <h2 id="removing-it">Removing it</h2>
+<p>If you’re keeping the preview, turn off <strong>Open at Login</strong> in the stable app, quit it and delete only <code>~/Applications/Wingmirror.app</code>. Keep your shared settings and connections.</p>
+<p>To remove Wingmirror completely, first disconnect any preview integrations in that version. Ask Dot and each Grok Bot you configured to forget the Wingmirror reporting instruction. Then follow these steps.</p>
 <ol>
 <li>Choose <strong>Disconnect Claude Code</strong>, <strong>Disconnect Codex</strong>, <strong>Disconnect GitHub Copilot</strong> and <strong>Disconnect Cursor</strong> in the menu, and disconnect each Shopify store under <strong>Shopify</strong>, which takes its secret out of the Keychain.</li>
 <li>If you added the MCP server to a client, remove the <code>wingmirror</code> server there.</li>
 <li>Untick <strong>Open at Login</strong>, then <strong>Quit Wingmirror</strong>.</li>
 <li>Delete the app.</li>
-<li>Delete what it kept:</li>
+<li>To remove saved layouts, actions, widgets and settings shared by both versions and reset Input Monitoring permission, run the following commands. Back up anything you need first.</li>
 </ol>
 <pre tabindex="0"><code>rm -r ~/Library/Application\ Support/Wingmirror
 defaults delete app.wingmirror.Wingmirror

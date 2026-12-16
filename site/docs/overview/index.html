@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wingmirror · Wingmirror docs</title>
-<meta name="description" content="What the panel shows: the agents page, approvals, the usage page, the look, the ambient page, widgets and pages, the System and Git widgets and the action grid, a Shopify store, touch and locking.">
+<meta name="description" content="Review Claude Code and Codex requests in one Mac window. Try sample tasks, arrange your panel and learn what the optional touchscreen adds.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/docs/overview/">
@@ -12,11 +12,11 @@
 <meta property="og:url" content="https://wingmirror.app/docs/overview/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Wingmirror · Wingmirror docs">
-<meta property="og:description" content="What the panel shows: the agents page, approvals, the usage page, the look, the ambient page, widgets and pages, the System and Git widgets and the action grid, a Shopify store, touch and locking.">
+<meta property="og:description" content="Review Claude Code and Codex requests in one Mac window. Try sample tasks, arrange your panel and learn what the optional touchscreen adds.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -189,19 +189,19 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Start</p>
 <article class="doc">
 <h1 id="top">Wingmirror</h1>
-<p>Wingmirror is a free Mac app that brings your AI coding tasks into one window. When Claude Code or Codex pauses to ask a question or change a file, you can see what it needs, review the change and answer from the panel.</p>
+<p>Wingmirror is a free Mac app that shows your AI coding tasks in one window. When Claude Code or Codex needs permission to run a command or edit a file, you can review the request and approve or deny it there.</p>
 <p><a href="https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1">Wingmirror v1.0.1</a> · <a href="/">Website</a> · <a href="/docs/">Documentation</a> · <a href="#quick-start">Quick start</a> · <a href="/docs/status/">Known limits</a> · <a href="/docs/roadmap/">Roadmap</a> · <a href="/docs/licence/#mit-licence">MIT licence</a></p>
 <figure class="strip">
 <div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
 <img src="/images/panel-attention.png" width="2560" height="720" alt="The Agents page with four sample sessions. One needs approval, one is waiting for a reply and two are working.">
 </div>
 </figure>
-<p>Claude Code and Codex can send permission requests to the panel. GitHub Copilot and Cursor show activity by default. Both of those integrations <a href="/docs/status/">still need testing with live sessions</a>. Other local agents can <a href="/docs/other-agents/">report over HTTP</a>.</p>
-<p>Use a window on any display with the mouse, or tap the panel on a Corsair Xeneon Edge. Wingmirror starts with <strong>Agents</strong> and <strong>Usage</strong> pages. You can <a href="/docs/arranging-the-panel/">arrange your own widgets</a> and optionally <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">show Shopify sales beside your sessions</a>.</p>
+<p><a href="/docs/approving/#questions-from-agents">Multiple-choice questions</a> need a tool that uses the optional <a href="/docs/other-agents/">HTTP or MCP connection</a>. GitHub Copilot and Cursor can show activity. Both <a href="/docs/status/">still need testing with live sessions</a>.</p>
+<p>Use a window on your usual screen with a mouse or trackpad. For touch, put the panel on an optional <a href="/docs/install/#corsair-xeneon-edge">Corsair Xeneon Edge</a>. Wingmirror starts with <strong>Agents</strong> and <strong>Usage</strong> pages. You can <a href="/docs/arranging-the-panel/">arrange your own widgets</a> and optionally <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">show Shopify sales beside your sessions</a>.</p>
 <p><strong>v1.0.1 · 16 December 2026.</strong> Build from source and choose <strong>Show Demo</strong> in the menu bar to try the panel with sample sessions and store figures. Open <strong>Wingmirror v1.0.1 Release Notes</strong> in the menu for current issues and planned upgrades.</p>
 <ul>
 <li><strong>Known issues.</strong> Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See <a href="/docs/status/">current limits</a>.</li>
-<li><strong>Up next.</strong> A Mac installer, progress reports from Dot and local session tracking for Grok Build. See the <a href="/docs/roadmap/">roadmap</a>.</li>
+<li><strong>Try the <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start">v1.1 preview</a>.</strong> Test local task reports from Dot and Grok Bot, Grok Build session tracking and app shortcuts. See <a href="/docs/roadmap/">what we’ve verified</a>.</li>
 </ul>
 <h2 id="quick-start">Quick start</h2>
 <p><strong>Build from source</strong> on an Apple silicon Mac running macOS 14 or later. Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. There is no prebuilt app to download yet.</p>
@@ -214,7 +214,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <li>Look for the dotted “w” in the Mac menu bar. <strong>Setup</strong> opens on first launch. Choose <strong>Setup…</strong> from the menu to reopen it.</li>
 <li>Use the mouse, or <a href="/docs/install/#permissions-it-asks-for">enable touch</a> on a Xeneon Edge. For touch, allow <strong>Input Monitoring</strong> and choose <strong>Reopen Wingmirror</strong>.</li>
 <li>On the <strong>Agents</strong> page, try <strong>Send Test</strong> from Setup. Answer the sample question within a minute and check that Setup says <strong>Answered on the panel</strong>. The test runs no commands and needs no agent or store.</li>
-<li>Review the <a href="/docs/install/#the-setup-window">settings changes</a> beside your agent, then choose <strong>Connect</strong>. For Codex, <a href="/docs/codex/#2-trust-the-hooks-in-codex">review the hooks</a> in <strong>Settings → Hooks</strong> or with <code>/hooks</code> in the terminal.</li>
+<li>Review the <a href="/docs/install/#the-setup-window">settings changes</a> beside your agent, then choose <strong>Connect</strong>. For Codex, <a href="/docs/codex/#2-trust-the-hooks-in-codex">review and trust the hooks</a> in <strong>Settings → Hooks</strong> or with <code>/hooks</code> in the terminal before starting a session.</li>
 <li>Open a new local session and send a prompt. Look for its card and a recent <strong>Last event</strong> in Setup. If either is missing, see <a href="/docs/troubleshooting/#sessions-that-are-missing-or-incomplete">Sessions that are missing or incomplete</a>.</li>
 </ol>
 <p>To read file changes before approving them, choose <strong>Edit</strong>, select <strong>Agents</strong>, turn off <strong>Approve edits from the card</strong> and choose <strong>Done</strong>. Review oversized changes in the originating client.</p>
@@ -256,10 +256,10 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 </div>
 </figure>
 <h3 id="the-usage-page">The usage page</h3>
-<p>Claude Code's five-hour and weekly quota as rings (in the accent colour from 90%), today's token totals, and a timeline with one bar per session marking the moments it needed you. The sessions in this picture are a few seconds old, so their bars are still empty.</p>
+<p>Claude Code's five-hour and weekly quota as rings (in the accent colour from 90%), today’s estimated Claude Code tokens, and a timeline with one bar per session marking the moments it needed you. The sessions in this picture are a few seconds old, so their bars are still empty.</p>
 <figure class="strip">
 <div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
-<img src="/images/usage.png" width="2560" height="720" loading="lazy" alt="The usage page: quota rings, today&#x27;s token totals and the activity timeline">
+<img src="/images/usage.png" width="2560" height="720" loading="lazy" alt="The usage page: quota rings, today’s estimated Claude Code tokens and the activity timeline">
 </div>
 </figure>
 <p>Claude Code reports each quota window separately through its <a href="https://code.claude.com/docs/en/statusline">status line</a> on eligible plans. The rings show the percentage used. Token totals are an estimate read from Claude Code's transcripts on this Mac.</p>

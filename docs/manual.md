@@ -1,19 +1,19 @@
 # Wingmirror
 
-Wingmirror is a free Mac app that brings your AI coding tasks into one window. When Claude Code or Codex pauses to ask a question or change a file, you can see what it needs, review the change and answer from the panel.
+Wingmirror is a free Mac app that shows your AI coding tasks in one window. When Claude Code or Codex needs permission to run a command or edit a file, you can review the request and approve or deny it there.
 
 [Wingmirror v1.0.1](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1) · [Website](https://wingmirror.app/) · [Documentation](https://wingmirror.app/docs/) · [Quick start](#quick-start) · [Known limits](#status-and-known-limits) · [Roadmap](ROADMAP.md) · [MIT licence](../LICENSE)
 
 ![The Agents page with four sample sessions. One needs approval, one is waiting for a reply and two are working.](images/panel-attention.png)
 
-Claude Code and Codex can send permission requests to the panel. GitHub Copilot and Cursor show activity by default. Both of those integrations [still need testing with live sessions](#status-and-known-limits). Other local agents can [report over HTTP](#other-agents).
+[Multiple-choice questions](#questions-from-agents) need a tool that uses the optional [HTTP or MCP connection](#other-agents). GitHub Copilot and Cursor can show activity. Both [still need testing with live sessions](#status-and-known-limits).
 
-Use a window on any display with the mouse, or tap the panel on a Corsair Xeneon Edge. Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
+Use a window on your usual screen with a mouse or trackpad. For touch, put the panel on an optional [Corsair Xeneon Edge](#corsair-xeneon-edge). Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
 
 **v1.0.1 · 16 December 2026.** Build from source and choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open **Wingmirror v1.0.1 Release Notes** in the menu for current issues and planned upgrades.
 
 - **Known issues.** Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See [current limits](#status-and-known-limits).
-- **Up next.** A Mac installer, progress reports from Dot and local session tracking for Grok Build. See the [roadmap](ROADMAP.md).
+- **Try the [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start).** Test local task reports from Dot and Grok Bot, Grok Build session tracking and app shortcuts. See [what we’ve verified](ROADMAP.md).
 
 ## Quick start
 
@@ -31,7 +31,7 @@ open "$HOME/Applications/Wingmirror.app"
 1. Look for the dotted “w” in the Mac menu bar. **Setup** opens on first launch. Choose **Setup…** from the menu to reopen it.
 2. Use the mouse, or [enable touch](#permissions-it-asks-for) on a Xeneon Edge. For touch, allow **Input Monitoring** and choose **Reopen Wingmirror**.
 3. On the **Agents** page, try **Send Test** from Setup. Answer the sample question within a minute and check that Setup says **Answered on the panel**. The test runs no commands and needs no agent or store.
-4. Review the [settings changes](#the-setup-window) beside your agent, then choose **Connect**. For Codex, [review the hooks](#2-trust-the-hooks-in-codex) in **Settings → Hooks** or with `/hooks` in the terminal.
+4. Review the [settings changes](#the-setup-window) beside your agent, then choose **Connect**. For Codex, [review and trust the hooks](#2-trust-the-hooks-in-codex) in **Settings → Hooks** or with `/hooks` in the terminal before starting a session.
 5. Open a new local session and send a prompt. Look for its card and a recent **Last event** in Setup. If either is missing, see [Sessions that are missing or incomplete](#sessions-that-are-missing-or-incomplete).
 
 To read file changes before approving them, choose **Edit**, select **Agents**, turn off **Approve edits from the card** and choose **Done**. Review oversized changes in the originating client.
@@ -99,9 +99,9 @@ A permission request appears on the session's card with **Approve**, **Deny** an
 
 ### The usage page
 
-Claude Code's five-hour and weekly quota as rings (in the accent colour from 90%), today's token totals, and a timeline with one bar per session marking the moments it needed you. The sessions in this picture are a few seconds old, so their bars are still empty.
+Claude Code's five-hour and weekly quota as rings (in the accent colour from 90%), today’s estimated Claude Code tokens, and a timeline with one bar per session marking the moments it needed you. The sessions in this picture are a few seconds old, so their bars are still empty.
 
-![The usage page: quota rings, today's token totals and the activity timeline](images/usage.png)
+![The usage page: quota rings, today’s estimated Claude Code tokens and the activity timeline](images/usage.png)
 
 Claude Code reports each quota window separately through its [status line](https://code.claude.com/docs/en/statusline) on eligible plans. The rings show the percentage used. Token totals are an estimate read from Claude Code's transcripts on this Mac.
 
@@ -188,7 +188,7 @@ What needs the Edge:
 - **Brightness, blanking, sleep and Reset Picture**, and the two rules that dim and wake the panel. The menu's **Display** group says "Brightness, blanking and sleep need a Xeneon Edge", and the **Display** screen of the settings area says the same in place of its controls. The Panel widget, if it is on a page, says "Controls unavailable".
 - With an Edge attached and the panel on some other display, those controls still act on the Edge, and the menu says so above them. Blanking then also covers the panel where it is, as it does on the Edge, until a click or **Wake Panel**.
 
-No display other than the Edge has had the panel on it in front of a person: this is checked by tests and by pictures drawn off screen, as [Status and known limits](#status-and-known-limits) says.
+We’ve checked other screen sizes with automated tests and screenshots. See [what we’ve tested on hardware](#status-and-known-limits).
 
 ## Install
 
@@ -539,7 +539,7 @@ With the app not running, Cursor behaves as if nothing were installed.
 
 ## Other agents
 
-[docs/integrations.md](integrations.md) has worked examples for Gemini CLI, OpenCode and Grok Build, none of them tried against a real install.
+The [integration examples](integrations.md) for Gemini CLI, OpenCode and Grok Build are untested scripts for the stable app. The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start) has a separate built-in Grok Build connection.
 
 Anything that can make an HTTP request can put a session on the panel, ask for a decision, post a note or ask a question. None of this needs setting up in the app. The four addresses:
 
@@ -686,7 +686,7 @@ Sizes are in the editor's cells, columns by rows. "Least" is the smallest a widg
 | System | The Mac's processor and memory use, with the last two minutes as lines, free disk space, the battery, load and uptime | 6 × 4, 8 × 4, 6 × 8, 8 × 8 | 4 × 3 | Show the last two minutes (on). Show disk space (on). Show the battery (on). |
 | Git | For each repository a Claude Code session is working in: the branch, how far ahead and behind it is, what is staged, changed and new, the last commit and, if switched on, the branch's pull request with its checks | 8 × 4, 12 × 4, 8 × 8, 12 × 8, 24 × 4 | 6 × 3 | Hide clean repositories (off) |
 | Quota | Claude Code's five-hour and weekly quota as rings | 6 × 8, 8 × 8, 8 × 4, 12 × 4 | 6 × 4 | None |
-| Tokens | Today's input, output and cache-read totals | 6 × 8, 8 × 8, 6 × 4, 8 × 4 | 4 × 4 | None |
+| Tokens | Estimated Claude Code input, output and cache-read tokens for today on this Mac | 6 × 8, 8 × 8, 6 × 4, 8 × 4 | 4 × 4 | None |
 | Activity | The day's timeline, one bar per session | 10 × 8, 12 × 8, 16 × 8, 24 × 8, 12 × 4, 16 × 4 | 8 × 4 | None |
 | Shopify | A connected store's total sales for today, the last seven days or the last thirty, chosen on the widget itself, with the change against the span before; a line of sales against the period before; the top three products; and orders, sessions, conversion and the average order, each with a small line. See [Shopify](#shopify). | 24 × 8, 12 × 8, 16 × 8, 8 × 8, 6 × 8, 24 × 4, 12 × 4, 8 × 4, 4 × 4 | 4 × 4 | Draw the period before (on). Orders (on). Sessions (on). Conversion (on). Average order (on). A small line under each figure (on). Top products (on). |
 | Figures | Your own figures for today or the last seven days: what you answered on the panel, what was answered in the terminal or ran out unanswered, the sessions heard from, how long an answer typically took, an estimate of the time the panel saved, and a bar for each of the last fourteen days | 6 × 4, 8 × 4, 12 × 4, 6 × 8, 8 × 8 | 4 × 4 | Period: Today or 7 days (Today). Answered on the panel (on). Answered in the terminal (on). Sessions (on). Time saved, an estimate (on). Typical time to answer (on). Show the last 14 days (on). |
@@ -1138,8 +1138,9 @@ Eight kinds of line ask before they act, because one click cannot take them back
 | Open at Login | Shown when running as an app. |
 | Setup… | The setup window. |
 | Show Demo | Opens a temporary panel with sample sessions and figures. See [Recording a demo](#recording-a-demo). |
-| Check for Updates… | Asks GitHub for the latest release. |
-| Wingmirror *version* · bus on 127.0.0.1:7317 | The version, and the address the app listens on. |
+| Wingmirror v1.0.1 Release Notes | Shows the running version in the menu. Opens the website’s stable release notes. |
+| Check for Updates… | Asks GitHub for the latest stable release. |
+| Bus on 127.0.0.1:7317 | The local address Wingmirror listens on. |
 | Quit Wingmirror | Lights the panel again if it was blanked, and hands touch back. |
 
 ### Recording a demo
@@ -1234,7 +1235,7 @@ The script reopens the menu app if it was running at the destination. The final 
 1. **Touch.** If the build was signed ad hoc and you use an Edge, [check Input Monitoring](#permissions-it-asks-for).
 2. **Connections.** Review any request to update the Claude Code or Codex connection. If you accept the changes, choose **Update**. Check the menu for **Connection Out of Date** beside Copilot or Cursor.
 3. **Codex.** Review changed hooks in **Settings → Hooks** or with `/hooks` in the terminal.
-4. **Verify the update.** Check the version at the bottom of the Wingmirror menu, run **Send Test** in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.
+4. **Verify the update.** Check the version on the **Release Notes** line in the Wingmirror menu, run **Send Test** in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.
 
 An update preserves your layout, logo, actions, widgets and rules. The stronger widget fingerprint in this version invalidates earlier custom widget permissions. Review the files and grant only the actions you still want under **Widget Permissions**.
 
@@ -1242,11 +1243,15 @@ An update preserves your layout, logo, actions, widgets and rules. The stronger 
 
 ### Removing it
 
+If you’re keeping the preview, turn off **Open at Login** in the stable app, quit it and delete only `~/Applications/Wingmirror.app`. Keep your shared settings and connections.
+
+To remove Wingmirror completely, first disconnect any preview integrations in that version. Ask Dot and each Grok Bot you configured to forget the Wingmirror reporting instruction. Then follow these steps.
+
 1. Choose **Disconnect Claude Code**, **Disconnect Codex**, **Disconnect GitHub Copilot** and **Disconnect Cursor** in the menu, and disconnect each Shopify store under **Shopify**, which takes its secret out of the Keychain.
 2. If you added the MCP server to a client, remove the `wingmirror` server there.
 3. Untick **Open at Login**, then **Quit Wingmirror**.
 4. Delete the app.
-5. Delete what it kept:
+5. To remove saved layouts, actions, widgets and settings shared by both versions and reset Input Monitoring permission, run the following commands. Back up anything you need first.
 
 ```
 rm -r ~/Library/Application\ Support/Wingmirror
@@ -1694,7 +1699,7 @@ log show --last 10m --predicate 'subsystem == "app.wingmirror.Wingmirror"'
 
 **Git says “Repository not found” or asks for credentials.** Check the HTTPS address against [the source instructions](#from-source). Cloning a public repository over HTTPS requires no GitHub sign-in. If Git asks for a password, cancel and check whether your Git configuration rewrites GitHub URLs.
 
-**Git says the destination already exists.** If the existing `wingmirror` folder is your checkout, open it in Terminal and follow [Updating](#updating). Otherwise choose a different parent folder for the clone.
+**Git says the destination already exists.** If the existing `wingmirror-mac` folder is your checkout, open it in Terminal and follow [Updating](#updating). Otherwise choose a different parent folder for the clone.
 
 **The build cannot find Swift, the SDK or a SwiftUI method.** Check `swift --version` and `xcrun --sdk macosx --show-sdk-version` in Terminal. If either fails or the selected SDK is old, check the active developer tools with `xcode-select --print-path` and use a current [Xcode toolchain](#building-from-source).
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-You can [build Wingmirror from source](manual.md#from-source) today. See [known limits](manual.md#status-and-known-limits) for what works on the panel and what still needs testing.
+[Wingmirror v1.0.1](https://github.com/ecomlabsio/wingmirror-mac) is the stable version. The stable app and the v1.1 preview are available as source code only. See [how to build the stable app](manual.md#from-source) and [known limits](manual.md#status-and-known-limits).
 
 ## Up next
 
@@ -10,14 +10,12 @@ You can [build Wingmirror from source](manual.md#from-source) today. See [known 
 
 ## Try the v1.1 preview
 
-The [separate preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1) is ready for feedback. Quit the stable app before opening it.
+Quit the stable app before opening the [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start). The two versions share settings. Approvals stay in the original apps.
 
-- **Grok Build** shows when a local terminal session is working or idle.
-- **ChatGPT Dot** can send progress to Messages when a task runs the local skill on your Mac.
-- **Grok Bot and Claude Duet** have launch buttons. Local tasks can send individual updates. Cloud conversations stay outside Wingmirror.
-
-We’ve tested sample events. We still need to check these connections with live accounts. Approvals stay in the original apps.
+- **ChatGPT Dot and Grok Bot.** We saved an instruction in Dot and the primary Grok Bot on one Mac. Each then reported one local task as **Running** and **Done** without a reminder. Updates depend on the assistant following the instruction and may need your approval. Wingmirror cannot monitor cloud chats.
+- **Grok Build.** We saw a live terminal session appear as idle. We tested the other states in simulations. We still need to run a full task and close the session on a live account.
+- **Claude Duet.** The preview includes an optional shortcut. We haven’t tested a handoff with a live account.
 
 ## Ideas for later
 
-We’re exploring a sleep timer, a store picker for Shopify widgets and more [coding agent connections](integrations.md). These ideas have no release date yet.
+You can already [schedule sleep for the Edge](manual.md#sleeping-on-a-schedule-or-after-idle-time) by editing a file. We’re exploring a menu for those settings, a store picker for Shopify widgets and more [coding agent connections](integrations.md). These ideas have no release date yet.

@@ -113,7 +113,8 @@ def destination(link, source, anchor):
     if parsed.scheme == "https" and parsed.hostname and anchor:
         if parsed.hostname in ("github.com", "www.github.com", "raw.githubusercontent.com",
                                "api.github.com", "codeload.github.com") and re.match(
-                r"^/(?:repos/)?ecomlabsio/wingmirror\b", unquote(parsed.path), re.I) and link not in (SOURCE, RELEASE, ISSUES, PREVIEW):
+                r"^/(?:repos/)?ecomlabsio/wingmirror\b", unquote(parsed.path), re.I) and link not in (
+                    SOURCE, RELEASE, ISSUES, PREVIEW, PREVIEW + "#quick-start"):
             raise ValueError(f"link to the source repository at {SOURCE}")
         if parsed.hostname not in ("wingmirror.app", "www.wingmirror.app"):
             return None

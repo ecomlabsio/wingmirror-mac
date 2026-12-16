@@ -154,7 +154,7 @@
       viewer.classList.add('desk-view');
       stage.setAttribute('aria-label', 'Desk setup');
       document.getElementById('viewer-name').textContent = 'Corsair Xeneon Edge';
-      document.getElementById('viewer-caption').textContent = 'Mockup with the Wingmirror demo screen.';
+      document.getElementById('viewer-caption').textContent = 'Desk mockup with Wingmirror in demo mode. This touchscreen is optional.';
       viewer.showModal();
     });
   }
