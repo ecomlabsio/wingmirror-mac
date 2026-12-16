@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Installs Grok Build's terminal status hooks on request. Grok loads each JSON file in
@@ -43,12 +44,18 @@ public struct GrokInstaller {
         }
     }
 
-    static let events = ["SessionStart", "UserPromptSubmit", "PostToolUse", "PostToolUseFailure", "Stop", "StopFailure", "SessionEnd"]
+    private static let firstPreviewEvents = ["SessionStart", "UserPromptSubmit", "PostToolUse", "PostToolUseFailure", "Stop", "StopFailure", "SessionEnd"]
+    private static let firstPreviewSHA256 = "e5ad5f295c2193ef2897d46f5b5c2f5b5dff6bb5c5cc99131aade9e57dbb093a"
+    static let events = firstPreviewEvents + ["StopCancelled", "Notification"]
 
-    private func registration() throws -> Data {
+    private func registration(_ events: [String] = GrokInstaller.events) throws -> Data {
         let command = "/bin/sh '" + scriptURL.path.replacingOccurrences(of: "'", with: "'\\''") + "'"
         let item: [String: Any] = ["type": "command", "command": command, "timeout": 2]
-        let hooks = Dictionary(uniqueKeysWithValues: Self.events.map { ($0, [["hooks": [item]]]) })
+        let hooks = Dictionary(uniqueKeysWithValues: events.map { event in
+            var group: [String: Any] = ["hooks": [item]]
+            if event == "Notification" { group["matcher"] = "idle_prompt" }
+            return (event, [group])
+        })
         var bytes = try JSONSerialization.data(withJSONObject: ["hooks": hooks], options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
         bytes.append(0x0a)
         return bytes
@@ -62,24 +69,45 @@ public struct GrokInstaller {
 
     /// A manual bridge from the original setup guide may already use this filename.
     /// Treat differing contents and symlinks as user files, even on disconnect.
-    private func ours(_ url: URL, _ expected: Data) throws -> Bool {
+    private func ownedBytes(_ url: URL, _ expected: Data) throws -> Data? {
         let files = FileManager.default
         // A redirected hooks folder may be shared with a different account or project.
         if (try? files.destinationOfSymbolicLink(atPath: folder.path)) != nil { throw Problem.redirectedFolder(folder) }
         if (try? files.destinationOfSymbolicLink(atPath: url.path)) != nil { throw Problem.protected(url) }
-        guard files.fileExists(atPath: url.path) else { return false }
+        guard files.fileExists(atPath: url.path) else { return nil }
         // URL resource values can retain a previous size after an edit or a restore.
         // Always inspect the current file before deciding whether we own it.
         let info = try files.attributesOfItem(atPath: url.path)
-        guard info[.type] as? FileAttributeType == .typeRegular, info[.size] as? Int == expected.count,
-              try Data(contentsOf: url) == expected
-        else { throw Problem.protected(url) }
-        return true
+        guard info[.type] as? FileAttributeType == .typeRegular, let size = info[.size] as? Int,
+              size <= max(expected.count, 1177) else { throw Problem.protected(url) }
+        let bytes = try Data(contentsOf: url)
+        if bytes == expected { return bytes }
+        // Only the exact original preview files are eligible for migration. The
+        // registration includes the user's own shell-quoted absolute helper path.
+        if url == hooksURL {
+            if bytes == (try registration(Self.firstPreviewEvents)) { return bytes }
+        } else if bytes.count == 1177,
+                  SHA256.hash(data: bytes).map({ String(format: "%02x", $0) }).joined() == Self.firstPreviewSHA256 {
+            return bytes
+        }
+        throw Problem.protected(url)
     }
 
     public func status() -> (installed: Bool, current: Bool) {
-        let installed = (try? ours(hooksURL, registration())) == true
-        return (installed, installed && (try? ours(scriptURL, script())) == true)
+        guard let hooks = try? registration(), let registered = try? ownedBytes(hooksURL, hooks) else { return (false, false) }
+        guard registered == hooks, let helper = try? script() else { return (true, false) }
+        return (true, (try? ownedBytes(scriptURL, helper)) == helper)
+    }
+
+    private func write(_ bytes: Data, to url: URL, replacing previous: Data?) throws {
+        if bytes == previous { return }
+        if let previous {
+            // Recheck after duplicate detection in case a user edited the file.
+            guard try ownedBytes(url, bytes) == previous else { throw Problem.protected(url) }
+            try bytes.write(to: url, options: .atomic)
+        } else {
+            try bytes.write(to: url, options: .withoutOverwriting)
+        }
     }
 
     private func checkForDuplicates() throws {
@@ -110,15 +138,18 @@ public struct GrokInstaller {
         var isDirectory: ObjCBool = false
         guard files.fileExists(atPath: home.path, isDirectory: &isDirectory), isDirectory.boolValue else { throw Problem.missingHome }
         let hooks = try registration(), helper = try script()
-        let registered = try ours(hooksURL, hooks), hasScript = try ours(scriptURL, helper)
-        if registered && hasScript { return false }
+        let registered = try ownedBytes(hooksURL, hooks), oldHelper = try ownedBytes(scriptURL, helper)
+        if registered == hooks && oldHelper == helper { return false }
         try checkForDuplicates()
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
-        if !hasScript { try helper.write(to: scriptURL, options: .withoutOverwriting) }
+        try write(helper, to: scriptURL, replacing: oldHelper)
         do {
-            if !registered { try hooks.write(to: hooksURL, options: .withoutOverwriting) }
+            try write(hooks, to: hooksURL, replacing: registered)
         } catch {
-            if !hasScript, (try? ours(scriptURL, helper)) == true { try? files.removeItem(at: scriptURL) }
+            if oldHelper != helper, (try? ownedBytes(scriptURL, helper)) == helper {
+                if let oldHelper { try? oldHelper.write(to: scriptURL, options: .atomic) }
+                else { try? files.removeItem(at: scriptURL) }
+            }
             throw error
         }
         return true
@@ -126,10 +157,10 @@ public struct GrokInstaller {
 
     @discardableResult
     public func uninstall() throws -> Bool {
-        guard try ours(hooksURL, registration()) else { return false }
+        guard try ownedBytes(hooksURL, registration()) != nil else { return false }
         let files = FileManager.default
         try files.removeItem(at: hooksURL)
-        if (try? ours(scriptURL, script())) == true { try files.removeItem(at: scriptURL) }
+        if (try? ownedBytes(scriptURL, script())) != nil { try files.removeItem(at: scriptURL) }
         return true
     }
 }

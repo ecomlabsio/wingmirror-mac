@@ -4,32 +4,33 @@
 
 ## Connect
 
-1. Start the `grok` terminal client on the Mac running Wingmirror and finish its setup.
+1. Install [Grok Build](https://docs.grok.com/build/overview) on the Mac running Wingmirror. Run `grok login --oauth` and finish sign-in in the browser.
 2. In Wingmirror’s menu choose **Grok Build (preview)**, then **Connect Grok Build**. You can also use the Grok Build row in **Setup**. If you installed an earlier manual bridge, move its registration out of the hooks folder first.
-3. Restart Grok Build. Open `/hooks` and check for a single Wingmirror status command per event. Grok Build can also load Claude Code and Cursor hooks. Check for duplicates before trying a real project.
-4. Open a scratch folder and ask Grok Build a harmless question. The Agents card should show the folder, change to running, then return to idle. Exit the session and check that the card disappears. Wingmirror’s Setup row shows when it received its last event.
+3. Start a fresh `grok` session in an empty folder you control. Review any folder trust prompt carefully. Trust can enable other tools and project instructions too. Check `/hooks` for one Wingmirror status command per event. Grok can also import Claude Code and Cursor hooks. Review any duplicates before continuing.
+4. Ask “What is 12 times 7? Answer without using tools.” The Agents card should show the folder, change to running, then return to idle. Exit the session and check that the card disappears. Wingmirror’s Setup row shows when it received its last event.
 
-If the row is missing, check that you have the terminal client. The Grok Bot app alone cannot provide these hooks. For a custom install, run the following in Terminal after Grok Build has created `~/.grok`. Run this from the preview checkout. Change the app path if you installed Wingmirror elsewhere.
+If the row is missing, check that you have the terminal client. The Grok Bot app alone cannot provide these hooks. For a custom install, run the following in Terminal after Grok Build has created `~/.grok`. Change the app path if you installed Wingmirror elsewhere.
 
 ```sh
-app="$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror"
+app="$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"
 "$app" hooks install grok
 "$app" hooks status grok
 ```
 
 ## What reaches the panel
 
-Wingmirror installs `~/.grok/hooks/wingmirror.json` and `~/.grok/hooks/wingmirror-grok-build.sh`. The helper sends only the event name, session ID and workspace root to the Wingmirror server on this Mac. It discards its standard input, including prompts and tool arguments. It returns no decision and always exits successfully, even when the panel is closed. Approvals stay in Grok Build.
+Wingmirror installs `~/.grok/hooks/wingmirror.json` and `~/.grok/hooks/wingmirror-grok-build.sh`. The helper sends only the event name, session ID and workspace root to the Wingmirror server on this Mac. It checks for a child session marker and discards the input. It never forwards prompts or tool arguments. It returns no decision and always exits successfully, even when the panel is closed. Approvals stay in Grok Build.
 
 | Grok Build event | Wingmirror card |
 | --- | --- |
 | SessionStart | Idle |
 | UserPromptSubmit | Running |
 | PostToolUse or PostToolUseFailure | Running |
-| Stop or StopFailure | Idle |
+| Stop, StopFailure or StopCancelled | Idle |
+| Notification matching `idle_prompt` | Idle if the stop was missed |
 | SessionEnd | Removed |
 
-An idle card means the turn stopped. It does not say whether the task succeeded. The preview has no model, quota, context or live tool details. There is no heartbeat. After two minutes of silence a card becomes quiet, and after ten it disappears. The next event brings it back.
+An idle card means the turn stopped. It does not say whether the task succeeded. The preview has no model, quota, context or live tool details. There is no heartbeat. After two minutes of silence a card becomes quiet, and after ten it disappears. The next event brings it back. A late event from an interrupted turn can briefly change the status of a newer turn. Check the terminal if the card looks out of date.
 
 ## Disconnect
 

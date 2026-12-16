@@ -23,6 +23,7 @@ final class GrokInstallerTests: XCTestCase {
         let data = try Data(contentsOf: installer.hooksURL)
         let file = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let events = try XCTUnwrap(file["hooks"] as? [String: [[String: Any]]])
+        XCTAssertEqual(events["Notification"]?.first?["matcher"] as? String, "idle_prompt")
         return try events.mapValues { groups in
             XCTAssertEqual(groups.count, 1)
             let hooks = try XCTUnwrap(groups.first?["hooks"] as? [[String: Any]])
@@ -49,7 +50,7 @@ final class GrokInstallerTests: XCTestCase {
         XCTAssertTrue(installer.status().current)
         XCTAssertFalse(try installer.install())
         let events = try commands()
-        XCTAssertEqual(Set(events.keys), ["SessionStart", "SessionEnd", "UserPromptSubmit", "PostToolUse", "PostToolUseFailure", "Stop", "StopFailure"])
+        XCTAssertEqual(Set(events.keys), ["SessionStart", "SessionEnd", "UserPromptSubmit", "PostToolUse", "PostToolUseFailure", "Stop", "StopFailure", "StopCancelled", "Notification"])
         XCTAssertEqual(Set(events.values).count, 1)
         try files.removeItem(at: installer.scriptURL)
         XCTAssertFalse(installer.status().current)
@@ -111,7 +112,8 @@ final class GrokInstallerTests: XCTestCase {
 
     private let workspace = #"/tmp/owner's "sandbox" \ project"#
 
-    private func run(_ command: String, _ event: String, port: String, id: String = "a1") throws {
+    private func run(_ command: String, _ event: String, port: String, id: String = "a1",
+                     payload: String = #"{"prompt":"private example","toolInput":{"command":"do not send"}}"#) throws {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/sh")
         task.arguments = ["-c", command]
@@ -122,7 +124,7 @@ final class GrokInstallerTests: XCTestCase {
         task.standardOutput = output
         task.standardError = output
         try task.run()
-        input.fileHandleForWriting.write(Data(#"{"prompt":"private example","toolInput":{"command":"do not send"}}"#.utf8))
+        input.fileHandleForWriting.write(Data(payload.utf8))
         input.fileHandleForWriting.closeFile()
         task.waitUntilExit()
         XCTAssertEqual(task.terminationStatus, 0)
@@ -190,6 +192,27 @@ final class GrokInstallerTests: XCTestCase {
         try fire("SessionEnd", "b2")
         try run(try XCTUnwrap(entries["Stop"]), "PreToolUse", port: port)
         try run(try XCTUnwrap(entries["Stop"]), "Stop", port: port, id: "")
+        rows = try await read()
+        XCTAssertTrue(rows.isEmpty)
+
+        // A real CLI may use a different spelling in the environment from its JSON key.
+        let states = [
+            ("SessionStart", "session_start", "idle"), ("UserPromptSubmit", "user_prompt_submit", "running"),
+            ("StopCancelled", "stop_cancelled", "idle"), ("PostToolUse", "post_tool_use", "running"),
+            ("StopFailure", "stop_failure", "idle"), ("PostToolUseFailure", "post_tool_use_failure", "running"),
+            ("Notification", "notification", "idle"), ("UserPromptSubmit", "user_prompt_submit", "running"),
+            ("Stop", "stop", "idle")
+        ]
+        for (key, event, state) in states {
+            try run(try XCTUnwrap(entries[key]), event, port: port)
+            rows = try await read()
+            XCTAssertEqual(rows, ["grok-build/a1": state], event)
+        }
+        let end = try XCTUnwrap(entries["SessionEnd"])
+        try run(end, "session_end", port: port, payload: #"{"subagentType":"worker"}"#)
+        rows = try await read()
+        XCTAssertEqual(rows, ["grok-build/a1": "idle"], "A child must not remove its parent")
+        try run(end, "session_end", port: port)
         rows = try await read()
         XCTAssertTrue(rows.isEmpty)
     }

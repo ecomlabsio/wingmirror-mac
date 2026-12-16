@@ -2004,7 +2004,7 @@ public final class Bus: @unchecked Sendable {
                 let id = "grok-build/" + external
                 let state: String
                 switch body["hookEventName"] as? String {
-                case "SessionStart", "Stop", "StopFailure": state = "idle"
+                case "SessionStart", "Stop", "StopFailure", "StopCancelled": state = "idle"
                 case "UserPromptSubmit", "PostToolUse", "PostToolUseFailure": state = "running"
                 case "SessionEnd":
                     heard("grok-build")
