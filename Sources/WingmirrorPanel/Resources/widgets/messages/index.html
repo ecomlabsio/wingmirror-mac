@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Messages</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; }
+  /* The top line: the widget's name and how many messages there are. With more than one
+     message it is as tall as a button, and holds the way to the rest and Clear all. */
+  header { flex: none; box-sizing: border-box; min-width: 0; padding: 0 0 0 20px; display: flex; align-items: center; gap: 12px; overflow: hidden; }
+  header .wm-label { flex: none; }
+  header .count { flex: none; font-size: 30px; line-height: 1; color: var(--wm-muted); }
+  header .fill { flex: 1 1 0; min-width: 0; }
+  header.thin { padding: 14px 20px 0; }
+  /* On a card of its own the widget has an edge, and the buttons stand clear of its corner. */
+  [data-surface="cards"] header { padding-right: 10px; }
+  [data-surface="cards"] header.thin { padding: 16px 24px 0; }
+  header .wm-button { flex: none; height: 96px; padding: 0 22px; font-size: 30px; white-space: nowrap; }
+  .list { flex: none; display: grid; align-content: start; }
+  .card { box-sizing: border-box; min-width: 0; min-height: 0; display: flex; overflow: hidden;
+          border: 1px solid var(--wm-line); border-radius: var(--wm-radius); }
+  .body { flex: 1 1 auto; min-width: 0; padding: 0 18px 0 20px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .body:active { background: var(--wm-surface); }
+  .parts { display: flex; flex-direction: column; min-width: 0; }
+  .head { display: flex; align-items: baseline; gap: 14px; min-width: 0; white-space: nowrap; line-height: 26px; }
+  .agent { flex: 0 1 auto; min-width: 0; font-size: 24px; line-height: 26px; overflow: hidden; text-overflow: ellipsis; }
+  .age { flex: none; margin-left: auto; font-size: 22px; line-height: 26px; color: var(--wm-dim); }
+  .title { flex: 1 1 auto; min-width: 0; font-size: 30px; font-weight: 600; line-height: 36px; white-space: normal; overflow: hidden; overflow-wrap: anywhere;
+           display: -webkit-box; -webkit-box-orient: vertical; }
+  .head .age { align-self: flex-start; line-height: 36px; }
+  .agent + .age { align-self: auto; line-height: 26px; }
+  .text { font-size: 26px; line-height: 32px; color: var(--wm-muted); white-space: pre-line; overflow: hidden; overflow-wrap: anywhere;
+          display: -webkit-box; -webkit-box-orient: vertical; }
+  .progress { display: flex; align-items: center; gap: 14px; height: 28px; }
+  .bar { flex: 1 1 auto; min-width: 0; height: 6px; background: var(--wm-track); }
+  .bar div { height: 100%; background: var(--wm-fg); }
+  .pct { flex: none; min-width: 3.5em; text-align: right; font-size: 22px; line-height: 28px; color: var(--wm-fg); }
+  /* Finished: the bar is full and steps back. */
+  .finished .bar div { background: var(--wm-muted); }
+  .finished .pct { font-size: 22px; color: var(--wm-muted); }
+  /* The whole right-hand end of a card takes it away. Sized in the script, so it is never
+     less than 96 px on the glass whatever the type size. */
+  .dismiss { flex: none; align-self: stretch; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--wm-line); border-radius: 0;
+             background: transparent; color: var(--wm-muted); display: flex; align-items: center; justify-content: center; }
+  .dismiss:active { background: var(--wm-surface); color: var(--wm-fg); }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+  /* ---- one message, opened to read ----
+     Across the whole widget: who sent it, then the title and the text set in lines of one
+     height, as many as there is room for, and a row of buttons. A message longer than that
+     is read a page at a time. */
+  .open { flex: 1 1 auto; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 14px;
+          border: 1px solid var(--wm-line); border-radius: var(--wm-radius); overflow: hidden; }
+  .open .head { flex: none; }
+  .open .head .age { align-self: auto; line-height: 26px; }
+  .open .where { flex: none; font-size: 22px; line-height: 26px; color: var(--wm-dim); }
+  .open .window { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .open .title, .open .text { display: block; line-height: 36px; overflow: visible; }
+  .open .text { color: var(--wm-fg); }
+  .open .progress { flex: none; }
+  .open .actions { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+  .open .actions .wm-button { height: 96px; padding: 0 8px; font-size: 34px; }
+  /* Three buttons across a narrow widget: the words are set smaller and closer, clear of the edges. */
+  .open .actions.close .wm-button { padding: 0 4px; font-size: 27px; letter-spacing: 0.02em; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  /* A message is a dark plate with a thin gold edge. */
+  [data-theme="guildhall"] .card, [data-theme="guildhall"] .open { border-color: #6E5326; background: linear-gradient(180deg, rgba(8, 6, 4, 0.5) 0%, rgba(8, 6, 4, 0.25) 100%); box-shadow: inset 0 1px 0 rgba(255, 233, 168, 0.08); }
+  [data-theme="guildhall"] .dismiss { border-left-color: #6E5326; color: var(--gh-label); }
+  [data-theme="guildhall"] .bar { background: var(--gh-trough); box-shadow: var(--gh-trough-rim); }
+  [data-theme="guildhall"] .bar div { background: var(--gh-fill-gold); }
+  [data-theme="guildhall"] .finished .bar div { background: var(--gh-fill-dull); }
+  [data-theme="guildhall"] header > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+  /* The theme's capitals are wide, and the top line has two buttons to hold. */
+  [data-theme="guildhall"] header .wm-button { padding: 0 16px; font-size: 27px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, settings, theme } = await wm.ready();
+  // A theme may have a turn of phrase of its own: the plain words on the left, the theme's on the right.
+  const WORDS = theme && theme.wording && theme.id === "guildhall" ? { "No messages": "No tidings" } : {};
+
+  // A finer type size draws this page smaller in the same frame, so a length here is worth less
+  // on the glass. What a finger has to hit is sized back up.
+  const scale = theme && Number(theme.scale) > 0 ? Number(theme.scale) : 1;
+  const LEAST = Math.ceil(96 / scale);
+  const GAP = Math.ceil(10 / scale);
+  const W = size.width, H = size.height;
+  const showAgent = settings.agent !== false;
+  // The top line: a label's height with nothing to press, a button's with something. A button
+  // is drawn at the size the look calls for, which is what it takes of the height.
+  const THIN = 50;
+  const TALL = Math.ceil(96 * ((theme && Number(theme.button) > 0 ? Number(theme.button) : scale) / scale));
+  // How long a dismissed message can still be brought back.
+  const UNDO_MS = 5000;
+
+  // The lines a card is made of and the room each takes. A card with room to spare is spaced
+  // out; one without is drawn close.
+  const HEAD = 26, TITLE = 36, TEXT = 32, BAR = 28;
+  const EASY = { pad: 14, join: 6 }, CLOSE = { pad: 10, join: 4 };
+  /// The height of a card with one line of title, before any text.
+  const least = (space, head, bar) => 2 + 2 * space.pad + (head ? HEAD + space.join : 0) + TITLE + (bar ? BAR + space.join : 0);
+  // No card is shorter than the control inside its border.
+  const LOW = LEAST + 2;
+  // Snug: who sent it, a title and one line more, drawn close.
+  const SNUG = Math.max(LOW, least(CLOSE, showAgent, false) + CLOSE.join + TEXT);
+  // Roomy: nothing is gained by a card taller than this.
+  const ROOMY = least(EASY, showAgent, true) + TITLE + EASY.join + 6 * TEXT;
+  const columns = Math.max(1, Math.floor((W + GAP) / (560 + GAP)));
+  const rowsIn = (height, tall) => Math.max(0, Math.floor((height + GAP) / (tall + GAP)));
+
+  /// How many cards down and how tall each may be, for this many in this much height. Every
+  /// card is shown while they all fit, shorter if need be; past that they are in pages, and the
+  /// top line turns to the next.
+  function plan(count, height) {
+    const need = Math.ceil(count / columns);
+    const most = rowsIn(height, SNUG) || 1;
+    const rows = Math.min(need, most);
+    return { tall: Math.max(LOW, Math.min(ROOMY, Math.floor((height - GAP * (rows - 1)) / rows))), places: rows * columns };
+  }
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else if (key === "style") node.style.cssText = val;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), val);
+      else if (val !== null && val !== undefined && val !== false) node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+
+  function cross() {
+    const side = Math.round(26 / scale);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", side); svg.setAttribute("height", side); svg.setAttribute("viewBox", "0 0 40 40"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "3.5"); svg.setAttribute("stroke-linecap", "square");
+    svg.innerHTML = '<line x1="8" y1="8" x2="32" y2="32"/><line x1="32" y1="8" x2="8" y2="32"/>';
+    return svg;
+  }
+
+  function age(at) {
+    const then = Date.parse(at || "");
+    if (isNaN(then)) return "";
+    const minutes = Math.max(0, Math.floor((Date.now() - then) / 60000));
+    return minutes < 1 ? "now" : minutes < 60 ? `${minutes}m` : minutes < 1440 ? `${Math.floor(minutes / 60)}h` : `${Math.floor(minutes / 1440)}d`;
+  }
+
+  // ---- what the bus says, and what has been dismissed here but not yet there ----
+  let cards = [];
+  const gone = new Map();      // id -> { at, timer }: taken off here, still listed by the bus
+  const updated = new Map();   // id -> updated_at, for the ages
+  let ages = [];               // the age of each card on show: { id, node }
+  let undo = null;             // the last dismissal, while it can be taken back: { ids, timer }
+  let reading = null;          // the id of the message opened to read
+  let leaf = 0;                // which page of that message
+  let page = 0;                // which page of the list
+
+  function back(id) {
+    const was = gone.get(id);
+    if (!was) return;
+    clearTimeout(was.timer);
+    gone.delete(id);
+    render();
+  }
+
+  /// Tells the bus, for good. A message the sender has changed meanwhile is a new thing to
+  /// read and stays. If the bus will not have one, or never answers, it comes back.
+  function settle() {
+    if (!undo) return;
+    const { ids, timer } = undo;
+    clearTimeout(timer);
+    undo = null;
+    for (const id of ids) {
+      const was = gone.get(id);
+      if (!was) continue;
+      if (was.at !== updated.get(id)) { gone.delete(id); continue; }
+      was.timer = setTimeout(() => back(id), 5000);
+      wm.action("dismiss_card", { id }).catch((error) => {
+        // Unknown there means it had already gone.
+        if (!(error && error.message === "unknown_card")) back(id);
+      });
+    }
+    render();
+  }
+
+  /// Takes messages off the widget at once. The bus is told only after a few seconds, and
+  /// until then Undo brings them back; nothing can bring one back from the bus.
+  function dismiss(ids) {
+    settle();
+    for (const id of ids) gone.set(id, { at: updated.get(id), timer: null });
+    undo = { ids, timer: setTimeout(settle, UNDO_MS) };
+    if (ids.includes(reading)) reading = null;
+    render();
+  }
+
+  // Undo is offered while the owner is still at this widget. A touch anywhere else, or the page
+  // being changed, settles it at once: a widget taken off the page can tell the bus nothing.
+  window.addEventListener("blur", settle);
+  window.addEventListener("pagehide", settle);
+
+  function takeBack() {
+    if (!undo) return;
+    clearTimeout(undo.timer);
+    for (const id of undo.ids) gone.delete(id);
+    undo = null;
+    render();
+  }
+
+  // A card the sender has changed since it was dismissed is a new thing to read.
+  const hidden = (card) => { const was = gone.get(card.id); return Boolean(was) && was.at === card.updated_at; };
+
+  function tick() {
+    for (const { id, node } of ages) {
+      const text = age(updated.get(id));
+      if (node.textContent !== text) node.textContent = text;
+    }
+  }
+
+  // ---- drawing ----
+  const progressOf = (card) => (typeof card.progress === "number" ? Math.max(0, Math.min(100, card.progress)) : null);
+  function meter(progress) {
+    const finished = progress >= 100;
+    return el("div", { class: "progress" + (finished ? " finished" : "") },
+      el("div", { class: "bar" }, el("div", { style: `width:${progress}%` })),
+      el("span", { class: "pct wm-mono", text: finished ? "done" : `${Math.round(progress)}%` }));
+  }
+
+  function draw(card, tall) {
+    const when = el("span", { class: "age wm-mono" });
+    ages.push({ id: card.id, node: when });
+    const progress = progressOf(card);
+    const bar = progress !== null;
+    // Spaced out, unless that would cost the text its first line.
+    const space = least(EASY, showAgent, bar) + (card.text ? EASY.join + TEXT : 0) <= tall ? EASY : CLOSE;
+    // What is left for the title and the text once the fixed lines have theirs.
+    const room = tall - least(space, showAgent, bar) + TITLE;
+    const title = el("span", { class: "title", style: `-webkit-line-clamp:${room >= 2 * TITLE ? 2 : 1}`, text: card.title });
+    const text = card.text ? el("div", { class: "text", text: card.text }) : null;
+    const parts = el("div", { class: "parts", style: `gap:${space.join}px` },
+      showAgent ? el("div", { class: "head" }, el("span", { class: "agent wm-label", text: card.agent }), when) : null,
+      showAgent ? title : el("div", { class: "head" }, title, when),
+      text,
+      bar ? meter(progress) : null);
+    // The body opens the message to read; the end of the card takes it away.
+    const node = el("section", { class: "card" },
+      el("div", { class: "body", role: "button", "aria-label": `Read ${card.title}`, onclick: () => { reading = card.id; leaf = 0; render(); } }, parts),
+      el("button", { type: "button", class: "dismiss", style: `width:${LEAST}px`, "aria-label": `Dismiss ${card.title}`, onclick: () => dismiss([card.id]) }, cross()));
+    return { node, parts, title, text, room, space };
+  }
+
+  /// The top line. `fit` is how much is left out to make room: nothing, then the name, then
+  /// the longer words on the buttons.
+  function heading(all, pages, places, fit) {
+    const count = el("span", { class: "count wm-mono", text: String(all.length) });
+    const name = el("span", { class: "wm-label", text: "Messages" });
+    if (all.length < 2 && !undo) return el("header", { class: "thin", style: `height:${THIN}px` }, name, el("span", { class: "fill" }), count);
+    const short = fit >= 2;
+    const after = all.length - (page + 1) * places;
+    return el("header", { style: `height:${TALL}px` },
+      fit >= 1 ? null : undo ? el("span", { class: "wm-label", text: `${undo.ids.length} dismissed` }) : name,
+      fit >= 1 || undo ? null : count,
+      el("span", { class: "fill" }),
+      pages > 1 ? el("button", { type: "button", class: "wm-button", "aria-label": "More messages", onclick: () => { page = (page + 1) % pages; render(); },
+        text: page + 1 < pages ? `+${Math.max(1, after)}${short ? "" : " more"}` : "First" }) : null,
+      undo ? el("button", { type: "button", class: "wm-button", onclick: takeBack, text: "Undo" })
+           : el("button", { type: "button", class: "wm-button", "aria-label": "Clear all messages", onclick: () => dismiss(all.map((card) => card.id)), text: short ? "Clear" : "Clear all" }));
+  }
+
+  /// One message across the whole widget, with all of its text.
+  function reader(card) {
+    const when = el("span", { class: "age wm-mono" });
+    ages.push({ id: card.id, node: when });
+    const progress = progressOf(card);
+    const where = el("span", { class: "where wm-mono" });
+    const flow = el("div", { class: "flow" }, el("div", { class: "title", text: card.title }), card.text ? el("div", { class: "text", text: card.text }) : null);
+    const pane = el("div", { class: "window" }, flow);
+    const actions = el("div", { class: "actions" },
+      el("button", { type: "button", class: "wm-button", onclick: () => { reading = null; render(); }, text: "Back" }),
+      el("button", { type: "button", class: "wm-button", onclick: () => dismiss([card.id]), text: "Dismiss" }));
+    const node = el("section", { class: "open", "aria-label": card.title },
+      el("div", { class: "head" }, showAgent ? el("span", { class: "agent wm-label", text: card.agent }) : null, where, when),
+      pane,
+      progress !== null ? meter(progress) : null,
+      actions);
+    /// Once it is on the page: whole lines only, and the page of them that is wanted.
+    const settleIn = () => {
+      const lines = Math.max(1, Math.floor(pane.clientHeight / TITLE));
+      const leaves = Math.max(1, Math.ceil(flow.scrollHeight / (lines * TITLE)));
+      if (leaf >= leaves) leaf = 0;
+      pane.style.flex = "none";
+      pane.style.height = `${lines * TITLE}px`;
+      flow.style.marginTop = `${-leaf * lines * TITLE}px`;
+      where.textContent = leaves > 1 ? `${leaf + 1}/${leaves}` : "";
+      // A message of more than one page gets a button between the two that turns to the next.
+      if (leaves < 2) return;
+      actions.classList.toggle("close", W < 600);
+      actions.lastChild.before(el("button", { type: "button", class: "wm-button", onclick: () => { leaf = (leaf + 1) % leaves; render(); }, text: "Next" }));
+    };
+    return { node, settleIn };
+  }
+
+  // Nothing is redrawn while a finger is down: replacing a button between the touch and the
+  // lift loses the tap. Whatever arrived meanwhile is drawn as soon as the finger is up.
+  let held = false, owed = false, heldTimer = null;
+  function release() {
+    clearTimeout(heldTimer);
+    if (!held) return;
+    held = false;
+    // After the click that follows the lift has been handled.
+    if (owed) setTimeout(() => { if (!held && owed) { owed = false; render(); } }, 30);
+  }
+  for (const kind of ["pointerdown", "mousedown"]) window.addEventListener(kind, () => {
+    held = true;
+    clearTimeout(heldTimer);
+    // A lift that never arrives must not freeze the widget.
+    heldTimer = setTimeout(release, 1500);
+  }, true);
+  for (const kind of ["pointerup", "pointercancel", "mouseup"]) window.addEventListener(kind, release, true);
+
+  let drawn = null;
+  function render() {
+    if (held) { owed = true; return; }
+    const all = cards.filter((card) => !hidden(card));
+    const open = reading === null ? null : all.find((card) => card.id === reading) || null;
+    // A message that has gone, or that its sender took back, closes.
+    if (!open) reading = null;
+    // The topic is sent again whenever anything is published, and a card's time moves on with
+    // every update; only what a card says counts. The ages are kept up on their own.
+    const basis = JSON.stringify([reading, leaf, page, undo && undo.ids, all.map((card) => [card.id, card.agent, card.title, card.text, card.progress])]);
+    if (basis === drawn) return tick();
+    drawn = basis;
+    ages = [];
+    root.style.gap = `${GAP}px`;
+
+    if (open) {
+      const sheet = reader(open);
+      root.replaceChildren(sheet.node);
+      sheet.settleIn();
+      return tick();
+    }
+
+    // The room under the top line, which is taller once it has buttons in it.
+    const under = H - GAP - (all.length < 2 && !undo ? THIN : TALL);
+    const { tall, places } = all.length ? plan(all.length, under) : { tall: 0, places: 1 };
+    const pages = Math.max(1, Math.ceil(all.length / places));
+    if (page >= pages) page = 0;
+    // The top line with as much on it as fits.
+    let top = null;
+    for (let fit = 0; fit < 3; fit++) {
+      top = heading(all, pages, places, fit);
+      root.replaceChildren(top);
+      if (top.scrollWidth <= top.clientWidth + 1) break;
+    }
+
+    if (all.length === 0) {
+      root.append(el("div", { class: "none" }, el("span", { class: "wm-label", text: WORDS["No messages"] || "No messages" })));
+      return;
+    }
+
+    const shown = all.slice(page * places, page * places + places).map((card) => draw(card, tall));
+    const list = el("div", { class: "list", style: `grid-template-columns:repeat(${columns},minmax(0,1fr));grid-auto-rows:${tall}px;gap:${GAP}px` },
+      ...shown.map((card) => card.node));
+    root.append(list);
+
+    // The text has whole lines of whatever the title left it. Then each row of cards is no
+    // taller than the fullest card in it needs.
+    const needs = [];
+    for (const [index, card] of shown.entries()) {
+      if (card.text) {
+        const lines = Math.floor((card.room - card.title.offsetHeight - card.space.join) / TEXT);
+        if (lines >= 1) card.text.style.webkitLineClamp = String(lines); else card.text.remove();
+      }
+      const row = Math.floor(index / columns);
+      needs[row] = Math.max(needs[row] || LOW, Math.min(tall, card.parts.offsetHeight + 2 * card.space.pad + 2));
+    }
+    list.style.gridTemplateRows = needs.map((need) => `${need}px`).join(" ");
+    tick();
+  }
+
+  // Lines are counted from how the text sets, which is only right once the typefaces are in.
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => { drawn = null; render(); });
+
+  wm.subscribe("cards", (value) => {
+    cards = (Array.isArray(value) ? value : []).filter((card) => card && typeof card.id === "string" && typeof card.title === "string");
+    updated.clear();
+    for (const card of cards) updated.set(card.id, card.updated_at);
+    for (const [id, was] of Array.from(gone)) if (!updated.has(id)) { clearTimeout(was.timer); gone.delete(id); }
+    render();
+  });
+  wm.subscribe("clock", tick);
+})();
+</script>
+</body>
+</html>

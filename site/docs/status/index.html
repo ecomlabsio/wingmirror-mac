@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status and known limits · Wingmirror docs</title>
+<meta name="description" content="What has been seen working on the real panel, the limits, and what is not verified.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/status/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/status/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Status and known limits · Wingmirror docs">
+<meta property="og:description" content="What has been seen working on the real panel, the limits, and what is not verified.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Status and known limits</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/" aria-current="page">Status and known limits</a>
+</li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/" aria-current="page">Status and known limits</a>
+</li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Help and status</p>
+<article class="doc">
+<h1 id="top">Status and known limits</h1>
+<p>Wingmirror is distributed as <a href="/docs/install/#from-source">source code</a>. Hardware testing so far covers one Mac with one Xeneon Edge mounted horizontally. The notes below distinguish hands-on testing from automated checks and features that still need verification.</p>
+<p>Seen working on the real panel:</p>
+<ul>
+<li>The panel on the Edge, brightness, blank, sleep and wake.</li>
+<li>The layout editor by touch, drag included, as it first was. The settings area that has since taken its place is under <strong>Not verified</strong>.</li>
+<li>Touch, and approving requests by touch.</li>
+<li>Approving a Claude Code request from the app, on real sessions (Claude Code 2.1.325).</li>
+<li>Codex sessions through its hooks.</li>
+<li>Cards posted over HTTP.</li>
+<li>The look, the logo and the System widget.</li>
+</ul>
+<p>Seen working, but not on the Edge by finger: the Shopify widget against one real store with an Admin API access token, drawn off screen in the app's own view, with its figures filling, refreshing and changing between periods.</p>
+<p>Limits:</p>
+<ul>
+<li><strong>Codex.</strong> Its card has no context figure and its token totals are not read. Cloud tasks are not shown. Codex must be told to trust the hooks before it runs them, and may ask again after an update. The Terminal button does not select a Codex session's tab.</li>
+<li><strong>GitHub Copilot.</strong> Its card shows the session, its state and the tools it has finished, and says when it is waiting for you; the request itself is answered in Copilot. There is no model, no context figure and no helpers line, and a tool shows only once it has finished.</li>
+<li><strong>Cursor.</strong> Its card shows the session, its model, its state, the tool it is running and the ones it has finished. It does not say when Cursor is waiting at its own prompt, and there is no context figure. With the menu switch on, Deny on the panel refuses a risky shell command; Approve only hands it back to Cursor's own rules.</li>
+<li><strong>One finger.</strong> The Edge's touch controller stays in single-touch mode on macOS, so there are no gestures. There is no rotation and no calibration; taps at the corners land within about 1% of each edge.</li>
+<li><strong>Sleep cannot be woken by a tap</strong>, because the Edge switches its touch layer off. The menu can wake it, and so can an agent needing you if that rule is on.</li>
+<li><strong>Display control uses a private macOS interface</strong> for DDC/CI on Apple Silicon. A macOS update can break it. The input source is never switched.</li>
+<li><strong>The Terminal button</strong> selects the session's own tab in Terminal and iTerm only. In other terminals it brings the app forward.</li>
+<li><strong>Sessions in the Claude desktop app.</strong> Local ones only, with no context figure, cost or lines changed, and End session does not stop one. Keeping the card between turns rests on reading the desktop app's own records, which are its private files and can change shape with any update; when they cannot be read, such a session shows only while a turn runs, as it did before.</li>
+<li><strong>Sleeping on a schedule or after idle time has no control</strong> in the menu or on the panel; see <a href="/docs/panel-control/#sleeping-on-a-schedule-or-after-idle-time">Sleeping on a schedule or after idle time</a>.</li>
+<li><strong>Token totals are an estimate</strong>: this Mac's Claude Code transcripts only, counted from local midnight.</li>
+<li><strong>Claude quota.</strong> The weekly and five-hour readings can arrive separately. A missing percentage can appear after the next reply. See <a href="/docs/troubleshooting/#sessions-that-are-missing-or-incomplete">quota troubleshooting</a>.</li>
+<li><strong>Reviews and restarts.</strong> Switching pages closes the review. Reopen it from the pending request. Cards can return after a restart, but unanswered requests cannot. Answer them before quitting.</li>
+<li><strong>One copy at a time.</strong> Wingmirror listens on 127.0.0.1 port 7317. Check the menu bar before starting a second copy. See <a href="/docs/troubleshooting/#starting-and-updating-problems">startup help</a>.</li>
+<li><strong>A permission request from a helper</strong> working in the background is held for five minutes (or the time chosen in the menu, from 30 seconds to an hour) before its prompt appears in the terminal, unless it is answered on the panel first. Claude Code offers no way to have both at once for such a helper. A helper working in the foreground does have both at once, but its request leaves the panel after the same time, where it could stay as long as the session's own.</li>
+<li><strong>A request can be answered from the panel for twelve hours and no longer</strong>, and only while the app keeps running: a request held when the app quits or is restarted is gone from the panel, and is answered in the terminal. A session started before the connection was updated keeps the ten minutes it started with.</li>
+<li><strong>Showing a session as waiting at its own prompt</strong> is for Claude Code in a terminal only, and rests on the same record of the session as the next item. When the record cannot be read the card shows what the session's hooks last said, as it did before. A session the panel has never heard from has no card to say it on: one sitting at a prompt sends no status line, so a session that was already waiting when the app was first opened appears when it next says something. Codex, GitHub Copilot and Cursor keep no such record that is read.</li>
+<li><strong>A keyboard answer clearing the card at once</strong> is for Claude Code only, and rests on reading Claude Code's own record of the session (<code>~/.claude/sessions/&lt;pid&gt;.json</code>). The fields read are the ones <code>claude agents --json</code> reports, but the file is Claude Code's private one and can change shape with any update; when it cannot be read, the card clears when the approved tool finishes, as it did before. It is also left to clear that way when two requests of one session wait together, when one thing is asked twice at once, and for a helper's request. A Claude Code that keeps its files somewhere other than <code>~/.claude</code> is not looked for.</li>
+<li><strong>The editor's keyboard</strong> types unaccented letters, digits and a few marks, and only at the end of what is there: to change the middle of a name, delete back to it.</li>
+<li><strong>The Git widget follows Claude Code sessions only.</strong> Pull requests are off until switched on in the menu, and need the GitHub CLI installed and signed in.</li>
+<li><strong>Shopify.</strong> Shopify only; one click for any store is not built; the client ID and secret route has not been run against a real app; with several stores the widget changes between them by a tap on the name, not by a setting. See <a href="/docs/shopify/#limits">Limits</a>.</li>
+<li><strong>Changing page closes whatever was open on the page left</strong>: a request opened to read, or an opened session. The request itself is still waiting on its card.</li>
+<li><strong>The action grid cannot send key presses.</strong></li>
+<li><strong>An ad hoc build loses Input Monitoring at every rebuild.</strong></li>
+<li><strong>No Intel Macs</strong>, and nothing for Windows or Linux.</li>
+</ul>
+<p>Not verified:</p>
+<ul>
+<li><strong>The panel on any display but the Edge.</strong> Panel On, the panel full screen on another display, the window that can be resized and remembers where it was, and the panel sitting in the middle of a display of another shape are covered by tests with made-up displays and by pictures drawn off screen at 1920 × 1080, 1920 × 480, 3440 × 1440 and 1728 × 1117, with a press sent to where a button was drawn. Nobody has chosen a display in the real menu, seen the question asked before the main display is covered, clicked the panel on another display with a real mouse, or unplugged a chosen display.</li>
+<li><strong>MCP with a real client.</strong> The server is written from the specification and is tested from the outside, by a test that starts the program and speaks the protocol to it; no real client has been connected to it.</li>
+<li><strong>The action grid's <code>open</code> and <code>shortcut</code> kinds.</strong> An action was run through a test instance; these two kinds have not been tried from the panel.</li>
+<li><strong>Signing with a Developer ID and notarising.</strong> The scripts are written for both; neither is recorded as having been run with a real identity.</li>
+<li><strong>Waking the panel by rule.</strong> Wake When an Agent Needs You is covered by tests of the rules; waking a sleeping panel this way is not recorded as checked on the hardware.</li>
+<li><strong>Codex's hook events against captured ones.</strong> The field names are from Codex's hooks reference. Sessions have been seen working; no payload has been captured as a fixture, and whether Codex honours hooks marked asynchronous has not been measured.</li>
+<li><strong>The GitHub Copilot connection, all of it at run time.</strong> Copilot was not installed on the Mac it was written on. The hooks file, the event names and the fields are from GitHub's hooks reference as read on 17 Nov 2026, and the tests post made-up events in the documented shapes. Not known: whether Copilot loads the file and runs the hooks without being asked to trust anything, whether the notification names its session the same way the other events do, what a tool's arguments look like, and how the hooks behave in a sandboxed session.</li>
+<li><strong>The Cursor connection, all of it at run time.</strong> Cursor was installed on the Mac it was written on (the editor 3.30.14 and the command line tool 2026.01.23), but no Cursor session was run with the hooks in place: its real hooks file was not touched and nothing was posted to a live panel. What is known comes from Cursor's hooks reference as read on 18 Nov 2026 and from reading the code of those two programs: the file's layout, the event names both accept, that an unknown name or a malformed entry turns the whole file off, that a hook which prints nothing gives no answer, that only a refusal and a request to ask are acted on for a shell command, and that HTTP hooks in Claude Code's settings are passed over. The installer was run from the command line against a file of the same content in a temporary folder, and the script against a bus started for the tests. Not seen: any event as a real Cursor sends it, when a session is said to start and end, whether a subagent's tools carry the parent's conversation id, what a file edit's input looks like, and what Cursor shows after Approve.</li>
+<li><strong>Sessions in the Claude desktop app, beyond one.</strong> That its hooks reach the panel, that it has no status line, and that its program is ended about two minutes after each turn and started again under the same id were seen with one session on one Mac. The record's layout was read from the ten records on that Mac. Keeping the card between turns, and taking it away on archiving, are covered by tests against a record with its contents replaced; neither has been watched on the real panel. Not known: whether the id stays the same after the desktop app is restarted or the session is compacted (a new id would be a new card, and the old one would go within half a minute), and whether a turn that is interrupted is followed by the same end.</li>
+<li><strong>Cards put back after a restart, on the real panel.</strong> Covered by tests and by stopping and starting the app on a spare port with made-up sessions. Not yet watched on the Edge with real sessions: the card that says it was working when the app restarted, and how soon real sessions take their cards up again.</li>
+<li><strong>A keyboard answer clearing the card at once, on the real panel and in the Claude desktop app.</strong> Measured with a real Claude Code 2.1.334 session in a terminal against a bus on a spare port (0.23 seconds from the key to the card clearing, where it had been the 12.9 seconds the command ran), and covered by tests for every case in which it must do nothing. Not yet watched on the Edge. For a session in the Claude desktop app it is not known whether Claude Code's record says a prompt is open while the desktop app shows it; nothing was run there.</li>
+<li><strong>The whole of the twelve-hour hold, and a Mac that sleeps in the middle of one.</strong> Claude Code's reference names no largest timeout for a hook (read 3 Dec 2026). With a real Claude Code 2.1.335 session against a bus on a spare port, a request held for 774 seconds was approved from the bus and its command ran, while a session left on the ten-minute timeout hung up at 600 seconds with its prompt still open. Twelve hours has not been waited out. The hold is timed by the clock on the wall, so time asleep counts towards it, and a request Claude Code has given up on is shown as waiting in the terminal by the session's record; neither was watched across a real sleep, and whether Claude Code's own timeout counts time asleep is not known.</li>
+<li><strong>A waiting session saying so, on the real panel.</strong> Seen with real Claude Code 2.1.335 sessions against a bus on a spare port, by the state the bus reports and not by eye on the Edge. Sessions in the Claude desktop app have a record too, but whether it says a prompt is open while the desktop app shows one has not been seen.</li>
+<li><strong>The two newest Claude Code hooks</strong>, <code>PostToolBatch</code> and <code>SubagentStop</code>. Their field names are from the reference, not from a capture.</li>
+<li><strong>The helpers line on a real session.</strong> It is built from the documented fields and tested against made-up events; the tool-start fixture is derived from a captured tool-finish payload, not captured itself. A helper's permission request was seen on a real session (3 Dec, Claude Code 2.1.335) and one is kept as a fixture.</li>
+<li><strong>The reader's handling of edits and new files against a captured request.</strong> The field names are from Claude Code's documented tools.</li>
+<li><strong>Questions from agents</strong> answered by touch on the real panel. They are covered by tests against made-up requests.</li>
+<li><strong>Keeping cards in place and arranging them by hand</strong> has had little use.</li>
+<li><strong>The newest parts on the Edge itself.</strong> The empty space's slow pictures, the time left on a request and its draining bar, the decision lines, Hide card's Undo and the bar's hidden count, the Figures widget, the ambient page arranged from the settings area, the cover for when the app is not answering, and the setup window's test question were built and checked in a browser and in the app's own web view off screen, with made-up sessions. None has been watched on the panel by a person with a finger, and what the slow pictures cost the Mac has been measured in a browser only.</li>
+<li><strong>The settings area by touch.</strong> Layout, Widgets, Look, Display and Pages, with Undo, the keyboard and the ambient page's board, were walked off screen with taps and drags sent the way a touch is delivered, at all three text sizes, both places for the bar and all three themes. The pull requests that built them do not record any of it as tried by finger on the Edge, and how the panels slide has not been watched.</li>
+<li><strong>Anything that moves.</strong> The opening, the effects when a request is answered, the five ways of saying an agent needs you and the reminder, and Guildhall's glow and embers were posed as stills at set moments, or proved by made-up events to happen once and to be in the way of nothing. None has been watched running on the panel, and nor has the ambient clock holding still for longer than a picture takes.</li>
+<li><strong>Widgets resting while they cannot be seen.</strong> That the slow pictures stop under the ambient page, the covers and the settings area was counted in a browser. A panel drawn off screen by the app runs no frames, so it has not been counted there, and it has not been watched on the Edge.</li>
+<li><strong>An ambient page that was asked for staying while sessions work.</strong> Built; the rule has not been watched on a panel.</li>
+<li><strong>Shopify setup across different Macs.</strong> The connection window has automated coverage with a temporary credential store. Check Keychain access after rebuilding.</li>
+<li><strong>Diagnostics from the menu.</strong> What is recorded, how fast, and the report made from a log are covered by tests. Record Diagnostics, Copy Diagnostics Report and Reveal Log in Finder are not recorded as chosen in the real menu by anyone.</li>
+<li><strong>What only a click on the Mac can show.</strong> The dot beside the menu bar mark, the questions asked before Disconnect, Remove Logo, Import Layout… and Reset Picture, a real import and the copy it keeps of the layout it replaced, Export Layout… through its dialog, and the file chooser opening for <strong>Choose on the Mac…</strong> are covered by tests of what they say and decide, not by anyone clicking them. The setup window's Connect buttons were not pressed when it was built, since they change the real settings files.</li>
+<li><strong>End session, and Terminal from the Approvals widget.</strong> Read through and tested as far as the bus; not pressed on a real session since the opened session was redrawn.</li>
+<li><strong>The Git widget and its pull requests.</strong> The real readings have not been compared with git by hand, and the roll-up of checks is not pinned to a captured reply from <code>gh</code>. The System widget's figures have not been compared with Activity Monitor.</li>
+<li><strong>The USB brightness fallback on an HDMI link.</strong> The code is there; no HDMI link was available to try it on.</li>
+<li><strong>Sleep held for hours.</strong> It has been held for minutes.</li>
+<li><strong>Sleeping on a schedule or after idle time when set by editing the file.</strong> The rules are covered by tests; the file route has not been tried on the hardware.</li>
+<li><strong>Token totals against Claude Code's own figures.</strong></li>
+<li><strong>The plan's count of touch accuracy</strong> (20 taps on each of six targets) is not recorded as done.</li>
+<li><strong>Distribution on a clean Mac.</strong> The public release contains source code. Developer ID signing, notarisation and installation of a prebuilt copy still need verification.</li>
+<li><strong>Vertical mounting.</strong></li>
+<li><strong>Any Mac, any Edge and any Claude Code or Codex version other than the ones it was built on.</strong> Claude Code, Codex, GitHub Copilot and Cursor change their hook formats over time; when that happens a connection can stop reporting until the app is updated.</li>
+</ul>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/troubleshooting/" rel="prev"><span class="label">Previous</span>Troubleshooting</a>
+<a class="next" href="/docs/licence/" rel="next"><span class="label">Next</span>Licence</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

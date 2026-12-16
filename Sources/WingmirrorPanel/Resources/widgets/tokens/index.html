@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tokens</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; padding: 24px 32px; display: flex; flex-direction: column; border-left: 1px solid var(--wm-line); }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  header > .wm-label { color: var(--wm-fg); }
+  .estimate { font-size: 22px; color: var(--wm-dim); }
+  .agents { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 16px; margin-top: 12px; }
+  .agent { container-type: inline-size; }
+  .agent > .name { font-size: 28px; color: var(--wm-muted); margin-bottom: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 6px 0; border-top: 1px solid var(--wm-line); }
+  .row .wm-label { font-size: 24px; }
+  .figure { font-size: clamp(48px, 12cqw, 72px); font-weight: 500; line-height: 1.05; white-space: nowrap; letter-spacing: -0.035em; }
+  .figure small { font-size: 56%; color: var(--wm-muted); margin-left: 0.1em; }
+  .agent:only-child .row { padding: 14px 0; }
+  .agent:not(:only-child) .figure { font-size: 40px; }
+  .short .agent:only-child .row { padding: 6px 0; }
+  .short .figure { font-size: 40px; }
+  .short .figure small { font-size: 26px; }
+  .short .agent:not(:only-child) .row.extra { display: none; }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"][data-surface="cards"] #root { border-left-color: transparent; }
+  [data-theme="guildhall"][data-surface="flat"] #root { border-image: var(--gh-rule-down) 1; }
+  [data-theme="guildhall"] .row { border-image: var(--gh-rule) 1; }
+  [data-theme="guildhall"] .agent > .name { color: var(--gh-label); }
+  [data-theme="guildhall"] .figure { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+  [data-theme="guildhall"] header > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size } = await wm.ready();
+  // The widget can be any height from its least up, at any type size, so it goes by the room
+  // it actually has: the full layout from about three and a half rows, the short one below.
+  let rows = size.height >= 520 ? 4 : 2;
+  let tokens = null;
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val; else if (key === "text") node.textContent = val; else node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+
+  // 318 -> "318", 318400 -> "318k", 4210000 -> "4.21M": three significant figures at most.
+  function figure(value) {
+    const n = Number(value) || 0;
+    const [scaled, unit] = n >= 1e9 ? [n / 1e9, "B"] : n >= 1e6 ? [n / 1e6, "M"] : n >= 1e3 ? [n / 1e3, "k"] : [n, ""];
+    const text = unit === "" ? String(Math.round(scaled)) : scaled >= 100 ? scaled.toFixed(0) : scaled >= 10 ? scaled.toFixed(1) : scaled.toFixed(2);
+    return el("span", { class: "figure wm-mono" }, text, unit ? el("small", { text: unit }) : null);
+  }
+
+  const NAMES = { claude: "Claude", codex: "Codex" };
+  const row = (label, value, extra) => el("div", { class: "row" + (extra ? " extra" : "") }, el("span", { class: "wm-label", text: label }), figure(value));
+
+  function render() {
+    root.className = rows <= 2 ? "short" : "";
+    const head = el("header", {}, el("span", { class: "wm-label", text: "Tokens · today" }), el("span", { class: "estimate wm-mono", text: "estimate" }));
+    const agents = tokens && tokens.agents ? Object.entries(tokens.agents) : [];
+    if (agents.length === 0) {
+      root.replaceChildren(head, el("div", { class: "none" }, el("span", { class: "wm-label", text: "No totals yet" })));
+      return;
+    }
+    root.replaceChildren(head, el("div", { class: "agents" }, ...agents.map(([name, totals]) =>
+      el("section", { class: "agent" }, el("div", { class: "name wm-mono", text: NAMES[name] || name }),
+        row("input", totals.input), row("output", totals.output), row("cache read", totals.cache_read, true)))));
+  }
+
+  wm.subscribe("usage", (usage) => { tokens = usage ? usage.tokens : null; render(); });
+  wm.onResize((next) => { rows = next.height >= 520 ? 4 : 2; render(); });
+})();
+</script>
+</body>
+</html>

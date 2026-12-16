@@ -1,0 +1,24 @@
+{
+  "id": "clock",
+  "name": "Clock",
+  "description": "The time and date",
+  "version": "1.0.0",
+  "sizes": [
+    [2, 2],
+    [3, 2],
+    [4, 2],
+    [4, 4]
+  ],
+  "min_size": [1.5, 0.5],
+  "data": ["clock"],
+  "actions": [],
+  "network": [],
+  "settings": [
+    {
+      "key": "seconds",
+      "type": "toggle",
+      "label": "Show seconds",
+      "default": false
+    }
+  ]
+}

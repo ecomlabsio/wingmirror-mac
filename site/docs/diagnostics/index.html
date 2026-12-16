@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostics · Wingmirror docs</title>
+<meta name="description" content="A record of what each touch and each tap came to, off unless you switch it on.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/diagnostics/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/diagnostics/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Diagnostics · Wingmirror docs">
+<meta property="og:description" content="A record of what each touch and each tap came to, off unless you switch it on.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Diagnostics</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/" aria-current="page">Diagnostics</a>
+</li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/" aria-current="page">Diagnostics</a>
+</li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · The app</p>
+<article class="doc">
+<h1 id="top">Diagnostics</h1>
+<p>When a tap does nothing, nothing says why. Diagnostics are the app keeping a record of what each touch and each tap came to, so that the reason can be read afterwards. They are off unless you switch them on: <strong>Diagnostics ▸ Record Diagnostics</strong> in the menu. The panel hears of the switch at once; nothing has to be reloaded. Off, nothing is recorded and none of this code runs.</p>
+<p>On, the app adds lines beginning <code>diag</code> to its log, <code>~/Library/Application Support/Wingmirror/wingmirror.log</code> (<strong>Reveal Log in Finder</strong> shows it), each one fact on one line:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Line</th><th scope="col">What it says</th></tr>
+</thead>
+<tbody>
+<tr><td><code>diag touch 07f at 2225,431 to 2225,431, 84 ms, 0 px in 0 moves, lifted, delivered, 2140 ms after the last</code></td><td>One for each touch, when it ends: a short name for it, where the finger went down and came up in the panel's pixels, how long it lasted, how far it got and in how many moves, how it ended (lifted, lost when the touch controller went away under the finger, cancelled when the app let go of the controller), whether the panel was handed it or why not (the Mac was locked, the panel was hidden, the contact was taken for bounce), and how long after the touch before. <code>flagged:</code> follows when it looks like trouble: <code>short</code> (under 30 ms), <code>long</code> (over 800 ms), <code>travelled</code> (over 12 pixels), <code>lost</code>, <code>cancelled</code>, <code>bounce</code> (within 120 ms of the last), <code>dropped</code>, and <code>second try after 07e</code> when it lands where a touch that came to nothing just did.</td></tr>
+<tr><td><code>diag tap 07f agents: Approve (Bash), 82 ms; ignored: this card moved 240 ms ago</code></td><td>What the tap landed on and what came of it, with the touch's name. The control is named by a fixed word for what it is, with the tool's name beside a request's buttons. Then what happened: <code>asked: allow</code>, <code>opened the session instead</code>, <code>click</code>, or why nothing did, said by the code that decided it: <code>ignored: this card moved 240 ms ago</code>, <code>ignored: button disabled (not read to the end)</code>, <code>ignored: busy</code>, <code>ignored: tail of a move</code>, <code>ignored: settling after a change</code>, <code>no click: down and up on different controls</code>, <code>no click: the card was redrawn under the finger</code>, <code>no click: the touch ended off the panel</code>.</td></tr>
+<tr><td><code>diag action 07f agents: allow act_…3f2a, taken after 38 ms</code></td><td>What was asked of the app for a request and how it answered, with the time it took: <code>taken</code>, or <code>refused: already answered</code>.</td></tr>
+<tr><td><code>diag again 080 agents: Approve (Bash), second try 1656 ms after 07f (ignored: this card moved 449 ms ago)</code></td><td>The same control tapped again within three seconds of a tap that came to nothing, and what that first tap came to. This is the line to look for when something took two taps.</td></tr>
+<tr><td><code>diag health touch active, 412 reports, 0 unread; bus 1 stream, 14 hook requests, 0 refused, 4 sessions, 1 waiting; page rail+agents, 2 of 2 ready, online; web 143 MB, app 61 MB; unlocked, lit, on the Edge</code></td><td>Once a minute: the touch controller, the connections to the app, the widgets loaded, the memory in use, and whether the panel can be seen and pressed.</td></tr>
+<tr><td><code>diag error …</code>, <code>diag device …</code>, <code>diag widget …</code>, <code>diag on …</code>, <code>diag off …</code></td><td>An uncaught error in the panel's page or a built-in widget (its kind, a short message with anything quoted taken out, the file and line); the page's process ending; the touch controller changing state; a note from a widget of your own (see <a href="/docs/widget-authoring/">docs/widget-authoring.md</a>); and the switch itself.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>What is never recorded:</strong> a command, a file's path or contents, a project's name, the words of a question or its answers, a page's name, a session's id beyond the four characters the log already uses, or anything typed. A request is known by its tool's name and the last four characters of its id. A note from a widget of your own is that widget's words, cut to 120 characters and marked as its own; it is counted in the report and never quoted there.</p>
+<p><strong>Copy Diagnostics Report</strong> puts a page of plain text on the clipboard, made from the log and the file before it: the app's version and build, the macOS version, how the app is signed (ad hoc, development or Developer ID), the display, the theme and text size, which agents are connected and when diagnostics were switched on; then, for the last 24 hours, the touches and how many were flagged for what, the taps that came to nothing by reason, the second tries by reason, what was asked and how it was answered with the middle and the worst time, the errors, and the highest and lowest figures of the once-a-minute lines; then the last 40 <code>diag</code> lines as they were written. It says how far back the log goes, since a busy day does not fit in it. Read it through before sending it to anyone.</p>
+<p>What it costs: a touch writes one line and a tap one to three, about 400 bytes in all, and the once-a-minute line about 14 KB an hour. The log starts again at 512 KB and keeps the one before, so an hour of steady use does not fill it. Lines from the panel are limited to thirty at once and two a second after that, and the app's own to sixty at once and four a second; what is over is dropped and counted. Nothing is recorded for a finger moving, and nothing is looked at more often than once a second.</p>
+<p>A build run from the command line on a spare port records with <code>WINGMIRROR_DIAGNOSTICS=1</code>, writes the lines to the terminal, and to a file as well if <code>WINGMIRROR_LOG_FILE</code> names one. <code>Wingmirror diagnostics report &lt;log file&gt;</code> prints the report made from such a file.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/menu/" rel="prev"><span class="label">Previous</span>The menu</a>
+<a class="next" href="/docs/files/" rel="next"><span class="label">Next</span>Files, updating and removing</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

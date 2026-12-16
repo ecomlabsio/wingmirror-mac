@@ -1,0 +1,26 @@
+{
+  "id": "messages",
+  "name": "Messages",
+  "description": "Notes agents leave for you",
+  "version": "1.0.0",
+  "sizes": [
+    [3, 2],
+    [4, 2],
+    [4, 4],
+    [6, 2],
+    [6, 4],
+    [12, 2]
+  ],
+  "min_size": [2, 1.5],
+  "data": ["cards", "clock"],
+  "actions": ["dismiss_card"],
+  "network": [],
+  "settings": [
+    {
+      "key": "agent",
+      "type": "toggle",
+      "label": "Show who sent it",
+      "default": true
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files, updating and removing · Wingmirror docs</title>
+<meta name="description" content="Where the app keeps its files, updating it, and removing it.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/files/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/files/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Files, updating and removing · Wingmirror docs">
+<meta property="og:description" content="Where the app keeps its files, updating it, and removing it.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Files, updating and removing</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/" aria-current="page">Files, updating and removing</a>
+<ul>
+<li><a href="#where-the-app-keeps-its-files">Where the app keeps its files</a>
+</li>
+<li><a href="#updating">Updating</a>
+</li>
+<li><a href="#removing-it">Removing it</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/" aria-current="page">Files, updating and removing</a>
+<ul>
+<li><a href="#where-the-app-keeps-its-files">Where the app keeps its files</a>
+</li>
+<li><a href="#updating">Updating</a>
+</li>
+<li><a href="#removing-it">Removing it</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · The app</p>
+<article class="doc">
+<h1 id="top">Files, updating and removing</h1>
+<h2 id="where-the-app-keeps-its-files">Where the app keeps its files</h2>
+<p>Everything is in <code>~/Library/Application Support/Wingmirror/</code>. A file is there only once the feature it belongs to has been used. Two things are kept elsewhere: what a Shopify store is signed in to with is in the Keychain, one item for each store under the service <code>app.wingmirror.Wingmirror.shopify</code>, and the list of connected stores, their addresses and names, is in the app's preferences under <code>shopifyStores</code>.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">File</th><th scope="col">What it is</th></tr>
+</thead>
+<tbody>
+<tr><td><code>layout.json</code></td><td>The pages, their widgets with their settings, and the look</td></tr>
+<tr><td><code>layout.previous.json</code></td><td>The layout the last <strong>Import Layout…</strong> replaced</td></tr>
+<tr><td><code>sessions.json</code></td><td>The sessions on the panel, so that they are there again after a restart. For each: its id, its agent, the folder it works in, its model, its state and since when, when it started, was last changed and was last heard from, its terminal (program, tty and the terminal's own name for the tab) where its status line gave one, whether it has a status line, whether its agent says when it ends, whether you had put its card away, whether it was at work when the app last stopped, when it was said to have ended or to have finished a turn, and its last context, cost and lines figures. No command, tool, request, answer or prompt, and nothing of what a session did. Readable by you alone.</td></tr>
+<tr><td><code>tally.json</code></td><td>The last fourteen days counted, for the Figures widget: how many requests were held each day, how they ended, how long the answers took, and which sessions were heard from, by their ids. No command, path or project name.</td></tr>
+<tr><td><code>risky-commands.txt</code></td><td>Your own words and phrases for <strong>Ask on the Panel Before Risky Commands</strong>, one to a line</td></tr>
+<tr><td><code>display-rules.json</code></td><td>The panel rules: the two in the menu, and the schedule and idle keys if you added them</td></tr>
+<tr><td><code>display-state.json</code></td><td>The brightness to return to after a blank or a sleep</td></tr>
+<tr><td><code>wingmirror.log</code>, <code>wingmirror.log.1</code></td><td>The app's log: a line for each request held, cleared or lapsed, each notice, each turn and each refusal, a line with one word for its kind when a Shopify store could not be asked, and the <a href="/docs/diagnostics/">diagnostics</a> while they are on. It starts again at 512 KB and keeps the one before. Never a command or a path.</td></tr>
+<tr><td><code>widget-grants.json</code></td><td>What each widget of your own has been allowed to do</td></tr>
+<tr><td><code>logo.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.svg</code> or <code>.webp</code></td><td>Your logo</td></tr>
+<tr><td><code>agent-icons/</code></td><td>Your own pictures for agents, one file each, named for the agent. Empty unless you put something there.</td></tr>
+<tr><td><code>actions.json</code></td><td>The action grid's buttons</td></tr>
+<tr><td><code>widgets/</code></td><td>Your own widgets, one folder each</td></tr>
+<tr><td><code>hooks/claude-statusline.sh</code></td><td>The status line script Claude Code runs</td></tr>
+<tr><td><code>hooks/previous-statusline-command</code></td><td>The status line command you had, which the script runs after forwarding</td></tr>
+<tr><td><code>hooks/state.json</code></td><td>What the Claude Code connection replaced and added, for putting it back</td></tr>
+<tr><td><code>hooks/codex-hook.sh</code></td><td>The script Codex's hooks run</td></tr>
+<tr><td><code>hooks/codex-hooks-state.json</code></td><td>Whether <code>hooks.json</code> or its <code>hooks</code> key was made by Wingmirror, for putting it back</td></tr>
+<tr><td><code>hooks/codex-notify.sh</code></td><td>The script first in Codex's <code>notify</code> list</td></tr>
+<tr><td><code>hooks/codex-state.json</code></td><td>The <code>notify</code> text that was there, for putting it back</td></tr>
+<tr><td><code>hooks/copilot-hook.sh</code></td><td>The script GitHub Copilot's hooks run</td></tr>
+<tr><td><code>hooks/copilot-hooks-state.json</code></td><td>Whether Copilot's <code>hooks</code> folder was made by Wingmirror, for taking it away again</td></tr>
+<tr><td><code>hooks/wingmirror.json.wingmirror-backup-&lt;date&gt;-&lt;time&gt;</code></td><td>A Copilot hooks file that an update replaced</td></tr>
+<tr><td><code>hooks/cursor-hook.sh</code></td><td>The script Cursor's hooks run</td></tr>
+<tr><td><code>hooks/cursor-hooks-state.json</code></td><td>What Wingmirror added to Cursor's hooks file, for taking exactly that away again</td></tr>
+<tr><td><code>hooks/cursor-hooks.json.wingmirror-backup-&lt;date&gt;-&lt;time&gt;</code></td><td>Cursor's hooks file as it was before each change</td></tr>
+</tbody>
+</table>
+</div>
+<p>Outside that folder:</p>
+<ul>
+<li>Backups named <code>…wingmirror-backup-&lt;date&gt;-&lt;time&gt;</code> beside <code>~/.claude/settings.json</code>, <code>~/.codex/hooks.json</code> and <code>~/.codex/config.toml</code>, one for each change.</li>
+<li><code>~/.copilot/hooks/wingmirror.json</code>, the whole of the GitHub Copilot connection.</li>
+<li>Its entries in <code>~/.cursor/hooks.json</code>: the ones whose command names <code>cursor-hook.sh</code>.</li>
+<li>A few switches and choices in the app's macOS preferences, under <code>app.wingmirror.Wingmirror</code>: touch on or off, pull requests, <strong>Ask on the Panel Before Risky Commands</strong> for GitHub Copilot and for Cursor, diagnostics and when they were switched on, the choice under <strong>Panel On</strong> with the chosen display's name, where the panel's window was left, whether setup has been shown, when updates were last checked and which version was last offered, and the list of Shopify stores.</li>
+<li>The status line script keeps one small file per Claude Code session in the temporary folder, named <code>wingmirror-tty-&lt;number&gt;</code>, so that it does not look up the terminal on every redraw.</li>
+</ul>
+<p>Requests, cards, what each session was doing and had done, and the day's timeline are held in memory and gone when the app quits. Two things are kept: the counts behind the Figures widget, in <code>tally.json</code>, which go back fourteen days, and the list of sessions in <code>sessions.json</code>, which is what puts the cards back after a restart.</p>
+<h2 id="updating">Updating</h2>
+<p><strong>Update from source.</strong> Answer pending requests before restarting. Wingmirror drops unanswered requests when it quits. In Terminal, return to the <code>wingmirror-mac</code> folder you cloned and check <code>git status</code>. If you are on the default branch with no local changes, run each line in order. Stop if a command fails.</p>
+<pre tabindex="0"><code>git pull --ff-only
+tools/make-app.sh --restart
+open "$HOME/Applications/Wingmirror.app"</code></pre>
+<p>The script reopens the menu app if it was running at the destination. The final command covers the case where it was closed. If you used a custom folder, pass that same folder after <code>--restart</code> and open the app there. Reconnect any MCP clients when you want their helpers to use the new build.</p>
+<ol>
+<li><strong>Touch.</strong> If the build was signed ad hoc and you use an Edge, <a href="/docs/install/#permissions-it-asks-for">check Input Monitoring</a>.</li>
+<li><strong>Connections.</strong> Review any request to update the Claude Code or Codex connection. If you accept the changes, choose <strong>Update</strong>. Check the menu for <strong>Connection Out of Date</strong> beside Copilot or Cursor.</li>
+<li><strong>Codex.</strong> Review changed hooks in <strong>Settings → Hooks</strong> or with <code>/hooks</code> in the terminal.</li>
+<li><strong>Verify the update.</strong> Check the version at the bottom of the Wingmirror menu, run <strong>Send Test</strong> in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.</li>
+</ol>
+<p>An update preserves your layout, logo, actions, widgets and rules. The stronger widget fingerprint in this version invalidates earlier custom widget permissions. Review the files and grant only the actions you still want under <strong>Widget Permissions</strong>.</p>
+<p><strong>Check for Updates…</strong> looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. Open <strong>Release Notes</strong> in the menu for known issues and planned upgrades. Wingmirror never installs updates itself.</p>
+<h2 id="removing-it">Removing it</h2>
+<ol>
+<li>Choose <strong>Disconnect Claude Code</strong>, <strong>Disconnect Codex</strong>, <strong>Disconnect GitHub Copilot</strong> and <strong>Disconnect Cursor</strong> in the menu, and disconnect each Shopify store under <strong>Shopify</strong>, which takes its secret out of the Keychain.</li>
+<li>If you added the MCP server to a client, remove the <code>wingmirror</code> server there.</li>
+<li>Untick <strong>Open at Login</strong>, then <strong>Quit Wingmirror</strong>.</li>
+<li>Delete the app.</li>
+<li>Delete what it kept:</li>
+</ol>
+<pre tabindex="0"><code>rm -r ~/Library/Application\ Support/Wingmirror
+defaults delete app.wingmirror.Wingmirror
+tccutil reset ListenEvent app.wingmirror.Wingmirror</code></pre>
+<p>The last line removes the Input Monitoring entry. A Shopify store that was not disconnected first leaves its secret behind: in Keychain Access, search for "Wingmirror" and delete the items named for the stores. The backups of your settings files stay beside the originals until you delete them.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/diagnostics/" rel="prev"><span class="label">Previous</span>Diagnostics</a>
+<a class="next" href="/docs/privacy/" rel="next"><span class="label">Next</span>Privacy and security</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

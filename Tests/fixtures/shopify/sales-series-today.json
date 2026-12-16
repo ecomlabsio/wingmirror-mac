@@ -1,0 +1,310 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": {
+    "columns": [
+     {
+      "name": "hour",
+      "dataType": "HOUR_TIMESTAMP",
+      "displayName": "Hour"
+     },
+     {
+      "name": "total_sales",
+      "dataType": "MONEY",
+      "displayName": "Total sales"
+     },
+     {
+      "name": "orders",
+      "dataType": "INTEGER",
+      "displayName": "Orders"
+     },
+     {
+      "name": "average_order_value",
+      "dataType": "MONEY",
+      "displayName": "Average order value"
+     },
+     {
+      "name": "comparison_hour__previous_period",
+      "dataType": "HOUR_TIMESTAMP",
+      "displayName": "Hour (previous_period)"
+     },
+     {
+      "name": "comparison_total_sales__previous_period",
+      "dataType": "MONEY",
+      "displayName": "Total sales (previous_period)"
+     },
+     {
+      "name": "comparison_orders__previous_period",
+      "dataType": "INTEGER",
+      "displayName": "Orders (previous_period)"
+     },
+     {
+      "name": "comparison_average_order_value__previous_period",
+      "dataType": "MONEY",
+      "displayName": "Average order value (previous_period)"
+     }
+    ],
+    "rows": [
+     {
+      "hour": "2026-11-27T00:00:00Z",
+      "total_sales": "72.32",
+      "orders": "1",
+      "average_order_value": "72.32",
+      "comparison_hour__previous_period": "2026-11-26T00:00:00Z",
+      "comparison_total_sales__previous_period": "63.61",
+      "comparison_orders__previous_period": "1",
+      "comparison_average_order_value__previous_period": "63.61"
+     },
+     {
+      "hour": "2026-11-27T01:00:00Z",
+      "total_sales": "30.11",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T01:00:00Z",
+      "comparison_total_sales__previous_period": "35.59",
+      "comparison_orders__previous_period": "0",
+      "comparison_average_order_value__previous_period": null
+     },
+     {
+      "hour": "2026-11-27T02:00:00Z",
+      "total_sales": "16.46",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T02:00:00Z",
+      "comparison_total_sales__previous_period": "20.96",
+      "comparison_orders__previous_period": "0",
+      "comparison_average_order_value__previous_period": null
+     },
+     {
+      "hour": "2026-11-27T03:00:00Z",
+      "total_sales": "13.91",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T03:00:00Z",
+      "comparison_total_sales__previous_period": "11.8",
+      "comparison_orders__previous_period": "0",
+      "comparison_average_order_value__previous_period": null
+     },
+     {
+      "hour": "2026-11-27T04:00:00Z",
+      "total_sales": "17.88",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T04:00:00Z",
+      "comparison_total_sales__previous_period": "15.86",
+      "comparison_orders__previous_period": "0",
+      "comparison_average_order_value__previous_period": null
+     },
+     {
+      "hour": "2026-11-27T05:00:00Z",
+      "total_sales": "36.61",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T05:00:00Z",
+      "comparison_total_sales__previous_period": "32.9",
+      "comparison_orders__previous_period": "0",
+      "comparison_average_order_value__previous_period": null
+     },
+     {
+      "hour": "2026-11-27T06:00:00Z",
+      "total_sales": "104.14",
+      "orders": "1",
+      "average_order_value": "104.14",
+      "comparison_hour__previous_period": "2026-11-26T06:00:00Z",
+      "comparison_total_sales__previous_period": "95.67",
+      "comparison_orders__previous_period": "1",
+      "comparison_average_order_value__previous_period": "95.67"
+     },
+     {
+      "hour": "2026-11-27T07:00:00Z",
+      "total_sales": "179.67",
+      "orders": "2",
+      "average_order_value": "89.83",
+      "comparison_hour__previous_period": "2026-11-26T07:00:00Z",
+      "comparison_total_sales__previous_period": "208.4",
+      "comparison_orders__previous_period": "2",
+      "comparison_average_order_value__previous_period": "104.2"
+     },
+     {
+      "hour": "2026-11-27T08:00:00Z",
+      "total_sales": "424.55",
+      "orders": "4",
+      "average_order_value": "106.14",
+      "comparison_hour__previous_period": "2026-11-26T08:00:00Z",
+      "comparison_total_sales__previous_period": "357.36",
+      "comparison_orders__previous_period": "3",
+      "comparison_average_order_value__previous_period": "119.12"
+     },
+     {
+      "hour": "2026-11-27T09:00:00Z",
+      "total_sales": "551.38",
+      "orders": "5",
+      "average_order_value": "110.28",
+      "comparison_hour__previous_period": "2026-11-26T09:00:00Z",
+      "comparison_total_sales__previous_period": "332.78",
+      "comparison_orders__previous_period": "3",
+      "comparison_average_order_value__previous_period": "110.93"
+     },
+     {
+      "hour": "2026-11-27T10:00:00Z",
+      "total_sales": "583.24",
+      "orders": "5",
+      "average_order_value": "116.65",
+      "comparison_hour__previous_period": "2026-11-26T10:00:00Z",
+      "comparison_total_sales__previous_period": "359.86",
+      "comparison_orders__previous_period": "3",
+      "comparison_average_order_value__previous_period": "119.95"
+     },
+     {
+      "hour": "2026-11-27T11:00:00Z",
+      "total_sales": "487.99",
+      "orders": "4",
+      "average_order_value": "122",
+      "comparison_hour__previous_period": "2026-11-26T11:00:00Z",
+      "comparison_total_sales__previous_period": "374.24",
+      "comparison_orders__previous_period": "3",
+      "comparison_average_order_value__previous_period": "124.75"
+     },
+     {
+      "hour": "2026-11-27T12:00:00Z",
+      "total_sales": "597.64",
+      "orders": "5",
+      "average_order_value": "119.53",
+      "comparison_hour__previous_period": "2026-11-26T12:00:00Z",
+      "comparison_total_sales__previous_period": "524.2",
+      "comparison_orders__previous_period": "5",
+      "comparison_average_order_value__previous_period": "104.84"
+     },
+     {
+      "hour": "2026-11-27T13:00:00Z",
+      "total_sales": "555.28",
+      "orders": "5",
+      "average_order_value": "111.06",
+      "comparison_hour__previous_period": "2026-11-26T13:00:00Z",
+      "comparison_total_sales__previous_period": "573.95",
+      "comparison_orders__previous_period": "5",
+      "comparison_average_order_value__previous_period": "114.79"
+     },
+     {
+      "hour": "2026-11-27T14:00:00Z",
+      "total_sales": "426.66",
+      "orders": "4",
+      "average_order_value": "106.67",
+      "comparison_hour__previous_period": "2026-11-26T14:00:00Z",
+      "comparison_total_sales__previous_period": "423.57",
+      "comparison_orders__previous_period": "4",
+      "comparison_average_order_value__previous_period": "105.89"
+     },
+     {
+      "hour": "2026-11-27T15:00:00Z",
+      "total_sales": "112.56",
+      "orders": "1",
+      "average_order_value": "112.56",
+      "comparison_hour__previous_period": "2026-11-26T15:00:00Z",
+      "comparison_total_sales__previous_period": "370.58",
+      "comparison_orders__previous_period": "3",
+      "comparison_average_order_value__previous_period": "123.53"
+     },
+     {
+      "hour": "2026-11-27T16:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T16:00:00Z",
+      "comparison_total_sales__previous_period": "347.55",
+      "comparison_orders__previous_period": "3",
+      "comparison_average_order_value__previous_period": "115.85"
+     },
+     {
+      "hour": "2026-11-27T17:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T17:00:00Z",
+      "comparison_total_sales__previous_period": "466.38",
+      "comparison_orders__previous_period": "4",
+      "comparison_average_order_value__previous_period": "116.59"
+     },
+     {
+      "hour": "2026-11-27T18:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T18:00:00Z",
+      "comparison_total_sales__previous_period": "512.93",
+      "comparison_orders__previous_period": "5",
+      "comparison_average_order_value__previous_period": "102.59"
+     },
+     {
+      "hour": "2026-11-27T19:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T19:00:00Z",
+      "comparison_total_sales__previous_period": "774.02",
+      "comparison_orders__previous_period": "7",
+      "comparison_average_order_value__previous_period": "110.57"
+     },
+     {
+      "hour": "2026-11-27T20:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T20:00:00Z",
+      "comparison_total_sales__previous_period": "681.19",
+      "comparison_orders__previous_period": "6",
+      "comparison_average_order_value__previous_period": "113.53"
+     },
+     {
+      "hour": "2026-11-27T21:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T21:00:00Z",
+      "comparison_total_sales__previous_period": "508.36",
+      "comparison_orders__previous_period": "4",
+      "comparison_average_order_value__previous_period": "127.09"
+     },
+     {
+      "hour": "2026-11-27T22:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T22:00:00Z",
+      "comparison_total_sales__previous_period": "318.93",
+      "comparison_orders__previous_period": "3",
+      "comparison_average_order_value__previous_period": "106.31"
+     },
+     {
+      "hour": "2026-11-27T23:00:00Z",
+      "total_sales": "0",
+      "orders": "0",
+      "average_order_value": null,
+      "comparison_hour__previous_period": "2026-11-26T23:00:00Z",
+      "comparison_total_sales__previous_period": "156.21",
+      "comparison_orders__previous_period": "1",
+      "comparison_average_order_value__previous_period": "156.21"
+     }
+    ]
+   },
+   "parseErrors": []
+  }
+ },
+ "extensions": {
+  "shopifyqlCost": {
+   "requestedQueryCost": 5,
+   "maximumAvailable": 1000,
+   "currentlyAvailable": 984,
+   "windowResetAt": "2026-11-27T15:21:00+00:00"
+  },
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting GitHub Copilot · Wingmirror docs</title>
+<meta name="description" content="What is written, what a Copilot card shows, updating and disconnecting.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/github-copilot/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/github-copilot/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Connecting GitHub Copilot · Wingmirror docs">
+<meta property="og:description" content="What is written, what a Copilot card shows, updating and disconnecting.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> GitHub Copilot</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/" aria-current="page">GitHub Copilot</a>
+<ul>
+<li><a href="#what-is-written">What is written</a>
+</li>
+<li><a href="#what-a-copilot-card-shows">What a Copilot card shows</a>
+</li>
+<li><a href="#updating-the-github-copilot-connection">Updating the GitHub Copilot connection</a>
+</li>
+<li><a href="#disconnecting-github-copilot">Disconnecting GitHub Copilot</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/" aria-current="page">GitHub Copilot</a>
+<ul>
+<li><a href="#what-is-written">What is written</a>
+</li>
+<li><a href="#what-a-copilot-card-shows">What a Copilot card shows</a>
+</li>
+<li><a href="#updating-the-github-copilot-connection">Updating the GitHub Copilot connection</a>
+</li>
+<li><a href="#disconnecting-github-copilot">Disconnecting GitHub Copilot</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
+<article class="doc">
+<h1 id="top">Connecting GitHub Copilot</h1>
+<p>The GitHub Copilot connection shows sessions by default. You can opt in to reviewing potentially destructive commands on the panel. This integration follows GitHub’s hooks reference and <a href="/docs/status/">still needs testing with a real install</a>.</p>
+<p>The GitHub Copilot lines are in the setup window and the menu only if the folder <code>~/.copilot</code> exists. The connection is written for Copilot CLI. VS Code's documentation says the GitHub Copilot app and agent sessions in VS Code with Copilot chosen as the session target read the same hooks folder in the same format, so their sessions should appear too; whether they send the notification that says a session is waiting is not stated. Copilot's cloud agent runs on GitHub's machines and never appears.</p>
+<h2 id="what-is-written">What is written</h2>
+<p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect GitHub Copilot…</strong> in the menu and confirm. One file is written, <code>~/.copilot/hooks/wingmirror.json</code>, and nothing else of Copilot's is touched: Copilot loads every <code>.json</code> file in that folder as hooks, so Wingmirror keeps to a file of its own. The <code>hooks</code> folder is made if it is not there yet.</p>
+<p>To connect from Terminal instead, use the installed app.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code></pre>
+<p>The file holds one entry for each of eight events. Each runs <code>/bin/sh '~/Library/Application Support/Wingmirror/hooks/copilot-hook.sh' &lt;path&gt;</code> (with the full path written out), which posts the event to <code>http://127.0.0.1:7317/hooks/copilot/&lt;path&gt;</code>, gives up after a second, prints nothing and always succeeds. Copilot is told to give each five seconds.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Event</th><th scope="col">Path</th><th scope="col">What it is for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SessionStart</code></td><td><code>session-start</code></td><td>The session appears, idle, with its project</td></tr>
+<tr><td><code>SessionEnd</code></td><td><code>session-end</code></td><td>The session is taken off the panel</td></tr>
+<tr><td><code>UserPromptSubmit</code>, <code>Stop</code></td><td><code>turn</code></td><td>Working when a prompt is sent, idle when the turn ends</td></tr>
+<tr><td><code>PostToolUse</code>, <code>PostToolUseFailure</code></td><td><code>tool-done</code></td><td>The tool that has just finished, whether it ran or failed</td></tr>
+<tr><td><code>SubagentStop</code></td><td><code>helper-done</code></td><td>A helper has finished</td></tr>
+<tr><td><code>notification</code></td><td><code>notification</code></td><td>Limited to <code>permission_prompt</code> and <code>elicitation_dialog</code>: the session is waiting for you</td></tr>
+</tbody>
+</table>
+</div>
+<p>Copilot sends an event in one of two shapes, chosen by how the event's name is written in the file. The names with capitals give the shape Claude Code uses, which the app already reads. <code>notification</code> has the one name and the one shape.</p>
+<h2 id="what-a-copilot-card-shows">What a Copilot card shows</h2>
+<p>A Copilot session shows from its start, with its project, whether it is running or idle, and the last tool it finished. When Copilot asks permission to run something the card turns to the accent colour and reads "Needs approval"; when it asks you a question it reads "Needs input". It goes back to running at the next tool that finishes or the next prompt, and to idle when the turn ends.</p>
+<p>What it does not do yet:</p>
+<ul>
+<li><strong>Approve and Deny only if you switch it on, and only for risky commands.</strong> As connected, a request is answered in Copilot itself and the card only says that one is waiting. Copilot has a hook that can answer, but it is asked about every request before Copilot's own rules and saved approvals, including the ones Copilot would have allowed by itself. Tick <strong>Ask on the Panel Before Risky Commands</strong> under <strong>GitHub Copilot</strong> in the menu and that hook is registered too: the bus answers at once, leaving the request to Copilot, unless the command looks destructive (<code>rm</code>, <code>sudo</code>, <code>git push</code>, <code>git reset --hard</code>, <code>--force</code>, a deploy or a publish, <code>terraform apply</code>, <code>kubectl delete</code>, <code>find … -delete</code>, piping a download into a shell, and the like), and those wait up to five minutes for Approve or Deny on the panel. With no answer Copilot asks in its own way. The list is built in, and you can add words and phrases of your own to it: <strong>Edit Your Risky Commands…</strong> under <strong>GitHub Copilot</strong> opens <code>risky-commands.txt</code>, one to a line, and a command with any of them in it is asked about too. It still cannot catch everything: a file edit, or a command that overwrites a file with <code>&gt;</code>, is not held. It is a convenience, so keep Copilot's own permission settings as the real guard. What that hook is sent is not laid out in Copilot's reference, so this part is the least certain of the connection until it has been tried against a real install. No hook is ever registered for the event that runs before each tool, where a command that fails refuses the tool.</li>
+<li><strong>A tool shows once it has finished, not while it runs</strong>, for the same reason. While a session is working its card reads "Working…".</li>
+<li><strong>No model and no context figure.</strong> No hook carries either.</li>
+<li><strong>No helpers line.</strong> A helper finishing is heard; a helper starting is not followed.</li>
+<li><strong>A request answered while another tool is running</strong> can show as running a moment early: with tools called together, one finishing is taken to mean the prompt was answered.</li>
+<li><strong>A turn that is interrupted may go on reading as running.</strong> Copilot's reference lists an event for a turn that ends and none for one that is stopped part-way; if nothing is sent, the card stays as it was until the next prompt or the session's end.</li>
+<li>The Git widget does not follow Copilot sessions, and <strong>Terminal</strong> brings a terminal app forward without selecting a tab.</li>
+</ul>
+<p>A Copilot session sends nothing between events, so it is kept on the panel through its silences until it says it has ended, or for a day without a word.</p>
+<p>Things to know about Copilot's side:</p>
+<ul>
+<li>Copilot gives each hook a time limit and reads what it prints, so it is taken to wait for each one: with the app running every event costs it the few milliseconds the post takes, and with the app not running the post is refused at once.</li>
+<li>With <code>COPILOT_HOME</code> set, Copilot keeps its files there and not in <code>~/.copilot</code>. The app follows the variable only if it is set for the app too, which a variable exported in a shell is not when the app is opened from the Finder. From a terminal the commands below see it.</li>
+<li>In a sandboxed Copilot session hooks run inside the sandbox, which may not let the script be read from Wingmirror's folder or reach the app. Nothing is known to go wrong beyond the session not appearing and Copilot noting once that a hook failed.</li>
+<li><code>disableAllHooks</code> in Copilot's settings stops these as it stops any others.</li>
+</ul>
+<h2 id="updating-the-github-copilot-connection">Updating the GitHub Copilot connection</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Line</th><th scope="col">What to do</th></tr>
+</thead>
+<tbody>
+<tr><td>GitHub Copilot: Connected</td><td>Nothing.</td></tr>
+<tr><td>GitHub Copilot: Connection Out of Date</td><td><strong>Update GitHub Copilot Connection…</strong>. The file is not what this version writes: it was left by another version or edited by hand. It is written again, and a copy of the file as it was is kept in Wingmirror's <code>hooks</code> folder.</td></tr>
+<tr><td>GitHub Copilot: Not Connected</td><td><strong>Connect GitHub Copilot…</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>The app does not ask about this when it opens; the menu line is where it shows. The script the hooks run is brought up to date by itself.</p>
+<h2 id="disconnecting-github-copilot">Disconnecting GitHub Copilot</h2>
+<p>Choose <strong>Disconnect GitHub Copilot</strong> to remove <code>wingmirror.json</code>. Wingmirror removes the <code>hooks</code> folder too if it created the folder and it is empty. You can also disconnect from Terminal.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall copilot</code></pre>
+<p>With the app not running, Copilot behaves as if nothing were installed.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/codex/" rel="prev"><span class="label">Previous</span>Codex</a>
+<a class="next" href="/docs/cursor/" rel="next"><span class="label">Next</span>Cursor</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

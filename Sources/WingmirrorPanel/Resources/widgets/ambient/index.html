@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ambient</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  /* What the panel shows when nothing is going on: the time, and something slow to look at.
+     The host puts it over the whole panel and takes it away at a touch or when an agent stirs.
+     On the ambient page it is there twice: once under everything, as large as the panel, drawing
+     the backdrop alone; and once wherever the owner has placed it, drawing the time, the line and
+     the figures on a ground that is see-through, so the backdrop shows behind them. Anywhere
+     else it draws the lot, as it always did. Only a frame that draws the backdrop has a ground. */
+  html, body { background: transparent; }
+  html.ground, html.ground body { background: #000; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Every length below is for the whole panel, 2560 by 720. Given less room than that the page
+     sets --s under 1 and all of it is drawn smaller together, the small lettering only so far. */
+  :root { --s: 1; }
+  /* The time wanders a little, so nothing sits on the same pixels for hours. The owner can
+     have it hold still instead; what is behind it moves either way. */
+  #face { position: absolute; left: calc(150px * var(--s)); top: calc(150px * var(--s)); transition: transform 40s linear; will-change: transform; }
+  #time { font-size: calc(260px * var(--s)); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--wm-fg); }
+  #date { margin-top: calc(18px * var(--s)); font-size: max(22px, calc(34px * var(--s))); color: var(--wm-muted); }
+  /* The small clock: two fifths of the size, the date kept large enough to read. */
+  #face.small #time { font-size: calc(104px * var(--s)); }
+  #face.small #date { margin-top: calc(10px * var(--s)); font-size: max(22px, calc(24px * var(--s))); }
+  /* A line to work by beneath the date, when asked for: plain words, quieter than the time.
+     Two of them lie one on the other, so one can fade out as the next fades in. */
+  #line { position: relative; height: max(30px, calc(44px * var(--s))); margin-top: calc(30px * var(--s)); font-family: var(--wm-font-text); font-size: max(22px, calc(34px * var(--s))); font-weight: 400; line-height: max(30px, calc(44px * var(--s))); color: var(--wm-muted); }
+  #line span { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 1s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    #face, #line span { transition: none; will-change: auto; }
+  }
+  #line span.on { opacity: 1; }
+  #line[hidden] { display: none; }
+  #face.small #line { height: 30px; margin-top: calc(16px * var(--s)); font-size: max(22px, calc(24px * var(--s))); line-height: 30px; }
+  /* With the clock off the line stands alone where the time would be, a little larger. */
+  #face.bare #time, #face.bare #date { display: none; }
+  #face.bare #line { height: max(30px, calc(54px * var(--s))); margin-top: 0; font-size: max(22px, calc(42px * var(--s))); line-height: max(30px, calc(54px * var(--s))); }
+  /* The owner's logo, quietly, in the corner opposite the figures. */
+  #logo { position: absolute; left: calc(150px * var(--s)); bottom: calc(96px * var(--s)); height: calc(64px * var(--s)); max-width: calc(520px * var(--s)); object-fit: contain; object-position: left bottom; opacity: 0.8; }
+  #logo[hidden] { display: none; }
+  #foot { position: absolute; right: calc(120px * var(--s)); bottom: calc(96px * var(--s)); display: flex; gap: calc(72px * var(--s)); align-items: flex-end; text-align: right; }
+  .figure { display: flex; flex-direction: column; gap: calc(12px * var(--s)); align-items: flex-end; }
+  .figure b { font-size: max(30px, calc(64px * var(--s))); font-weight: 500; line-height: 1; color: var(--wm-fg); }
+  .figure b small { font-size: max(22px, calc(30px * var(--s))); color: var(--wm-muted); }
+  .figure[hidden], #foot[hidden] { display: none; }
+
+  /* ---- Guildhall ----
+     The page by the hearth: the time in raised gold lettering, the line beneath it in italic.
+     The embers themselves are drawn on the canvas, by the shared backdrop. The page is the whole panel,
+     so it takes neither the card nor the frame that tokens.css gives a widget. */
+  :root[data-theme="guildhall"][data-surface], :root[data-theme="guildhall"][data-surface] body { background: transparent; }
+  :root.ground[data-theme="guildhall"][data-surface], :root.ground[data-theme="guildhall"][data-surface] body { background: #000; }
+  :root[data-theme="guildhall"][data-surface] body::before, :root[data-theme="guildhall"][data-surface] body::after { content: none; }
+  [data-theme="guildhall"] #time { font-family: var(--wm-font-text); font-weight: 700; letter-spacing: 0; color: #FFE9A8;
+    text-shadow: 0 2px 0 #C8922C, 0 4px 0 #7A5A22, 0 7px 0 #1A1108, 0 0 70px rgba(242, 135, 74, 0.35); }
+  [data-theme="guildhall"] #face.small #time { text-shadow: 0 1px 0 #C8922C, 0 2px 0 #7A5A22, 0 4px 0 #1A1108, 0 0 40px rgba(242, 135, 74, 0.35); }
+  [data-theme="guildhall"] #line { font-style: italic; color: #E6D5AE; }
+  [data-theme="guildhall"] .figure b { color: #FFE9A8; text-shadow: 0 3px 0 #1A1108; }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="face"><div id="time" class="wm-mono"></div><div id="date" class="wm-label"></div><div id="line" hidden><span></span><span></span></div></div>
+<img id="logo" alt="" hidden>
+<div id="foot">
+  <div class="figure" id="agents" hidden><b class="wm-mono"></b><span class="wm-label">Agents open</span></div>
+  <div class="figure" id="five" hidden><b class="wm-mono"></b><span class="wm-label">Session · 5h</span></div>
+  <div class="figure" id="week" hidden><b class="wm-mono"></b><span class="wm-label">Weekly</span></div>
+</div>
+<script src="/web/sdk/wm.js"></script>
+<script src="/web/sdk/backdrop.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const { size, settings, theme } = await wm.ready();
+  // Which part this frame draws: "backdrop" is the picture alone, "face" the time, the line and
+  // the figures alone, and anything else is both.
+  const layer = settings.layer === "backdrop" || settings.layer === "face" ? settings.layer : "both";
+  const sky = document.getElementById("sky");
+  if (layer === "face") sky.remove(); else document.documentElement.classList.add("ground");
+  // The room there is. On the whole panel the time and the figures stand side by side, at the
+  // sizes they were drawn for. In anything narrower the time stands over the figures, so all
+  // of it is drawn as much smaller as lets the widest line fit across and the two fit one
+  // above the other: 1400 is that line with its margins, 774 the block, the figures and the
+  // space round them.
+  const wide = (size && size.width) || window.innerWidth, high = (size && size.height) || window.innerHeight;
+  const shrink = wide >= 2560 ? Math.min(1, high / 720) : Math.min(1, wide / 1400, high / 774);
+  document.documentElement.style.setProperty("--s", String(shrink));
+  if (layer !== "backdrop" && theme && theme.logo) {
+    const logo = document.getElementById("logo");
+    logo.addEventListener("error", () => { logo.hidden = true; });
+    logo.src = theme.logo;
+    logo.hidden = false;
+  }
+  const style = ["flow", "stars"].includes(settings.style) ? settings.style : "drift";
+  const clock = layer === "backdrop" ? "off" : ["small", "off"].includes(settings.clock) ? settings.clock : "large";
+  const face = document.getElementById("face");
+  // Only a plain true brings the lines out; they are off unless asked for.
+  const quotes = settings.quotes === true && layer !== "backdrop";
+  face.hidden = clock === "off" && !quotes;
+  face.classList.toggle("small", clock === "small");
+  face.classList.toggle("bare", clock === "off");
+  // Keep the clock still when requested, including a change in macOS while it is visible.
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = () => settings.still === true || reduced.matches;
+  const line = document.getElementById("line");
+  line.hidden = !quotes;
+  // Only a plain false hides the figures, so a layout saved before the setting existed keeps them.
+  document.getElementById("foot").hidden = settings.figures === false || layer === "backdrop";
+  // Under Guildhall the drifting lights are embers rising from a hearth, and the lines beneath
+  // the clock and the word for the agents are the theme's own, unless its wording is off.
+  const hearth = !!theme && theme.id === "guildhall";
+  const worded = hearth && theme.wording === true;
+  // The theme's words for this page's labels: the plain ones on the left, its own on the right.
+  const WORDS = worded ? { "Agents open": "In the party" } : {};
+  for (const label of document.querySelectorAll("#foot .wm-label")) label.textContent = WORDS[label.textContent] || label.textContent;
+  let sessions = [];
+
+  // ---- the time and the few figures worth seeing from across the room ----
+  const two = (n) => String(n).padStart(2, "0");
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  let minute = -1;
+  function showTime() {
+    const now = new Date();
+    if (now.getMinutes() === minute) return;
+    minute = now.getMinutes();
+    if (clock !== "off") {
+      document.getElementById("time").textContent = `${two(now.getHours())}:${two(minute)}`;
+      document.getElementById("date").textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+    }
+    if (quotes) showLine(now);
+    // A new place every minute, reached slowly, unless it is to keep still.
+    if (!still()) place();
+  }
+  let placed = { x: 0, y: 0 };   // where the block is going, from where it rests
+  reduced.addEventListener("change", () => {
+    if (!reduced.matches) return;
+    placed = { x: 0, y: 0 };
+    face.style.transform = "";
+  });
+  function place() {
+    const room = reach();
+    placed = { x: Math.round(Math.random() * room.right), y: Math.round(Math.random() * room.down) };
+    face.style.transform = `translate(${placed.x}px, ${placed.y}px)`;
+  }
+
+  // ---- a line to work by: the same one on every panel, a new one every five minutes ----
+  // The theme's own: things an old adventurer might say to a young one. Written for this page.
+  const MAXIMS = [
+    "Pack light, and check the map twice.",
+    "The far tower is reached by the near step.",
+    "Mend your gear before the dark, not in it.",
+    "A sharp blade starts with a patient stone.",
+    "Count your torches before you count your gold.",
+    "The quiet watch is the one that keeps the camp.",
+    "Leave the trail clearer than you found it.",
+    "No keep was ever taken in a single stride.",
+    "Rest by the fire. The mountain will still be there.",
+    "Ask the innkeeper before you ask the oracle.",
+    "Bold is good. Bold with a rope is better.",
+    "A map half drawn still beats a guess.",
+    "Finish the small errand. It is somebody's whole day.",
+    "The treasure is rarely behind the first door.",
+    "Travel with those who carry their share.",
+    "Read the runes before you pull the lever.",
+    "A steady pace outlasts a brave sprint.",
+    "Banked embers light tomorrow's fire.",
+    "Sharpen at dusk, set out at dawn.",
+    "There is no shame in turning back for the lantern.",
+    "Name the beast and it is half tracked.",
+    "Keep one flask for the road home.",
+    "The second look finds the hidden door.",
+    "Tend the fire and the tale tells itself.",
+    "One trap found is worth ten missed by luck.",
+    "A full pack and no plan is only heavy.",
+    "Mark the way in, so you know the way out.",
+    "Choose the company before you choose the road.",
+    "Dull work keeps the armour bright.",
+    "Trust the bridge you tested, not the one you were told of.",
+    "The forge does not hurry the iron.",
+    "Camp early when the path is strange.",
+    "Sell the spare sword before you buy the third.",
+    "Listen at the door before you open it.",
+    "Every veteran was once lost in the first wood.",
+    "Write the day in the log before you sleep.",
+  ];
+  const PLAIN = [
+    "Finish the thing in front of you.",
+    "Small steps, taken daily, cover a great deal of ground.",
+    "Done properly once is quicker than done quickly twice.",
+    "The work goes better after a walk.",
+    "Read the error message. All of it.",
+    "One thing at a time, and that thing well.",
+    "Ship it, then make it better.",
+    "A tidy bench makes for steadier hands.",
+    "Slow is fine. Stopped is the thing to watch for.",
+    "Most of the craft is in the checking.",
+    "Leave the next person less to puzzle over.",
+    "Rest is part of the job, not a break from it.",
+    "The dull parts done well are what people notice.",
+    "Start badly if you must, but start.",
+    "Nobody regrets the test they wrote.",
+    "Close one door before opening three more.",
+    "A clear name saves a paragraph of explanation.",
+    "Good enough and shipped teaches more than perfect and pending.",
+    "Patience is cheaper than rework.",
+    "Measure first. Opinions can wait.",
+    "The last tenth takes the longest. Do it anyway.",
+    "Simple takes longer and lasts longer.",
+    "If it feels rushed, it probably is.",
+    "Write it down while you still remember why.",
+    "An hour of focus beats a day of glancing.",
+    "Take the break. The problem will keep.",
+    "Cut what is not needed and the rest gets clearer.",
+    "Ask the question early. It only gets dearer.",
+    "Steady hands, short lists.",
+    "Finish the sentence before starting the next.",
+    "Care shows, even where nobody is looking.",
+    "The plan can change. Keep the direction.",
+    "A quiet hour is worth guarding.",
+    "Find the cause before reaching for the fix.",
+    "Tomorrow you will be glad of a note.",
+    "It does not have to be clever. It has to work.",
+    "Make the small promise, then keep it.",
+    "Half-finished things weigh more than they look.",
+    "Let it be boring where boring is safe.",
+    "Look again in the morning before deciding it is broken.",
+    "Trust what you checked, not what you hoped.",
+    "Fewer things, properly finished.",
+    "A good day's work has an end. Find it.",
+    "The detail nobody asked for is often the one they keep.",
+    "Stuck is information. See what it is telling you.",
+    "Say no to the fourth thing.",
+    "Progress is mostly quiet.",
+    "Do the hard part while the tea is still hot.",
+    "Check twice, send once.",
+    "An early night fixes more than a late one.",
+    "Keep going. It is nearer done than it feels.",
+    "Tidy as you go and there is less to tidy.",
+    "Good work is mostly turning up and paying attention.",
+    "Delete the draft you no longer believe in.",
+    "Nothing ships itself.",
+    "Give the awkward problem your best hour.",
+    "Thoroughness is a kindness to whoever comes next.",
+    "A pause is not a retreat.",
+    "Small and released beats grand and imagined.",
+    "Favour the plain solution you can explain.",
+    "The list is shorter than it was this morning.",
+    "Organise the work so that stopping is easy.",
+  ];
+  const LINES = worded ? MAXIMS : PLAIN;
+  // A fixed shuffle, so one line does not follow its neighbour in the list.
+  const ORDER = LINES.map((_, index) => index).sort((a, b) => hash(LINES[a]) - hash(LINES[b]));
+  // How far the block may wander on the whole panel: this far down and this far right, less
+  // wherever reach() finds something in the way.
+  const DROP = 150, ACROSS = 520;
+  let period = -1;
+  let showing = line.firstElementChild;
+  function showLine(now) {
+    // Counted from the epoch rather than from when the page opened, so every copy agrees.
+    const five = Math.floor(now.getTime() / 300000);
+    if (five === period) return;
+    period = five;
+    const next = showing.classList.contains("on") ? (showing.nextElementSibling || line.firstElementChild) : showing;
+    next.textContent = LINES[ORDER[period % LINES.length]];
+    showing.classList.remove("on");
+    next.classList.add("on");
+    showing = next;
+  }
+  // The block goes right until the screen's edge, or until the figures when it hangs low enough
+  // to meet them. A line is wider than the time, so with one showing it stops sooner. Where
+  // there is no room beside the figures at all it stays above them instead.
+  function reach() {
+    const block = Math.max(face.offsetWidth, quotes ? showing.offsetWidth : 0);
+    const bottom = face.offsetTop + face.offsetHeight;
+    const foot = document.getElementById("foot").getBoundingClientRect();
+    let edge = wide - 120 * shrink, down = Math.min(DROP * shrink, Math.max(0, high - bottom));
+    if (foot.width > 0 && bottom + down > foot.top - 40 * shrink) {
+      if (foot.left - 80 * shrink - face.offsetLeft - block >= 0) edge = foot.left - 80 * shrink;
+      else down = Math.max(0, Math.min(down, foot.top - 40 * shrink - bottom));
+    }
+    return { right: Math.max(0, Math.min(ACROSS * shrink, edge - face.offsetLeft - block)), down };
+  }
+  function figure(id, text, unit) {
+    const node = document.getElementById(id);
+    node.hidden = text === null;
+    if (text === null) return;
+    const number = node.querySelector("b");
+    number.textContent = text;
+    if (unit) { const small = document.createElement("small"); small.textContent = unit; number.append(small); }
+    clear();
+  }
+  // In less room than the whole panel the block stands over the figures, and a figure can turn
+  // up under a block that was placed before it came. The block is then placed again, clear of it.
+  function clear() {
+    if (shrink >= 1 || still() || face.hidden) return;
+    const foot = document.getElementById("foot").getBoundingClientRect();
+    const right = face.offsetLeft + placed.x + Math.max(face.offsetWidth, quotes ? showing.offsetWidth : 0);
+    const bottom = face.offsetTop + face.offsetHeight + placed.y;
+    if (foot.width > 0 && right > foot.left - 80 * shrink && bottom > foot.top - 40 * shrink) place();
+  }
+  function percent(window) {
+    if (!window || typeof window.used_percentage !== "number") return null;
+    if (typeof window.resets_at === "number" && window.resets_at * 1000 <= Date.now()) return null;
+    return String(Math.round(window.used_percentage));
+  }
+
+  // A number between 0 and 1 from a line's words, the same on every panel, for the shuffle.
+  function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    // Names that differ by one character must still land far apart.
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return (h >>> 0) / 4294967295; }
+
+  // ---- what is behind it all: the panel's shared backdrop, at whatever size this page is ----
+  // Drift has one light for each session, and under Guildhall is drawn as embers instead.
+  const backdrop = layer === "face" ? null : wmBackdrop(sky, style, theme);
+
+  // Where this cannot be seen, as the settings area's picture of the page cannot while the page
+  // itself is up over it, the picture rests and the time is left as it was. Both are brought
+  // up to date the moment it is on show again.
+  const timed = clock !== "off" || quotes;
+  if (backdrop && !wm.seen()) backdrop.stop();
+  wm.onSeen((seen) => {
+    if (backdrop) { if (seen) backdrop.start(); else backdrop.stop(); }
+    if (seen && timed) showTime();
+  });
+  if (timed) wm.subscribe("clock", () => { if (wm.seen()) showTime(); });
+  wm.subscribe("sessions", (value) => { sessions = value || []; if (backdrop) backdrop.update({ sessions }); figure("agents", sessions.length ? String(sessions.length) : null); });
+  wm.subscribe("usage", (usage) => {
+    const limits = usage && usage.raw && usage.raw.rate_limits ? usage.raw.rate_limits : {};
+    figure("five", percent(limits.five_hour), "%");
+    figure("week", percent(limits.seven_day), "%");
+  });
+  if (timed) showTime();
+})();
+</script>
+</body>
+</html>

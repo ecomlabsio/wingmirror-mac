@@ -1,0 +1,60 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": {
+    "columns": [
+     {
+      "name": "product_title",
+      "dataType": "STRING",
+      "displayName": "Product title"
+     },
+     {
+      "name": "total_sales",
+      "dataType": "MONEY",
+      "displayName": "Total sales"
+     }
+    ],
+    "rows": [
+     {
+      "product_title": "Trail jacket, slate",
+      "total_sales": "6940"
+     },
+     {
+      "product_title": "Merino base layer",
+      "total_sales": "4315.5"
+     },
+     {
+      "product_title": "Canvas daypack",
+      "total_sales": "3870.25"
+     },
+     {
+      "product_title": "Wool beanie",
+      "total_sales": "2210"
+     },
+     {
+      "product_title": "Enamel camp mug",
+      "total_sales": "1385.4"
+     }
+    ]
+   },
+   "parseErrors": []
+  }
+ },
+ "extensions": {
+  "shopifyqlCost": {
+   "requestedQueryCost": 3,
+   "maximumAvailable": 1000,
+   "currentlyAvailable": 928,
+   "windowResetAt": "2026-11-27T15:21:00+00:00"
+  },
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "agents",
+  "name": "Agents",
+  "description": "Session cards, with approvals",
+  "version": "1.0.0",
+  "sizes": [
+    [8, 4],
+    [12, 4]
+  ],
+  "min_size": [6, 3],
+  "data": ["sessions", "clock", "connections"],
+  "actions": ["resolve_pending", "answer_pending", "open_terminal", "remember", "hide_session", "show_hidden", "end_session", "play_effect"],
+  "network": [],
+  "settings": [
+    {
+      "key": "columns",
+      "type": "select",
+      "label": "Columns",
+      "options": [3, 4, 5, 6, 8],
+      "default": 6
+    },
+    {
+      "key": "fill",
+      "type": "toggle",
+      "label": "Fill the width when few",
+      "default": true
+    },
+    {
+      "key": "empty_space",
+      "type": "select",
+      "label": "Empty space",
+      "options": ["Off", "Drift", "Flow", "Stars"],
+      "default": "Stars"
+    },
+    {
+      "key": "agent_mark",
+      "type": "toggle",
+      "label": "Show which agent",
+      "default": true
+    },
+    {
+      "key": "mark_colour",
+      "type": "select",
+      "label": "Agent mark colour",
+      "options": ["Own", "Accent", "Plain"],
+      "default": "Own"
+    },
+    {
+      "key": "pinned",
+      "type": "toggle",
+      "label": "Keep cards in place",
+      "description": "Off: cards order themselves, and one that needs you moves to the front",
+      "default": true
+    },
+    {
+      "key": "playful",
+      "type": "toggle",
+      "label": "Playful words while thinking",
+      "default": false
+    },
+    {
+      "key": "quick_edits",
+      "type": "toggle",
+      "label": "Approve edits from the card",
+      "description": "One tap approves an edit without opening it to read",
+      "default": true
+    },
+    {
+      "key": "show_idle",
+      "type": "toggle",
+      "label": "Show idle sessions",
+      "default": true
+    }
+  ]
+}

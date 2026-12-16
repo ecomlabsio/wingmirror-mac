@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shopify</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; display: flex; overflow: hidden; }
+  .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .row { display: flex; min-width: 0; min-height: 0; }
+  .grow { flex: 1 1 0; min-width: 0; min-height: 0; }
+  .none { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 24px; }
+  .none .words { max-width: 900px; font-size: 26px; line-height: 34px; color: var(--wm-muted); }
+
+  /* ---- the line along the top: whose figures these are, and how fresh */
+  .head { flex: none; display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .head svg { flex: none; stroke: var(--wm-muted); }
+  .head .wm-label { flex: none; font-size: 24px; }
+  .store { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; font-size: 24px; line-height: 30px; color: var(--wm-fg); white-space: nowrap; overflow: hidden; }
+  .store span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* With more than one store the name is what changes between them, so it is a button the height of any other. */
+  button.store { box-sizing: border-box; height: 96px; margin: -20px 0; padding: 0 18px 0 0; border: 0; background: transparent; font-family: var(--wm-font-mono); font-size: 24px; text-align: left; text-transform: none; letter-spacing: 0; justify-content: flex-start; }
+  .store i { flex: none; font-style: normal; color: var(--wm-dim); }
+  .fresh { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 26px; color: var(--wm-muted); white-space: nowrap; overflow: hidden; }
+  .fresh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--wm-fg); }
+  .dot.old { background: transparent; box-shadow: inset 0 0 0 2px var(--wm-dim); }
+
+  /* ---- total sales, the one large thing */
+  .hero { flex: none; display: flex; flex-direction: column; min-width: 0; }
+  .hero .wm-label { font-size: 24px; white-space: nowrap; overflow: hidden; }
+  .figure { display: flex; align-items: baseline; gap: 6px; min-width: 0; line-height: 1; font-weight: 500; white-space: nowrap; overflow: hidden; }
+  .figure .unit { color: var(--wm-muted); font-size: 0.48em; }
+  .figure .num { letter-spacing: -0.03em; }
+  .figure.absent .num { color: var(--wm-dim); }
+  .change { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 26px; line-height: 30px; white-space: nowrap; }
+  .pill { flex: none; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border: 1px solid var(--wm-border); border-radius: var(--wm-radius-button); color: var(--wm-fg); }
+  .pill.down, .delta.down { color: var(--wm-muted); }
+  .pill svg, .delta svg { flex: none; fill: currentColor; }
+  .against { flex: 1 1 0; min-width: 0; color: var(--wm-muted); overflow: hidden; }
+  .quiet { color: var(--wm-dim); }
+  .trouble { flex: none; margin-top: 16px; max-height: 84px; overflow: hidden; font-size: 24px; line-height: 28px; color: var(--wm-muted); }
+  .trouble:empty { display: none; }
+
+  /* ---- today, this week, thirty days */
+  .tabs { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tabs .wm-button { height: 96px; min-width: 0; padding: 0 6px; font-size: 30px; letter-spacing: 0.08em; white-space: nowrap; }
+  .tabs .wm-button[aria-pressed="true"] { background: var(--wm-fg); border-color: var(--wm-fg); color: var(--wm-bg); }
+
+  /* ---- the chart */
+  .chart-head { flex: none; display: flex; align-items: center; gap: 28px; min-width: 0; height: 28px; white-space: nowrap; }
+  .chart-head .wm-label { font-size: 24px; flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .key { flex: none; display: inline-flex; align-items: center; gap: 10px; font-family: var(--wm-font-label); font-weight: 600; font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--wm-muted); }
+  .key i { display: inline-block; width: 30px; height: 3px; background: var(--wm-fg); }
+  .key.before i { height: 0; background: none; border-top: 3px dashed var(--wm-dim); }
+  .plot { position: relative; flex: none; }
+  .plot svg { display: block; overflow: visible; }
+  .plot .band { stroke: var(--wm-track); stroke-width: 1; }
+  .plot .floor { stroke: var(--wm-line); stroke-width: 1; }
+  .plot .ghost { fill: none; stroke: var(--wm-dim); stroke-width: 2; stroke-dasharray: 6 7; }
+  .plot .line { fill: none; stroke: var(--wm-fg); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--wm-fg) 45%, transparent)); }
+  .plot .area { stroke: none; }
+  .plot .stop0 { stop-color: var(--wm-fg); stop-opacity: 0.2; }
+  .plot .stop1 { stop-color: var(--wm-fg); stop-opacity: 0; }
+  .scale { position: absolute; left: 0; font-size: 22px; line-height: 26px; color: var(--wm-dim); }
+  .now { position: absolute; width: 0; height: 0; }
+  .now b { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--wm-fg); }
+  .now i { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--wm-fg); opacity: 0; }
+  @keyframes sh-pulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(3.2); opacity: 0; } }
+  @keyframes sh-beat { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  /* Nothing moves by itself unless the owner's effects are on and the widget can be seen. */
+  @media (prefers-reduced-motion: no-preference) {
+    .lively:not(.resting) .now i { animation: sh-pulse 2.2s ease-out infinite; }
+    .lively:not(.resting) .dot:not(.old) { animation: sh-beat 2.4s ease-in-out infinite; }
+    .lively:not(.resting) .bar div { transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .tabs .wm-button { transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease; }
+  }
+  .still .now b { box-shadow: 0 0 0 7px color-mix(in srgb, var(--wm-fg) 16%, transparent); }
+  .ticks { flex: none; position: relative; height: 26px; font-size: 22px; line-height: 26px; color: var(--wm-muted); }
+  .ticks span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+  .ticks span.first { transform: none; }
+  .ticks span.last { transform: translateX(-100%); }
+
+  /* ---- what sold most */
+  .products { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+  .product { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .product .top { display: flex; align-items: baseline; gap: 12px; min-width: 0; font-size: 24px; line-height: 30px; }
+  .product .rank { flex: none; font-size: 22px; color: var(--wm-dim); }
+  .product .name { flex: 1 1 0; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product .sum { flex: none; }
+  .bar { height: 10px; background: var(--wm-track); }
+  .bar div { height: 10px; background: var(--wm-fg); }
+
+  /* ---- orders, sessions, conversion, average order */
+  .stats { display: grid; gap: 1px; background: var(--wm-line); min-width: 0; min-height: 0; }
+  .stats.boxed { border: 1px solid var(--wm-line); }
+  .stats.ruled { border-top: 1px solid var(--wm-line); }
+  .stat { background: var(--wm-bg); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+  [data-surface="cards"] .stat { background: var(--wm-surface); }
+  .stat .wm-label { flex: none; font-size: 22px; line-height: 26px; white-space: nowrap; overflow: hidden; }
+  .stat .figure { flex: none; margin-top: 8px; gap: 4px; }
+  .stat .figure .unit { font-size: 0.5em; }
+  .stat .figure .num { letter-spacing: -0.02em; }
+  .delta { flex: none; display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 22px; line-height: 26px; color: var(--wm-fg); white-space: nowrap; overflow: hidden; }
+  .delta.quiet { color: var(--wm-dim); }
+  .spark { flex: none; margin-top: auto; }
+  .spark svg { display: block; overflow: visible; }
+  .spark path { fill: none; stroke: var(--wm-muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .rule { flex: none; align-self: stretch; width: 1px; background: var(--wm-line); }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"] .head > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+  [data-theme="guildhall"] .figure .num { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+  [data-theme="guildhall"] .bar { background: var(--gh-trough); box-shadow: var(--gh-trough-rim); }
+  [data-theme="guildhall"] .bar div { background: var(--gh-fill-pale); }
+  [data-theme="guildhall"] .stats { background: none; gap: 0; border: 0; }
+  [data-theme="guildhall"] .stat { background: none; border-top: 1px solid; border-image: var(--gh-rule) 1; }
+  [data-theme="guildhall"] .rule { background: var(--gh-rule-down); }
+  [data-theme="guildhall"] .tabs .wm-button[aria-pressed="true"] { color: var(--wm-bg); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, settings, theme } = await wm.ready();
+  // A theme may have a turn of phrase of its own. The names of the figures are left alone.
+  const WORDS = theme && theme.wording && theme.id === "guildhall" ? { "not in yet": "not yet reckoned", "Fetching the figures…": "Sending for the ledgers…" } : {};
+  const say = (words) => WORDS[words] || words;
+  const on = (key) => settings[key] !== false;
+  const PERIODS = ["today", "week", "month"];
+  const NAMES = {
+    today: { tab: ["Today"], label: ["Total sales · today", "Sales · today", "Today"], against: ["vs yesterday by this time", "vs yesterday by now", "vs yesterday"],
+             title: "Sales through the day", now: "Today", before: "Yesterday" },
+    week: { tab: ["This week", "Week"], label: ["Total sales · last 7 days", "Sales · 7 days", "7 days"], against: ["vs the 7 days before", "vs prior 7 days", "vs prior 7"],
+            title: "Sales each day", now: "Last 7 days", before: "7 days before" },
+    month: { tab: ["30 days"], label: ["Total sales · last 30 days", "Sales · 30 days", "30 days"], against: ["vs the 30 days before", "vs prior 30 days", "vs prior 30"],
+             title: "Sales each day", now: "Last 30 days", before: "30 days before" },
+  };
+  const STATS = [["orders", "orders", "Orders"], ["sessions", "sessions", "Sessions"], ["conversion", "conversion", "Conversion"], ["average", "average_order", "Average order"]]
+    .filter(([setting]) => on(setting));
+
+  // What the owner last chose on the widget itself: the period, and which store when there are several.
+  const kept = settings.remembered && typeof settings.remembered === "object" ? settings.remembered : {};
+  let period = PERIODS.includes(kept.period) ? kept.period : "today";
+  let wanted = typeof kept.store === "string" ? kept.store : null;
+  let topic = null, online = true, built = null, drawnFrom = "", seen = wm.seen();
+  const lively = () => wm.lively();
+
+  // ---- small things ---------------------------------------------------------------------------
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val; else if (key === "text") node.textContent = val; else node.setAttribute(key, val);
+    }
+    for (const child of children) if (child !== null && child !== undefined) node.append(child);
+    return node;
+  }
+  function svg(tag, attrs, ...children) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, val] of Object.entries(attrs || {})) node.setAttribute(key, val);
+    for (const child of children) node.append(child);
+    return node;
+  }
+  const num = (value) => (typeof value === "number" && isFinite(value) ? value : null);
+  const px = (n) => Math.round(n) + "px";
+  function bag(side) {
+    return svg("svg", { width: side, height: side, viewBox: "0 0 24 24", fill: "none", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
+      svg("path", { d: "M5 8h14l-1 12H6L5 8z" }), svg("path", { d: "M9 8V6a3 3 0 0 1 6 0v2" }));
+  }
+  // Up and down are told by an arrow and by brightness, never by colour.
+  function arrow(up) {
+    return svg("svg", { width: 14, height: 12, viewBox: "0 0 14 12", "aria-hidden": "true" }, svg("path", { d: up ? "M7 0l7 12H0z" : "M7 12L0 0h14z" }));
+  }
+
+  // Wordings to try once the page is laid out, since only then is it known what fits: the
+  // first that does is kept, and failing all of them the shortest.
+  let fits = [];
+  function settle() {
+    for (const [node, wordings] of fits) {
+      for (const text of wordings) {
+        node.textContent = text;
+        if (node.scrollWidth <= node.clientWidth) break;
+      }
+    }
+    fits = [];
+  }
+
+  // ---- figures as they are written ------------------------------------------------------------
+
+  // Money in the store's own currency: the symbol apart from the figure, so it can be set
+  // smaller, and a short form (118.9k) for where the whole of it will not fit.
+  function money(value, currency, short) {
+    const whole = Math.abs(value) >= 100;
+    let parts;
+    try {
+      parts = new Intl.NumberFormat("en-US", Object.assign({ style: "currency", currency: currency || "USD", currencyDisplay: "narrowSymbol" },
+        short ? { notation: "compact", maximumFractionDigits: 1 } : { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 })).formatToParts(value);
+    } catch (error) {
+      parts = [{ type: "integer", value: String(Math.round(value)) }, { type: "literal", value: " " }, { type: "currency", value: String(currency || "") }];
+    }
+    const out = { before: "", text: "", after: "" };
+    let numbered = false;
+    for (const part of parts) {
+      if (part.type === "currency") { if (numbered) out.after = part.value; else out.before = part.value; continue; }
+      if (part.type === "literal" && !part.value.trim()) continue;
+      if (part.type !== "minusSign") numbered = true;
+      out.text += part.type === "compact" ? part.value.toLowerCase() : part.value;
+    }
+    return out;
+  }
+  const flat = (written) => written.before + written.text + written.after;
+  function count(value, short) {
+    const text = new Intl.NumberFormat("en-US", short ? { notation: "compact", maximumFractionDigits: 1 } : { maximumFractionDigits: 0 }).format(value);
+    return { before: "", text: short ? text.toLowerCase() : text, after: "" };
+  }
+  // Each figure as the wordings to try, the fullest first. Null is a figure Shopify has not given.
+  function written(key, value, currency) {
+    if (value === null) return null;
+    if (key === "sales" || key === "average_order") return [money(value, currency, false), money(value, currency, true)];
+    if (key === "conversion") return [{ before: "", text: (value * 100).toFixed(2), after: "%" }];
+    return Math.abs(value) >= 10000 ? [count(value, false), count(value, true)] : [count(value, false)];
+  }
+  // How a figure stands against the same span before: a rise or fall in per cent, or for a
+  // rate in points. Nothing is said where there is nothing to compare with.
+  function change(key, pair) {
+    const value = num(pair && pair.value), before = num(pair && pair.before);
+    if (value === null || before === null) return null;
+    if (key === "conversion") {
+      const points = (value - before) * 100;
+      return { up: points >= 0, flat: Math.abs(points) < 0.005, text: Math.abs(points).toFixed(2) + " pts" };
+    }
+    if (before === 0) return null;
+    const share = (value - before) / Math.abs(before) * 100;
+    const size = Math.abs(share);
+    return { up: share >= 0, flat: size < 0.05, text: (size >= 1000 ? Math.round(size / 100) / 10 + "k" : size >= 100 ? size.toFixed(0) : size.toFixed(1)) + "%" };
+  }
+  function ago(stamp, now) {
+    const seconds = Math.max(0, Math.round((now - Date.parse(stamp)) / 1000));
+    if (!isFinite(seconds)) return "";
+    if (seconds < 60) return seconds + "s ago";
+    if (seconds < 3600) return Math.round(seconds / 60) + " min ago";
+    return Math.round(seconds / 3600) + " h ago";
+  }
+
+  // ---- lines that change shape rather than jump -------------------------------------------------
+
+  // A smooth curve through the points that never rises above or dips below them (a monotone
+  // cubic), as a function of x. Points are [x, y] with x rising.
+  function curve(points) {
+    const n = points.length;
+    if (n === 0) return () => 0;
+    if (n === 1) return () => points[0][1];
+    const dx = [], slope = [], tangent = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) { dx.push(points[i + 1][0] - points[i][0] || 1e-9); slope.push((points[i + 1][1] - points[i][1]) / dx[i]); }
+    tangent[0] = slope[0];
+    tangent[n - 1] = slope[n - 2];
+    for (let i = 1; i < n - 1; i++) tangent[i] = slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (slope[i] === 0) { tangent[i] = 0; tangent[i + 1] = 0; continue; }
+      const a = tangent[i] / slope[i], b = tangent[i + 1] / slope[i], far = a * a + b * b;
+      if (far > 9) { const k = 3 / Math.sqrt(far); tangent[i] = k * a * slope[i]; tangent[i + 1] = k * b * slope[i]; }
+    }
+    return (x) => {
+      if (x <= points[0][0]) return points[0][1];
+      if (x >= points[n - 1][0]) return points[n - 1][1];
+      let i = 0;
+      while (i < n - 2 && x > points[i + 1][0]) i++;
+      const h = dx[i], t = (x - points[i][0]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * points[i][1] + (t3 - 2 * t2 + t) * h * tangent[i] + (-2 * t3 + 3 * t2) * points[i + 1][1] + (t3 - t2) * h * tangent[i + 1];
+    };
+  }
+  // The same number of heights along every line, whatever it was made from, so that one line
+  // can be turned into another a little at a time.
+  const STEPS = 72;
+  function sample(points, from, to) {
+    const at = curve(points), out = [];
+    for (let k = 0; k < STEPS; k++) out.push(at(from + (to - from) * k / (STEPS - 1)));
+    return out;
+  }
+  function path(heights, from, to, width, height, pad) {
+    let d = "";
+    for (let k = 0; k < STEPS; k++) {
+      const x = (from + (to - from) * k / (STEPS - 1)) * width, y = height - pad - heights[k] * (height - pad * 5);
+      d += (k ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    return d;
+  }
+
+  // Everything that is on its way from one shape to another. One frame loop moves them all,
+  // runs only while something is moving, and does not run at all while the widget is covered.
+  const moving = new Set();
+  let frame = 0;
+  function turn(time) {
+    frame = 0;
+    for (const one of Array.from(moving)) if (!one.step(time)) moving.delete(one);
+    if (moving.size && seen) frame = requestAnimationFrame(turn);
+  }
+  function morph(apply) {
+    let now = null, from = null, to = null, began = 0;
+    const self = {
+      set(target, glide) {
+        // Polls can update freshness alone. Don't start a second animation to the same points.
+        const destination = to || now;
+        if (destination && target.length === destination.length && target.every((v, i) => v === destination[i])) return;
+        if (now === null || !glide || !seen || !lively() || now.length !== target.length) { now = target; to = null; moving.delete(self); apply(now); return; }
+        from = now; to = target; began = performance.now();
+        moving.add(self);
+        if (!frame) frame = requestAnimationFrame(turn);
+      },
+      step(time) {
+        if (to === null) return false;
+        const part = Math.min(1, (time - began) / 700), eased = 1 - Math.pow(1 - part, 3);
+        now = to.map((end, index) => from[index] + (end - from[index]) * eased);
+        apply(now);
+        if (part >= 1) { now = to; to = null; return false; }
+        return true;
+      },
+      // Goes straight to where it was heading.
+      finish() { if (to !== null) { now = to; to = null; apply(now); } moving.delete(self); },
+      known() { return now !== null; },
+    };
+    return self;
+  }
+  function rest() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    for (const one of Array.from(moving)) one.finish();
+  }
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => {
+    rest();
+    draw();
+  });
+
+  // ---- the parts ------------------------------------------------------------------------------
+
+  function figureNode(fontSize) {
+    const node = el("div", { class: "figure wm-mono" });
+    node.style.fontSize = px(fontSize);
+    return node;
+  }
+  // Puts into a figure the first wording that fits it, or a dash where there is no figure.
+  function fill(node, wordings) {
+    node.classList.toggle("absent", !wordings);
+    for (const one of wordings || [{ before: "", text: "–", after: "" }]) {
+      node.replaceChildren(...[one.before ? el("span", { class: "unit", text: one.before }) : null, el("span", { class: "num", text: one.text }), one.after ? el("span", { class: "unit", text: one.after }) : null].filter(Boolean));
+      if (node.scrollWidth <= node.clientWidth) break;
+    }
+  }
+  function deltaInto(node, key, pair, missing) {
+    const found = change(key, pair);
+    node.classList.toggle("down", !!found && !found.up && !found.flat);
+    node.classList.toggle("quiet", !found);
+    if (!found) { node.replaceChildren(missing ? say("not in yet") : ""); return; }
+    node.replaceChildren(found.flat ? "" : arrow(found.up), found.text);
+  }
+
+  function head(parts, room) {
+    const many = parts.stores.length > 1;
+    const name = el(many && !theme.ambient ? "button" : "span", { class: "store wm-mono" + (many && !theme.ambient ? " wm-button" : "") });
+    if (name.tagName === "BUTTON") {
+      name.type = "button";
+      name.addEventListener("click", () => {
+        const list = topic && Array.isArray(topic.stores) ? topic.stores : [];
+        if (list.length < 2) return;
+        // On from the store that is on show, which is the first when none has been chosen
+        // or the one chosen has since been disconnected.
+        const at = Math.max(0, list.findIndex((store) => store.domain === wanted));
+        wanted = list[(at + 1) % list.length].domain;
+        remember();
+        draw();
+      });
+    }
+    const fresh = el("div", { class: "fresh wm-mono" });
+    const node = el("div", { class: "head" }, bag(room >= 700 ? 28 : 26), room >= 620 ? el("span", { class: "wm-label", text: "Shopify" }) : null, name, el("span", { class: "grow" }), fresh);
+    // Where there is not the width for words, the dot alone still says fresh or not.
+    return { node, name, fresh, worded: room >= 520 };
+  }
+
+  function tabs(narrow) {
+    if (theme.ambient) return null;   // nothing can be pressed there, so nothing is offered
+    const node = el("div", { class: "tabs", role: "group", "aria-label": "Period" });
+    const buttons = {};
+    for (const id of PERIODS) {
+      const button = el("button", { class: "wm-button", type: "button" });
+      const words = NAMES[id].tab;
+      button.textContent = narrow ? words[words.length - 1] : words[0];
+      button.addEventListener("click", () => {
+        if (period === id) return;
+        period = id;
+        remember();
+        draw();
+      });
+      buttons[id] = button;
+      node.append(button);
+    }
+    return { node, buttons };
+  }
+  function remember() {
+    // Refused on the ambient page and while the layout is being edited; the choice still
+    // holds for as long as the widget is up.
+    wm.action("remember", { value: { period, store: wanted } }).catch(() => {});
+  }
+
+  function hero(fontSize, labelled) {
+    const label = labelled ? el("div", { class: "wm-label" }) : null;
+    const figure = figureNode(fontSize);
+    figure.style.marginTop = labelled ? "10px" : "0";
+    const pill = el("span", { class: "pill" }), against = el("span", { class: "against" });
+    const line = el("div", { class: "change wm-mono" }, pill, against);
+    line.style.marginTop = px(Math.max(8, fontSize * 0.15));
+    if (fontSize < 100) { line.style.fontSize = "22px"; pill.style.padding = "4px 12px"; }
+    return { node: el("div", { class: "hero" }, label, figure, line), label, figure, pill, against };
+  }
+
+  function chart(width, height, titled, scaled) {
+    const id = "fill-" + Math.random().toString(36).slice(2, 8);
+    const ghost = svg("path", { class: "ghost" }), area = svg("path", { class: "area", fill: `url(#${id})` }), line = svg("path", { class: "line" });
+    const picture = svg("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img" },
+      svg("defs", {}, svg("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }, svg("stop", { class: "stop0", offset: 0 }), svg("stop", { class: "stop1", offset: 1 }))));
+    const pad = 2, tall = height - pad * 5;
+    for (const part of [1, 2 / 3, 1 / 3]) {
+      const y = Math.round(height - pad - part * tall) + 0.5;
+      if (scaled || part === 1) picture.append(svg("line", { class: "band", x1: 0, x2: width, y1: y, y2: y }));
+    }
+    picture.append(svg("line", { class: "floor", x1: 0, x2: width, y1: height - 0.5, y2: height - 0.5 }), ghost, area, line);
+    const dot = el("div", { class: "now" }, el("i"), el("b"));
+    const top = scaled ? el("div", { class: "scale wm-mono" }) : null, mid = scaled ? el("div", { class: "scale wm-mono" }) : null;
+    if (scaled) { top.style.top = px(height - pad - tall + 6); mid.style.top = px(height - pad - tall * 2 / 3 + 6); }
+    const plot = el("div", { class: "plot" }, picture, dot, top, mid);
+    plot.style.width = px(width);
+    plot.style.height = px(height);
+    const title = el("span", { class: "wm-label" }), keyNow = el("span", { class: "key" }, el("i"), el("span")), keyBefore = el("span", { class: "key before" }, el("i"), el("span"));
+    const heading = titled ? el("div", { class: "chart-head" }, title, el("span", { class: "grow" }), width >= 620 ? keyNow : null, width >= 620 && on("previous") ? keyBefore : null) : null;
+    const ticks = el("div", { class: "ticks wm-mono" });
+    ticks.style.width = px(width);
+    // What is drawn: the line's heights, where it starts and stops, then the same for the
+    // line before, and how strongly that one shows.
+    const shape = morph((v) => {
+      const from = v[STEPS], to = v[STEPS + 1], heights = v.slice(0, STEPS);
+      const d = path(heights, from, to, width, height, pad);
+      line.setAttribute("d", d);
+      area.setAttribute("d", `${d} L${(to * width).toFixed(1)} ${height} L${(from * width).toFixed(1)} ${height} Z`);
+      const before = v.slice(STEPS + 2, STEPS * 2 + 2);
+      ghost.setAttribute("d", path(before, 0, v[STEPS * 2 + 2], width, height, pad));
+      ghost.style.opacity = String(v[STEPS * 2 + 3]);
+      dot.style.left = (to * width).toFixed(1) + "px";
+      dot.style.top = (height - pad - heights[STEPS - 1] * tall).toFixed(1) + "px";
+      line.style.opacity = area.style.opacity = dot.style.opacity = String(v[STEPS * 2 + 4]);
+    });
+    return { heading, plot, ticks, title, keyNow, keyBefore, picture, top, mid, shape, width };
+  }
+
+  // A round figure a little above the largest, in three equal steps, for the scale.
+  function ceiling(most) {
+    if (!(most > 0)) return 3;
+    const rough = most / 3, power = Math.pow(10, Math.floor(Math.log10(rough)));
+    const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * power).find((s) => s >= rough) || rough;
+    return step * 3;
+  }
+
+  function drawChart(c, data, currency, glide) {
+    const series = (data && data.series) || {};
+    const values = Array.isArray(series.values) ? series.values.map(num) : [], before = Array.isArray(series.before) ? series.before.map(num) : [];
+    const stop = series.now && num(series.now.at) !== null ? { at: num(series.now.at), value: num(series.now.value) } : null;
+    const span = Math.max(1, Math.max(values.length, before.length) - 1);
+    const points = [], behind = [];
+    values.forEach((value, index) => { if (value !== null && (!stop || index <= stop.at)) points.push([index / span, value]); });
+    if (stop && stop.value !== null && (!points.length || stop.at / span > points[points.length - 1][0])) points.push([Math.min(1, stop.at / span), stop.value]);
+    before.forEach((value, index) => { if (value !== null) behind.push([index / span, value]); });
+    const shown = on("previous") && behind.length > 1;
+    const all = points.map((p) => p[1]).concat(shown ? behind.map((p) => p[1]) : []);
+    const most = ceiling(Math.max(0, ...all)), least = Math.min(0, ...all);
+    const scale = (list) => list.map(([x, y]) => [x, (y - least) / (most - least)]);
+    const start = points.length ? points[0][0] : 0, end = points.length ? points[points.length - 1][0] : 0;
+    const target = sample(scale(points), start, end).concat([start, end], sample(scale(behind), 0, behind.length ? behind[behind.length - 1][0] : 1),
+      [behind.length ? behind[behind.length - 1][0] : 1, shown ? 1 : 0, points.length ? 1 : 0]);
+    // The first time, the line rises from the floor.
+    if (!c.shape.known() && glide) c.shape.set(target.map((v, i) => (i < STEPS || (i >= STEPS + 2 && i < STEPS * 2 + 2) ? 0 : v)), false);
+    c.shape.set(target, glide);
+
+    const words = NAMES[period];
+    c.picture.setAttribute("aria-label", `${words.title}, against ${words.before.toLowerCase()}`);
+    if (c.heading) {
+      c.title.textContent = words.title;
+      c.keyNow.lastChild.textContent = words.now;
+      c.keyBefore.lastChild.textContent = words.before;
+    }
+    if (c.top) {
+      c.top.textContent = points.length ? flat(money(most, currency, most >= 1000)) : "";
+      c.mid.textContent = points.length ? flat(money(most * 2 / 3 + least / 3, currency, most >= 1000)) : "";
+    }
+    // As many of the labels as fit without touching, always the first and the last.
+    const marks = (Array.isArray(series.ticks) ? series.ticks : []).filter((tick) => tick && num(tick.at) !== null && typeof tick.label === "string");
+    c.ticks.replaceChildren();
+    const each = Math.max(1, Math.ceil(marks.length * 96 / Math.max(c.width, 1)));
+    marks.forEach((tick, index) => {
+      const last = index === marks.length - 1;
+      if (!last && (index % each !== 0 || (marks.length - 1 - index) < each)) return;
+      const label = el("span", { class: index === 0 ? "first" : last ? "last" : "", text: tick.label });
+      label.style.left = (Math.min(1, tick.at / span) * 100).toFixed(2) + "%";
+      c.ticks.append(label);
+    });
+  }
+
+  function products() {
+    const node = el("div", { class: "products" }), rows = [];
+    for (let index = 0; index < 3; index++) {
+      const name = el("span", { class: "name" }), sum = el("span", { class: "sum wm-mono" }), fillBar = el("div");
+      fillBar.style.width = "0%";
+      const row = el("div", { class: "product" }, el("div", { class: "top" }, el("span", { class: "rank wm-mono", text: "0" + (index + 1) }), name, sum), el("div", { class: "bar" }, fillBar));
+      rows.push({ row, name, sum, fillBar });
+      node.append(row);
+    }
+    return { node, rows };
+  }
+  function drawProducts(p, data, currency) {
+    const list = (data && Array.isArray(data.products) ? data.products : []).filter((one) => one && typeof one.title === "string" && num(one.sales) !== null).slice(0, 3);
+    const most = Math.max(0, ...list.map((one) => one.sales));
+    p.rows.forEach((row, index) => {
+      const one = list[index];
+      row.row.style.visibility = one ? "visible" : "hidden";
+      if (!one) { row.fillBar.style.width = "0%"; return; }
+      row.name.textContent = one.title;
+      row.sum.textContent = flat(money(one.sales, currency, false));
+      row.fillBar.style.width = (most > 0 ? Math.max(0, one.sales) / most * 100 : 0).toFixed(1) + "%";
+    });
+  }
+
+  // The four smaller figures: in a square, in a row, with or without the small line under each.
+  function stats(columns, fontSize, sparkHeight, cellWidth, padding, kind, bare) {
+    const node = el("div", { class: "stats " + kind });
+    node.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+    const cells = STATS.map(([, key, label], index) => {
+      const figure = figureNode(fontSize), delta = el("div", { class: "delta wm-mono" });
+      const name = el("div", { class: "wm-label" });
+      fits.push([name, [label, label.split(" ")[0]]]);
+      let line = null, shape = null;
+      const inner = cellWidth - padding[1] - padding[3];
+      if (sparkHeight > 0 && on("sparklines")) {
+        const drawn = svg("path", {});
+        line = el("div", { class: "spark" }, svg("svg", { width: inner, height: sparkHeight, viewBox: `0 0 ${inner} ${sparkHeight}`, "aria-hidden": "true" }, drawn));
+        shape = morph((v) => {
+          drawn.setAttribute("d", path(v.slice(0, STEPS), 0, v[STEPS], inner, sparkHeight, 3));
+          drawn.style.opacity = String(v[STEPS + 1]);
+        });
+      }
+      const cell = el("div", { class: "stat" }, name, figure, bare ? null : delta, line);
+      // In a row the first cell begins at the edge and the last ends at it.
+      const side = kind === "ruled" ? [padding[0], index % columns === columns - 1 ? 0 : padding[1], padding[2], index % columns === 0 ? 0 : padding[3]] : padding;
+      cell.style.padding = side.map(px).join(" ");
+      node.append(cell);
+      return { key, figure, delta, shape };
+    });
+    return { node, cells };
+  }
+  function drawStats(s, data, currency, glide) {
+    for (const cell of s.cells) {
+      const pair = (data && data[cell.key]) || {}, value = num(pair.value);
+      fill(cell.figure, written(cell.key, value, currency));
+      deltaInto(cell.delta, cell.key, pair, value === null);
+      if (!cell.shape) continue;
+      const raw = (data && data.sparks && Array.isArray(data.sparks[cell.key]) ? data.sparks[cell.key] : []).map(num);
+      const points = [];
+      raw.forEach((v, index) => { if (v !== null) points.push([raw.length > 1 ? index / (raw.length - 1) : 0, v]); });
+      const low = Math.min(...points.map((p) => p[1])), high = Math.max(...points.map((p) => p[1]));
+      const scaled = points.map(([x, y]) => [x, high > low ? (y - low) / (high - low) : 0.5]);
+      const target = sample(scaled, 0, 1).concat([1, points.length > 1 ? 1 : 0]);
+      if (!cell.shape.known() && glide) cell.shape.set(target.map((v, i) => (i < STEPS ? 0.5 : v)), false);
+      cell.shape.set(target, glide);
+    }
+  }
+
+  // ---- laying it out --------------------------------------------------------------------------
+
+  // What there is room for, from the widget's size alone. As the room goes, the top products
+  // go first, then the small lines, then the square of four becomes a row, then the chart's
+  // scale and title, then the chart, and last the four figures; total sales and the three
+  // periods are always there.
+  function build(stores) {
+    const W = size.width, H = size.height;
+    const zoom = parseFloat(getComputedStyle(document.body).getPropertyValue("--wm-button-zoom")) || 1;
+    const tabHigh = Math.ceil(96 * zoom);
+    const parts = { stores, charts: [], stat: null, product: null };
+    root.replaceChildren();
+    root.style.cssText = "flex-direction: column;";
+
+    if (W >= 2000 && H >= 520) {
+      // The whole page: sales and the periods, the chart with what sold most, the four in a square.
+      const padY = 30, padX = 36, gap = 44, left = 700, right = STATS.length ? 660 : 0;
+      root.style.cssText += `;flex-direction: row; padding: ${padY}px ${padX}px; gap: ${gap}px;`;
+      const inner = H - padY * 2, middle = W - padX * 2 - left - (right ? right + gap : 0) - gap - gap - 1;
+      parts.head = head(parts, left);
+      parts.hero = hero(148, true);
+      parts.hero.node.style.marginTop = "36px";
+      parts.tabs = tabs(false);
+      // Here there is room under the figure to say in full what is wrong, when something is.
+      parts.trouble = el("div", { class: "trouble" });
+      const first = el("div", { class: "col" }, parts.head.node, parts.hero.node, parts.trouble, el("span", { class: "grow" }), parts.tabs && parts.tabs.node);
+      first.style.width = px(left);
+      first.style.flex = "none";
+      const withProducts = on("products");
+      const high = inner - 28 - 14 - 10 - 26 - (withProducts ? 30 + 50 : 0);
+      const c = chart(middle, high, true, true);
+      parts.charts.push(c);
+      c.plot.style.marginTop = "14px";
+      c.ticks.style.marginTop = "10px";
+      if (withProducts) parts.product = products();
+      const second = el("div", { class: "col grow" }, c.heading, c.plot, c.ticks, el("span", { class: "grow" }), parts.product && parts.product.node);
+      root.append(first, el("div", { class: "rule" }), second);
+      if (right) {
+        const rows = Math.ceil(STATS.length / 2);
+        parts.stat = stats(STATS.length > 1 ? 2 : 1, 68, 56, STATS.length > 1 ? 329 : 658, [22, 26, 22, 26], "boxed");
+        parts.stat.node.style.width = px(right);
+        parts.stat.node.style.flex = "none";
+        parts.stat.node.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+        root.append(parts.stat.node);
+      }
+    } else if (H >= 520) {
+      // Half a page or less, with the height of the page.
+      const padY = W >= 1000 ? 30 : 24, padX = W >= 1000 ? 36 : 24, inner = H - padY * 2, wide = W - padX * 2;
+      root.style.cssText += `;padding: ${padY}px ${padX}px;`;
+      const above = wide >= 1100;   // the periods beside the store's name, not along the bottom
+      parts.head = head(parts, above ? wide - 3 * 150 - 60 : wide);
+      parts.tabs = tabs(above || wide < 560);
+      if (above && parts.tabs) {
+        parts.tabs.node.style.width = "474px";
+        parts.tabs.node.style.gap = "8px";
+        parts.head.node.append(parts.tabs.node);
+        parts.head.node.style.height = px(tabHigh);
+      }
+      const headHigh = above && parts.tabs ? tabHigh : 30;
+      const below = !above && parts.tabs ? tabHigh + 18 : 0;
+      const heroSize = wide >= 1100 ? 108 : wide >= 900 ? 96 : 84;
+      const heroHigh = 24 + 10 + heroSize + Math.max(8, heroSize * 0.15) + 36;
+      parts.hero = hero(heroSize, true);
+      // The four figures: a row where each has the width to be read, otherwise a square.
+      const inRow = wide >= 760 || STATS.length < 3, columns = inRow ? STATS.length : 2, rows = STATS.length ? Math.ceil(STATS.length / columns) : 0;
+      const beside = wide >= 1100;   // the chart beside the figure, not under it
+      let left = inner - headHigh - 22 - heroHigh - below;
+      const statSize = inRow ? (wide >= 1100 ? 56 : 44) : 44;
+      let statHigh = STATS.length ? (inRow ? 20 : 16) + 26 + 8 + statSize + 10 + 26 + (inRow ? 0 : 14) : 0;
+      // In a square that is too tall for the room, the four keep their figures and lose the
+      // line under each that says how they have moved.
+      let bare = false;
+      if (!inRow && STATS.length && left - rows * statHigh - 22 < 0) { bare = true; statHigh = 12 + 26 + 8 + statSize + 12; }
+      let spark = 0;
+      if (STATS.length && beside && inRow && on("sparklines") && wide >= 1500) { spark = 44; statHigh += 12 + spark; }
+      let chartHigh = 0, dated = true;
+      if (beside) {
+        if (left - rows * statHigh - 22 < 0) { statHigh -= spark ? 12 + spark : 0; spark = 0; }
+        // Beside the figure, as tall as the room allows, with its hours or days named once
+        // it is tall enough to carry them.
+        const spare = heroHigh + Math.max(0, left - rows * statHigh - (rows ? 22 : 0));
+        dated = spare >= 230 + 34;
+        chartHigh = Math.min(dated ? spare - 34 : spare, 400);
+      } else if (wide >= 520) {
+        // Under the figure, with what height the rest leaves: with its days or hours named
+        // where there is room for them, as a bare line where there is not, or not at all.
+        const spare = left - rows * statHigh - (rows ? 22 : 0) - 16;
+        dated = spare >= 90 + 34;
+        chartHigh = dated ? Math.min(spare - 34, 260) : spare >= 56 ? spare : 0;
+      }
+      if (left - rows * statHigh - (chartHigh && !beside ? chartHigh + 16 + (dated ? 34 : 0) : 0) < 0) statHigh = 0;
+      const body = el("div", { class: beside ? "row" : "col" });
+      body.style.marginTop = "22px";
+      body.style.flex = "none";
+      body.append(parts.hero.node);
+      if (chartHigh) {
+        const heroWide = beside ? Math.min(560, Math.round(wide * 0.42)) : wide;
+        if (beside) { parts.hero.node.style.width = px(heroWide); parts.hero.node.style.flex = "none"; body.style.alignItems = dated ? "flex-start" : "flex-end"; body.style.gap = "36px"; }
+        const c = chart(beside ? wide - heroWide - 36 : wide, chartHigh, false, false);
+        parts.charts.push(c);
+        const holder = el("div", { class: "col" }, c.plot, dated ? c.ticks : null);
+        if (!beside) holder.style.marginTop = "16px";
+        c.ticks.style.marginTop = "8px";
+        body.append(holder);
+      }
+      root.append(parts.head.node, body, el("span", { class: "grow" }));
+      if (statHigh && STATS.length) {
+        const cell = wide / columns;
+        parts.stat = stats(columns, statSize, spark, cell, inRow ? [20, 20, 0, 24] : bare ? [12, 16, 12, 16] : [16, 16, 14, 16], inRow ? "ruled" : "boxed", bare);
+        parts.stat.node.style.flex = "none";
+        root.append(parts.stat.node);
+      }
+      if (!above && parts.tabs) { parts.tabs.node.style.marginTop = "18px"; root.append(parts.tabs.node); }
+    } else {
+      // A band two rows high: the figure, the chart where there is the width, the four beside it on a long one.
+      const padY = 20, padX = 24, inner = H - padY * 2, wide = W - padX * 2;
+      root.style.cssText += `;padding: ${padY}px ${padX}px;`;
+      const above = wide >= 700;   // the periods beside the store's name, not along the bottom
+      parts.head = head(parts, above ? wide - 400 : wide);
+      parts.tabs = tabs(true);
+      if (above && parts.tabs) {
+        parts.tabs.node.style.width = px(wide >= 900 ? 474 : 360);
+        parts.tabs.node.style.gap = "8px";
+        parts.head.node.append(parts.tabs.node);
+        parts.head.node.style.height = px(tabHigh);
+      }
+      const headHigh = above && parts.tabs ? tabHigh : 30;
+      const below = !above && parts.tabs ? tabHigh + 12 : 0;
+      const room = inner - headHigh - 12 - below;
+      const labelled = room >= 24 + 10 + 72 + 12 + 30;
+      const heroSize = Math.max(56, Math.min(96, Math.floor((room - (labelled ? 34 : 0) - 44) / 8) * 8));
+      parts.hero = hero(heroSize, labelled);
+      const body = el("div", { class: "row" });
+      body.style.cssText = "margin-top: 12px; flex: 1 1 0; align-items: flex-end; gap: 32px;";
+      body.append(parts.hero.node);
+      const heroWide = Math.min(wide, wide >= 1900 ? 560 : 440);
+      const statsWide = wide >= 1900 && STATS.length ? Math.min(900, STATS.length * 215) : 0;
+      const chartWide = wide - heroWide - 32 - (statsWide ? statsWide + 32 : 0);
+      if (chartWide >= 260 && room >= 110) {
+        parts.hero.node.style.width = px(heroWide);
+        parts.hero.node.style.flex = "none";
+        const c = chart(chartWide, Math.min(room, 190), false, false);
+        parts.charts.push(c);
+        body.append(c.plot);
+      } else {
+        parts.hero.node.style.flex = "1 1 0";
+      }
+      if (statsWide && room >= 26 + 8 + 44 + 10 + 26) {
+        parts.stat = stats(STATS.length, 44, 0, statsWide / STATS.length, [0, 16, 0, 20], "ruled");
+        parts.stat.node.style.cssText += `;flex: none; width: ${statsWide}px; border-top: 0;`;
+        body.append(parts.stat.node);
+      }
+      root.append(parts.head.node, body);
+      if (!above && parts.tabs) { parts.tabs.node.style.marginTop = "12px"; root.append(parts.tabs.node); }
+    }
+    return parts;
+  }
+
+  // ---- drawing --------------------------------------------------------------------------------
+
+  function message(words, also) {
+    rest();
+    built = null;
+    root.style.cssText = "flex-direction: column;";
+    root.replaceChildren(el("div", { class: "none" }, bagMuted(), el("span", { class: "wm-label", text: words }), also ? el("div", { class: "words", text: also }) : null));
+  }
+  function bagMuted() {
+    const mark = bag(44);
+    mark.style.stroke = "var(--wm-dim)";
+    return mark;
+  }
+
+  function chosen() {
+    const stores = topic && Array.isArray(topic.stores) ? topic.stores.filter((store) => store && typeof store.domain === "string") : [];
+    return { stores, store: stores.find((store) => store.domain === wanted) || stores[0] || null };
+  }
+
+  // How fresh the figures are, and what is wrong when something is. With a problem, or with
+  // the Mac out of touch, the figures stay up and are as old as they say; the reason is given
+  // in plain words in grey, since the panel's one colour is not for this. Where there is room
+  // it has lines of its own under the figure; anywhere else it takes the place of the words
+  // beside the change: its first sentence, or failing that the two or three words it comes with.
+  function freshness(store, now) {
+    if (!built || !built.head) return;
+    const wrong = store.problem && typeof store.problem.reason === "string" ? store.problem : null;
+    const reason = wrong ? wrong.reason : !online ? "The Mac is out of touch." : null;
+    const age = store.fetched_at ? ago(store.fetched_at, now) : "";
+    const old = !!reason || !store.fetched_at || now - Date.parse(store.fetched_at) > 150000;
+    const key = (old ? "o" : "f") + age + (reason || "");
+    if (built.head.said === key) return;
+    built.head.said = key;
+    built.head.fresh.replaceChildren(el("i", { class: "dot" + (old ? " old" : "") }), built.head.worded ? el("span", { text: !age ? "" : reason ? `as of ${age}` : `updated ${age}` }) : "");
+    if (built.trouble) built.trouble.textContent = reason || "";
+    if (!reason) {
+      if (built.troubled) { built.troubled = false; drawAgainst(); settle(); }
+      return;
+    }
+    built.troubled = true;
+    const first = reason.split(". ")[0].replace(/\.?$/, ".");
+    built.hero.against.classList.remove("quiet");
+    const short = wrong ? (typeof wrong.short === "string" ? wrong.short : "Not current") : "Mac out of touch";
+    const wordings = built.trouble ? [age ? `as of ${age}` : ""] : [age ? `as of ${age} · ${first}` : first, first, age ? `${short} · as of ${age}` : short, short];
+    for (const text of wordings) {
+      built.hero.against.textContent = text;
+      if (built.hero.against.scrollWidth <= built.hero.against.clientWidth) break;
+    }
+  }
+
+  // The words beside the change: what the figure is set against.
+  function drawAgainst() {
+    const hold = built.against;
+    if (!hold) return;
+    built.hero.against.classList.toggle("quiet", !hold.moved);
+    fits.push([built.hero.against, hold.absent ? [say("not in yet")] : hold.moved ? NAMES[period].against : [""]]);
+  }
+
+  function draw() {
+    root.classList.toggle("lively", lively());
+    root.classList.toggle("still", !lively());
+    root.classList.toggle("resting", !seen);
+    if (topic === null) return message("No figures yet");
+    const { stores, store } = chosen();
+    if (!store) return message("No store connected", "Connect a store from the menu bar icon ▸ Shopify");
+    const data = store.periods && store.periods[period] && typeof store.periods[period] === "object" ? store.periods[period] : null;
+    const problem = store.problem && typeof store.problem.reason === "string" ? store.problem.reason : null;
+    const anything = store.periods && PERIODS.some((id) => store.periods[id]);
+    if (!anything) return problem ? message(store.name || store.domain, problem) : message(store.name || store.domain, say("Fetching the figures…"));
+
+    // The frame is built once and filled in after that, so that a line can change shape and a
+    // button is not taken from under a finger. More or fewer stores changes the frame.
+    const glide = built !== null && built.many === (stores.length > 1);
+    if (!glide) {
+      rest();
+      built = build(stores);
+      built.many = stores.length > 1;
+    }
+    const currency = store.currency || "";
+    built.head.name.replaceChildren(el("span", { text: store.name || store.domain }), built.many ? el("i", { text: `${stores.indexOf(store) + 1}/${stores.length}` }) : "");
+    if (built.tabs) for (const id of PERIODS) built.tabs.buttons[id].setAttribute("aria-pressed", id === period ? "true" : "false");
+    const words = NAMES[period], sales = (data && data.sales) || {}, total = num(sales.value);
+    if (built.hero.label) fits.push([built.hero.label, words.label]);
+    fill(built.hero.figure, written("sales", total, currency));
+    const moved = change("sales", sales);
+    built.hero.pill.style.display = moved ? "" : "none";
+    built.hero.pill.classList.toggle("down", !!moved && !moved.up && !moved.flat);
+    if (moved) built.hero.pill.replaceChildren(moved.flat ? "" : arrow(moved.up), moved.text);
+    built.against = { moved: !!moved, absent: total === null };
+    built.troubled = false;
+    built.head.said = null;
+    drawAgainst();
+    for (const c of built.charts) drawChart(c, data, currency, true);
+    if (built.product) drawProducts(built.product, data, currency);
+    if (built.stat) drawStats(built.stat, data, currency, true);
+    settle();
+    freshness(store, Date.now());
+  }
+
+  wm.subscribe("shopify", (value) => {
+    const next = JSON.stringify(value || null);
+    if (next === drawnFrom) return;
+    drawnFrom = next;
+    topic = value || null;
+    draw();
+  });
+  wm.subscribe("status", (value) => {
+    const now = !(value && value.online === false);
+    if (now === online) return;
+    online = now;
+    const { store } = chosen();
+    if (store && built) freshness(store, Date.now());
+  });
+  // Only the age of the figures moves with the clock, and only while it can be seen.
+  wm.subscribe("clock", (value) => {
+    if (!seen || !built) return;
+    const { store } = chosen();
+    if (store) freshness(store, value && value.now ? Date.parse(value.now) || Date.now() : Date.now());
+  });
+  wm.onSeen((now) => {
+    seen = now;
+    root.classList.toggle("resting", !seen);
+    if (!seen) rest(); else draw();
+  });
+})();
+</script>
+</body>
+</html>

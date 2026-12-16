@@ -1,0 +1,25 @@
+{
+  "id": "git",
+  "name": "Git",
+  "description": "Branch and changes per project",
+  "version": "1.0.0",
+  "sizes": [
+    [4, 2],
+    [6, 2],
+    [4, 4],
+    [6, 4],
+    [12, 2]
+  ],
+  "min_size": [3, 1.5],
+  "data": ["git", "clock"],
+  "actions": [],
+  "network": [],
+  "settings": [
+    {
+      "key": "hide_clean",
+      "type": "toggle",
+      "label": "Hide clean repositories",
+      "default": false
+    }
+  ]
+}

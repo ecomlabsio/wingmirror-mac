@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Figures</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; }
+  header { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; height: 26px; margin-bottom: 18px; }
+  header .wm-label { white-space: nowrap; color: var(--wm-fg); }
+  /* The first figure, given a row of its own where there is the height for one. */
+  .hero { flex: none; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--wm-line); }
+  .hero .wm-label { display: block; font-size: 22px; line-height: 26px; white-space: nowrap; overflow: hidden; }
+  #root .hero .value { display: block; margin-top: 8px; font-size: 80px; line-height: 80px; }
+  #root .hero .value small { font-size: 40px; }
+  .hero .sub { margin-top: 8px; font-size: 24px; color: var(--wm-muted); }
+  /* The rest: a label, the figure, and a line of detail under it or, in a short row, beside it. */
+  .grid { flex: none; min-height: 0; display: grid; column-gap: 28px; row-gap: 18px; }
+  .cell { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .top { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; height: 26px; }
+  .top .wm-label { flex: 0 1 auto; min-width: 0; font-size: 22px; line-height: 26px; white-space: nowrap; overflow: hidden; }
+  .estimate { flex: none; font-size: 22px; line-height: 26px; color: var(--wm-dim); }
+  .line { flex: none; display: flex; align-items: baseline; gap: 14px; min-width: 0; margin-top: 6px; }
+  .value { flex: none; font-size: 44px; line-height: 48px; font-weight: 500; white-space: nowrap; }
+  /* A unit is set smaller on the figure's own line, and must not make that line any taller. */
+  .value small { font-size: 24px; line-height: 0; color: var(--wm-muted); }
+  .value small:not(:last-child) { margin-right: 0.3em; }
+  .detail { flex: 1 1 0; min-width: 0; font-size: 22px; line-height: 26px; color: var(--wm-dim); white-space: nowrap; overflow: hidden; }
+  .sub { flex: none; margin-top: 4px; font-size: 22px; line-height: 26px; color: var(--wm-dim); white-space: nowrap; overflow: hidden; }
+  /* Words where a figure cannot be given. */
+  .note { flex: none; margin-top: 6px; max-height: 48px; font-size: 22px; line-height: 24px; color: var(--wm-muted); overflow: hidden; }
+  .full .value { font-size: 48px; line-height: 52px; }
+  .full .value small { font-size: 26px; }
+  .full .note, .roomy .note { max-height: 72px; }
+  .roomy .value { font-size: 64px; line-height: 68px; }
+  .roomy .value small { font-size: 34px; }
+  /* A bar for each of the last fourteen days, today at the right: what was answered on the
+     panel, and above it what was answered in the terminal. A day with nothing keeps its place. */
+  .bars { flex: 1 1 0; min-height: 0; margin-top: 10px; display: flex; align-items: stretch; gap: 4px; }
+  .day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 0 -2px 0 var(--wm-track); }
+  .day i, .day b { display: block; min-height: 0; }
+  .day i { min-height: 2px; }
+  .day .here { background: var(--wm-fg); }
+  .day .there { background: var(--wm-dim); }
+  .key { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 22px; line-height: 26px; color: var(--wm-dim); white-space: nowrap; overflow: hidden; }
+  .key i { flex: none; display: block; width: 14px; height: 14px; }
+  .key i.here { background: var(--wm-fg); }
+  .key i.there { background: var(--wm-dim); margin-left: 10px; }
+  /* Beneath the figures it has what height they leave, up to what reads well, and keeps to the bottom edge. */
+  .band { flex: none; display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; margin-top: auto; padding-top: 18px; }
+  .band.only { flex: 1 1 0; padding-top: 0; }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"] .hero { border-image: var(--gh-rule) 1; }
+  [data-theme="guildhall"] .value { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+  [data-theme="guildhall"] .day .here, [data-theme="guildhall"] .key i.here { background: var(--gh-fill-pale); }
+  [data-theme="guildhall"] .day .there, [data-theme="guildhall"] .key i.there { background: var(--gh-fill-dull); }
+  [data-theme="guildhall"] header > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, settings, theme } = await wm.ready();
+  // A theme may have a turn of phrase of its own: the plain words on the left, the theme's on
+  // the right. The names of the figures are left as they are.
+  const WORDS = theme && theme.wording && theme.id === "guildhall" ? { "Nothing to count yet": "No deeds to count yet", approved: "granted", denied: "refused", answered: "counselled" } : {};
+  const say = (words) => WORDS[words] || words;
+  const week = settings.period === "7 days";
+  const on = (key) => settings[key] !== false;
+  // The fewest answers in the terminal, over the period, before the two ways of answering are
+  // compared. With fewer, one slow answer would be the whole comparison.
+  const ENOUGH = 5;
+  let drawn = null;
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val; else if (key === "text") node.textContent = val; else node.setAttribute(key, val);
+    }
+    for (const child of children) if (child !== null && child !== undefined) node.append(child);
+    return node;
+  }
+  const whole = (value) => (typeof value === "number" && isFinite(value) && value > 0 ? Math.floor(value) : 0);
+  const two = (n) => String(n).padStart(2, "0");
+  // 318 -> "318", 9999 -> "9999", 12480 -> "12.5k": a count is given whole until it is too long to be.
+  function count(n) {
+    if (n < 10000) return String(n);
+    const [scaled, unit] = n >= 1e6 ? [n / 1e6, "M"] : [n / 1e3, "k"];
+    return (scaled >= 100 ? scaled.toFixed(0) : scaled.toFixed(1)) + unit;
+  }
+  // A length of time as figures and their units: 4.2 s, 38 s, 2 m 05 s, 1 h 05 m. A total is
+  // given no finer than the second, from ten minutes up no finer than the minute, and from
+  // ten hours up in hours alone.
+  function time(seconds, total) {
+    if (!total && seconds < 9.95) return [[seconds.toFixed(1), "s"]];
+    const s = Math.round(seconds);
+    if (s < 60) return [[String(s), "s"]];
+    if (s < 3600) return total && s >= 600 ? [[String(Math.round(s / 60)), "min"]] : [[String(Math.floor(s / 60)), "m"], [two(s % 60), "s"]];
+    const m = Math.round(s / 60);
+    return total && m >= 600 ? [[count(Math.round(m / 60)), "h"]] : [[String(Math.floor(m / 60)), "h"], [two(m % 60), "m"]];
+  }
+  const words = (parts) => parts.map(([figure, unit]) => figure + (unit === "min" ? " " : "") + unit).join(" ");
+  function figure(parts) {
+    const node = el("span", { class: "value wm-mono" });
+    for (const [text, unit] of parts) node.append(text, unit ? el("small", { text: (unit === "min" ? " " : "") + unit }) : "");
+    return node;
+  }
+
+  // ---- the figures ------------------------------------------------------------------------
+
+  // What an answer typically took over some days, by one of the two ways of answering. For one
+  // day it is that day's median. Over several days the tally gives each day's median and how
+  // many answers it is the median of, and the median of all the answers together cannot be
+  // had from those. What is given is the mean of the days' medians, each weighted by its
+  // number of answers: sum(median × count) / sum(count), over the days that have a median.
+  function typical(days, way) {
+    let sum = 0, answers = 0;
+    for (const day of days) {
+      const of = day[way] || {}, n = whole(of.count);
+      if (n > 0 && typeof of.median_seconds === "number" && isFinite(of.median_seconds) && of.median_seconds >= 0) { sum += of.median_seconds * n; answers += n; }
+    }
+    return answers > 0 ? sum / answers : null;
+  }
+
+  function reckon(days) {
+    const span = days.slice(week ? -7 : -1);
+    const total = (read) => span.reduce((sum, day) => sum + whole(read(day)), 0);
+    const outcome = (name) => total((day) => (day.outcomes || {})[name]);
+    const approved = outcome("approved"), denied = outcome("denied"), answered = outcome("answered");
+    // A session is counted on each day it was heard from, so over a week one that stayed open
+    // for three days is three.
+    const agents = {};
+    for (const day of span) {
+      for (const [name, n] of Object.entries((day.sessions || {}).by_agent || {})) agents[name] = (agents[name] || 0) + whole(n);
+    }
+    const timedHere = total((day) => (day.panel || {}).count), timedThere = total((day) => (day.elsewhere || {}).count);
+    const here = typical(span, "panel"), there = typical(span, "elsewhere");
+    // Time saved is an estimate and is called one. It supposes every answer given on the panel
+    // would otherwise have taken what an answer in the terminal typically took:
+    //   (typical time in the terminal − typical time on the panel) × answers timed on the panel
+    // all three over the period shown. The terminal's time runs until the app learned of the
+    // answer, which for some agents is only when the command had finished, so it is the most
+    // the answer can have taken and the figure errs high. It is given only
+    // when there are at least ENOUGH answers in the terminal to compare with, at least one on
+    // the panel, a typical time for both, and the panel was the quicker; otherwise a line says
+    // what is missing.
+    let saved = null, missing = null;
+    if (timedThere < ENOUGH || there === null) missing = `Needs ${ENOUGH} answers in the terminal to compare`;
+    else if (timedHere < 1 || here === null) missing = "Needs an answer on the panel to compare";
+    else if (there - here <= 0) missing = week ? "The panel was no quicker this week" : "The panel was no quicker today";
+    else saved = (there - here) * timedHere;
+    return { approved, denied, answered, onPanel: approved + denied + answered, inTerminal: outcome("answered_elsewhere"), lapsed: outcome("lapsed"),
+             sessions: total((day) => (day.sessions || {}).total), agents: Object.entries(agents).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
+             here, there, timedHere, saved, missing, gain: here !== null && there !== null ? there - here : null };
+  }
+
+  // Each figure as what a cell is made from: its label, the figure itself or a line in place
+  // of it, and the detail, as several wordings from the fullest down for the room to choose among.
+  function items(f) {
+    const list = [];
+    if (on("panel")) {
+      const kinds = [[f.approved, "approved"], [f.denied, "denied"], [f.answered, "answered"]].filter(([n]) => n > 0).map(([n, word]) => `${count(n)} ${say(word)}`);
+      list.push({ key: "panel", labels: ["On the panel"], long: "Answered on the panel", value: [[count(f.onPanel), ""]], details: [kinds.join(" · ")] });
+    }
+    if (on("terminal")) {
+      list.push({ key: "terminal", labels: ["In the terminal", "Terminal"], value: [[count(f.inTerminal), ""]],
+                  details: f.lapsed > 0 ? [`${count(f.lapsed)} more ran out unanswered`, `${count(f.lapsed)} ran out`] : [] });
+    }
+    if (on("sessions")) {
+      // Split by agent only when there is more than one, most sessions first, as many as fit.
+      const names = f.agents.map(([name, n]) => `${name} ${count(n)}`), details = [];
+      for (let shown = names.length; names.length > 1 && shown >= 1; shown--) {
+        details.push(names.slice(0, shown).join(" · ") + (shown < names.length ? ` · +${names.length - shown} more` : ""));
+      }
+      list.push({ key: "sessions", labels: ["Sessions"], value: [[count(f.sessions), ""]], details });
+    }
+    if (on("saved")) {
+      const each = f.gain !== null && f.gain > 0 ? words(time(f.gain)) : "";
+      list.push({ key: "saved", labels: ["Time saved", "Saved"], estimate: true, value: f.saved === null ? null : time(f.saved, true), note: f.missing,
+                  details: f.saved === null ? [] : [`${each} less on each of ${count(f.timedHere)}`, `${each} less × ${count(f.timedHere)}`] });
+    }
+    if (on("typical")) {
+      const there = f.there === null ? null : words(time(f.there));
+      list.push({ key: "typical", labels: ["Typical answer", "Typical"], value: f.here === null ? [["–", ""]] : time(f.here),
+                  details: there === null ? [] : [`${there} in the terminal`, `terminal ${there}`] });
+    }
+    return list;
+  }
+
+  // ---- drawing ----------------------------------------------------------------------------
+
+  // Wordings to try once the page is laid out, since only then is it known what fits.
+  let fits = [];
+  // Puts into a one-line element the first of its wordings that fits. If none does the
+  // element goes, unless it is one that has to stay, which keeps the shortest.
+  function settle() {
+    for (const [node, wordings, stays] of fits) {
+      let fitted = false;
+      for (const text of wordings.filter((text, index) => text && wordings.indexOf(text) === index)) {
+        node.textContent = text;
+        if (node.scrollWidth <= node.clientWidth) { fitted = true; break; }
+      }
+      if (!fitted && !stays) node.remove();
+    }
+    fits = [];
+  }
+
+  function cell(item, beside) {
+    const label = el("span", { class: "wm-label" });
+    fits.push([label, item.labels, true]);
+    const top = el("div", { class: "top" }, label, item.estimate ? el("span", { class: "estimate wm-mono", text: "estimate" }) : null);
+    if (item.value === null) return el("div", { class: "cell" }, top, el("div", { class: "note", text: item.note }));
+    const detail = el("div", { class: (beside ? "detail" : "sub") + " wm-mono" });
+    fits.push([detail, item.details, false]);
+    return el("div", { class: "cell" }, top, el("div", { class: "line" }, figure(item.value), beside ? detail : null), beside ? null : detail);
+  }
+
+  // The days share one scale, the busiest of them reaching the top. Each column is divided
+  // in proportion: the room above, then the terminal's answers, then the panel's.
+  function strip(days) {
+    const most = Math.max(1, ...days.map((day) => answers(day).here + answers(day).there));
+    const bars = el("div", { class: "bars", role: "img", "aria-label": "Answers on each of the last fourteen days" });
+    for (const day of days) {
+      const { here, there } = answers(day), column = el("div", { class: "day" });
+      for (const [n, tag, kind] of [[most - here - there, "b", ""], [there, "i", "there"], [here, "i", "here"]]) {
+        if (n <= 0) continue;
+        const part = el(tag, { class: kind });
+        part.style.flex = `${n} 0 0`;
+        column.append(part);
+      }
+      bars.append(column);
+    }
+    const label = el("span", { class: "wm-label" });
+    fits.push([label, ["Answers · 14 days", "14 days"], true]);
+    return [el("div", { class: "top" }, label, el("span", { class: "key" })), bars];
+  }
+  function answers(day) {
+    const of = day.outcomes || {};
+    return { here: whole(of.approved) + whole(of.denied) + whole(of.answered), there: whole(of.answered_elsewhere) };
+  }
+  // The key says which shade is which; it is drawn only where the whole of it fits.
+  function keys() {
+    for (const key of root.querySelectorAll(".key")) {
+      key.replaceChildren(el("i", { class: "here" }), "panel", el("i", { class: "there" }), "terminal");
+      if (key.scrollWidth > key.clientWidth) key.remove();
+    }
+  }
+
+  // The room each kind of row takes: a short one with the detail beside the figure, a full
+  // one with it beneath, and one with a larger figure where there is height to spare.
+  const ROWS = [["roomy", 130], ["full", 114], ["", 80]];
+  const GAP = 18, LEAST_STRIP = 64;
+
+  function render(tally) {
+    const head = el("header", {}, el("span", { class: "wm-label", text: week ? "Figures · 7 days" : "Figures · today" }));
+    const quiet = (text) => { root.className = ""; root.replaceChildren(head, el("div", { class: "none" }, el("span", { class: "wm-label", text }))); };
+    const days = tally && Array.isArray(tally.days) ? tally.days.filter((day) => day && typeof day === "object") : null;
+    if (!days) return quiet("No figures yet");
+    if (!["panel", "terminal", "sessions", "saved", "typical", "strip"].some(on)) return quiet("Every figure is switched off");
+    const nothing = days.every((day) => whole(day.held) === 0 && whole((day.sessions || {}).total) === 0 && Object.values(day.outcomes || {}).every((n) => whole(n) === 0));
+    if (nothing) return quiet(say("Nothing to count yet"));
+
+    let cells = items(reckon(days));
+    // With the height for it, what was answered on the panel has a row of its own above the rest.
+    const hero = size.height >= 520 && cells.length && cells[0].key === "panel" ? cells.shift() : null;
+    const columns = Math.max(1, Math.min(4, Math.floor((size.width - 48 + 28) / (230 + 28))));
+    const room = size.height - 40 - 44 - (hero ? 181 : 0);
+    // The roomiest kind of row that holds every figure and leaves the strip somewhere to go:
+    // the empty end of the last row, or a band of its own beneath. Failing that, the roomiest
+    // that holds every figure, without the strip. Failing that, the last figures go.
+    let plan = null;
+    while (plan === null) {
+      const rows = Math.ceil(cells.length / columns), found = [];
+      for (const [kind, height] of ROWS) {
+        const left = room - rows * height - Math.max(0, rows - 1) * GAP;
+        if (left < 0) continue;
+        const spare = rows * columns - cells.length, under = left - (rows ? GAP : 0);
+        const where = !on("strip") ? null : rows > 0 && spare > 0 ? "row" : under >= LEAST_STRIP ? "band" : null;
+        found.push({ kind, height, rows, spare, where, cells, left, under });
+      }
+      plan = found.find((one) => one.where) || found[0] || null;
+      if (plan === null && cells.length === 0) plan = { kind: "", height: 0, rows: 0, spare: 0, where: null, cells, left: 0, under: 0 };
+      if (plan === null) cells = cells.slice(0, -1);
+    }
+
+    const parts = [head];
+    if (hero) {
+      const label = el("span", { class: "wm-label", text: hero.long }), sub = el("div", { class: "sub wm-mono" });
+      fits.push([label, [hero.long, hero.labels[0]], true], [sub, hero.details, false]);
+      parts.push(el("section", { class: "hero" }, label, figure(hero.value), sub));
+    }
+    const beside = plan.kind === "";
+    const grid = el("div", { class: "grid" }, ...plan.cells.map((item) => cell(item, beside)));
+    grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+    // The band has the height the rows leave, up to what reads well. After that a row may be a
+    // little taller than it needs, and no more: any height still over is left at the foot.
+    const band = plan.where === "band" ? Math.min(plan.under, 160) : 0;
+    const over = plan.rows ? Math.min(36, Math.floor((plan.where === "band" ? plan.under - band : plan.left) / plan.rows)) : 0;
+    grid.style.gridTemplateRows = `repeat(${plan.rows}, ${plan.height + over}px)`;
+    if (plan.where === "row") {
+      const last = el("div", { class: "cell" }, ...strip(days));
+      last.style.gridColumn = `span ${plan.spare}`;
+      grid.append(last);
+    }
+    if (plan.rows > 0) parts.push(grid);
+    if (plan.where === "band") {
+      const foot = el("div", { class: "band" + (plan.rows > 0 ? "" : " only") }, ...strip(days));
+      if (plan.rows > 0) foot.style.height = band + 18 + "px";
+      parts.push(foot);
+    }
+    root.className = plan.kind;
+    root.replaceChildren(...parts);
+    settle();
+    keys();
+  }
+
+  wm.subscribe("tally", (value) => {
+    const next = JSON.stringify(value || null);
+    if (next === drawn) return;
+    drawn = next;
+    render(value || null);
+  });
+})();
+</script>
+</body>
+</html>

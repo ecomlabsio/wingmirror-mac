@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting Codex · Wingmirror docs</title>
+<meta name="description" content="Connecting, trusting the hooks in Codex, what a Codex card shows, updating and disconnecting.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/codex/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/codex/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Connecting Codex · Wingmirror docs">
+<meta property="og:description" content="Connecting, trusting the hooks in Codex, what a Codex card shows, updating and disconnecting.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Codex</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/" aria-current="page">Codex</a>
+<ul>
+<li><a href="#1-connect">1. Connect</a>
+</li>
+<li><a href="#2-trust-the-hooks-in-codex">2. Trust the hooks in Codex</a>
+</li>
+<li><a href="#what-a-codex-card-shows">What a Codex card shows</a>
+</li>
+<li><a href="#updating-the-codex-connection">Updating the Codex connection</a>
+</li>
+<li><a href="#disconnecting-codex">Disconnecting Codex</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/" aria-current="page">Codex</a>
+<ul>
+<li><a href="#1-connect">1. Connect</a>
+</li>
+<li><a href="#2-trust-the-hooks-in-codex">2. Trust the hooks in Codex</a>
+</li>
+<li><a href="#what-a-codex-card-shows">What a Codex card shows</a>
+</li>
+<li><a href="#updating-the-codex-connection">Updating the Codex connection</a>
+</li>
+<li><a href="#disconnecting-codex">Disconnecting Codex</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
+<article class="doc">
+<h1 id="top">Connecting Codex</h1>
+<p>The Codex lines are in the setup window and the menu only if the folder <code>~/.codex</code> exists. Connecting takes two steps, and the second is done in Codex.</p>
+<h2 id="1-connect">1. Connect</h2>
+<p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect Codex…</strong> in the menu and confirm. The "Done" message lists the backups and reminds you of step 2.</p>
+<p>To connect from Terminal instead, use the installed app. Then <a href="#2-trust-the-hooks-in-codex">review the hooks in Codex</a>.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install codex</code></pre>
+<p><strong>In <code>~/.codex/hooks.json</code></strong>, one entry is added for each of nine events. Each runs <code>/bin/sh '~/Library/Application Support/Wingmirror/hooks/codex-hook.sh' &lt;path&gt;</code> (with the full path written out), which posts the event to <code>http://127.0.0.1:7317/hooks/codex/&lt;path&gt;</code>.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-4">
+<thead>
+<tr><th scope="col">Event</th><th scope="col">Path</th><th scope="col">Does Codex wait?</th><th scope="col">What it is for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SessionStart</code></td><td><code>session-start</code></td><td>No</td><td>The session appears on the panel.</td></tr>
+<tr><td><code>SessionEnd</code></td><td><code>session-end</code></td><td>No</td><td>The card goes idle and stays for an hour. The Codex app shuts a thread down soon after its turn ends and opens it again when you pick it up, so an end there is rarely the end of the work. Use <strong>Hide card</strong> to clear one sooner.</td></tr>
+<tr><td><code>UserPromptSubmit</code>, <code>Stop</code>, <code>Interrupt</code></td><td><code>turn</code></td><td>No</td><td>A turn has begun, ended or been interrupted.</td></tr>
+<tr><td><code>PreToolUse</code></td><td><code>tool-start</code></td><td>No</td><td>What the session is doing: the line on a working card.</td></tr>
+<tr><td><code>PostToolUse</code></td><td><code>tool-done</code></td><td>No</td><td>A tool has finished.</td></tr>
+<tr><td><code>SubagentStop</code></td><td><code>helper-done</code></td><td>No</td><td>A helper has finished.</td></tr>
+<tr><td><code>PermissionRequest</code></td><td><code>permission</code></td><td>Yes, up to 600 s</td><td>The request is held until you tap Approve or Deny, and the script prints the answer for Codex. With no answer it prints nothing and Codex asks in its own way.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The eight that only report are marked asynchronous, with a five-second timeout, or three seconds for <code>SessionEnd</code> and <code>Interrupt</code>, the most Codex allows those two. Entries that were already in the file, from you or from another tool, are left as they were and in their place. The file is copied to <code>hooks.json.wingmirror-backup-&lt;date&gt;-&lt;time&gt;</code> first; if there was no file, one is made. The file is written back as indented JSON with its keys in alphabetical order, so the order of its keys may change, but nothing in it is lost.</p>
+<p><strong>In <code>~/.codex/config.toml</code></strong>, if that file exists, <code>codex-notify.sh</code> is put first in the top-level <code>notify</code> list, as earlier versions of Wingmirror did, with whatever was there left after it and still run. It is backed up first as well. The app ignores what arrives this way once any hook has been heard, since both would describe the same session.</p>
+<h2 id="2-trust-the-hooks-in-codex">2. Trust the hooks in Codex</h2>
+<p>Codex runs a hook only after you have reviewed and trusted it. Until you do, the menu reads "Codex: Connected" but the hooks send nothing: at most a session shows when one of its turns ends, through the <code>notify</code> entry, with no line saying what it is doing and no approvals.</p>
+<ul>
+<li>In the Codex desktop app: <strong>Settings → Hooks</strong>.</li>
+<li>In the terminal: type <code>/hooks</code>.</li>
+</ul>
+<p>Codex may ask again after an update of Wingmirror: the script the hooks run is replaced with the new version's when the app opens, and Codex notices that what it trusted has changed.</p>
+<h2 id="what-a-codex-card-shows">What a Codex card shows</h2>
+<p>A Codex session shows from its start, with its project, its model, what it is doing, and its permission requests with Approve and Deny. Codex asks twice at the same moment for one request; the panel shows that as one card, and one tap answers both.</p>
+<p>What it does not show:</p>
+<ul>
+<li><strong>No context figure.</strong> Nothing Codex sends carries one. Its token totals are not read either.</li>
+<li><strong>Local sessions only.</strong> Hooks do not run for cloud tasks, so those never appear.</li>
+<li><strong>Terminal</strong> brings the Codex app, or failing that a terminal app, to the front. It does not select a tab.</li>
+<li>The Git widget does not follow Codex sessions.</li>
+</ul>
+<p>A Codex session sends nothing between events, so it is kept on the panel through its silences until it says it has ended, or for a day without a word.</p>
+<h2 id="updating-the-codex-connection">Updating the Codex connection</h2>
+<p>The menu's Codex line says which of four states the connection is in:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Line</th><th scope="col">What to do</th></tr>
+</thead>
+<tbody>
+<tr><td>Codex: Connected</td><td>Nothing.</td></tr>
+<tr><td>Codex: Partly Connected</td><td><strong>Repair Codex Connection</strong>. Some of this version's hooks are missing.</td></tr>
+<tr><td>Codex: Connected the Old Way, with "Shows a session only when a turn ends" under it</td><td><strong>Update Codex Connection…</strong>. Only the <code>notify</code> entry is there, from a version before hooks.</td></tr>
+<tr><td>Codex: Not Connected</td><td><strong>Connect Codex…</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>In the second and third cases the app also asks <strong>"Update the Codex connection?"</strong> when it opens, with <strong>Update</strong> and <strong>Later</strong>. After any of these, trust the hooks in Codex again (step 2).</p>
+<h2 id="disconnecting-codex">Disconnecting Codex</h2>
+<p>Choose <strong>Disconnect Codex</strong>. Wingmirror removes its entries from <code>hooks.json</code> and deletes that file if Wingmirror created it and it is now empty. It removes its own script from the start of <code>notify</code> in <code>config.toml</code>, preserving the rest of the command, including later edits. Existing files are backed up before changes. You can also disconnect from Terminal.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall codex</code></pre>
+<p>With the app not running, Codex behaves as if nothing were installed.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/claude-code/" rel="prev"><span class="label">Previous</span>Claude Code</a>
+<a class="next" href="/docs/github-copilot/" rel="next"><span class="label">Next</span>GitHub Copilot</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

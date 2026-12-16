@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing your own widgets · Wingmirror docs</title>
+<meta name="description" content="A widget is a folder with two files. Starting one from a terminal, and changing it to count the sessions waiting for you.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/own-widgets/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/own-widgets/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Writing your own widgets · Wingmirror docs">
+<meta property="og:description" content="A widget is a folder with two files. Starting one from a terminal, and changing it to count the sessions waiting for you.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Writing your own widgets</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/" aria-current="page">Writing your own widgets</a>
+</li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/" aria-current="page">Writing your own widgets</a>
+</li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Going further</p>
+<article class="doc">
+<h1 id="top">Writing your own widgets</h1>
+<p>A widget is a folder with two files, <code>manifest.json</code> and <code>index.html</code>, in <code>~/Library/Application Support/Wingmirror/widgets/</code>. The panel scans for changes every two seconds. Each folder must pass the same checks as <code>widget validate</code>. It may contain at most 500 regular files, 500 subfolders and 32 MiB in total. Unreadable files, symbolic links inside the folder or incomplete scans keep it off the panel.</p>
+<p>To create a starter widget with the installed app, run this command in Terminal.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" widget new needs-me "Needs Me"</code></pre>
+<p>From a checkout, you can use Swift Package Manager instead.</p>
+<pre tabindex="0"><code>swift run Wingmirror widget new needs-me "Needs Me"</code></pre>
+<p>That creates a working widget that counts the sessions at work. Here it is changed to count the sessions waiting for you, and to turn to the accent colour when there are any.</p>
+<p><code>manifest.json</code>:</p>
+<pre tabindex="0"><code class="language-json">{
+  "id": "needs-me",
+  "name": "Needs Me",
+  "version": "1.0.0",
+  "sizes": [[2, 2], [3, 2]],
+  "data": ["sessions"],
+  "actions": [],
+  "network": [],
+  "settings": []
+}</code></pre>
+<p><code>index.html</code>:</p>
+<pre tabindex="0"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Needs Me&lt;/title&gt;
+&lt;link rel="stylesheet" href="/web/tokens.css"&gt;
+&lt;style&gt;
+  #root { position: absolute; inset: 0; box-sizing: border-box; padding: 20px 24px;
+          border: 1px solid var(--wm-line); border-radius: var(--wm-radius);
+          display: flex; flex-direction: column; justify-content: space-between; }
+  #count { font-size: 150px; font-weight: 500; line-height: 1; }
+  #root.asking { border: 2px solid var(--wm-accent); }
+  .asking span { color: var(--wm-accent); }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id="root"&gt;
+  &lt;span class="wm-label"&gt;Waiting for you&lt;/span&gt;
+  &lt;span id="count" class="wm-mono"&gt;0&lt;/span&gt;
+&lt;/div&gt;
+&lt;script src="/web/sdk/wm.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+(async () =&gt; {
+  await wm.ready();
+  wm.subscribe("sessions", (sessions) =&gt; {
+    const waiting = sessions.filter((s) =&gt; s.state === "waiting_permission" || s.state === "needs_input").length;
+    document.getElementById("count").textContent = String(waiting);
+    document.getElementById("root").classList.toggle("asking", waiting &gt; 0);
+  });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>Tap <strong>Edit</strong>, then <strong>Widgets</strong>, and it is in the list.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/own-widget.png" width="2560" height="720" alt="The example widget at the top right of the agents page, counting one session waiting">
+</div>
+</figure>
+<p>What the example uses:</p>
+<ul>
+<li><code>sizes</code> are the sizes the widget was designed at, counted on a 12 by 4 grid (one cell there is two by two cells in the editor). <code>[2, 2]</code> is 416 × 296 pixels.</li>
+<li><code>data</code> lists the topics the widget may subscribe to. <code>wm.subscribe</code> calls back with the current value at once, then on every change.</li>
+<li><code>tokens.css</code> carries the panel's colours, fonts and shared classes, and follows the owner's look. Use <code>var(--wm-accent)</code> and the rest; name no colour of your own.</li>
+<li><code>actions</code> and <code>network</code> are empty: this widget does nothing but draw, and connects to nothing.</li>
+</ul>
+<p>Check a widget, and zip it to hand to someone else:</p>
+<pre tabindex="0"><code>swift run Wingmirror widget validate ~/Library/Application\ Support/Wingmirror/widgets/needs-me
+swift run Wingmirror widget pack     ~/Library/Application\ Support/Wingmirror/widgets/needs-me</code></pre>
+<p>A widget with errors is kept off the panel. To install a packed widget, unzip the <code>.wmwidget</code> file into the widgets folder.</p>
+<p>A widget that lists <code>resolve_pending</code>, <code>answer_pending</code>, <code>open_terminal</code>, <code>set_display</code>, <code>run_action</code>, <code>hide_session</code> or <code>end_session</code> among its actions is asking to reach outside the panel. Nothing happens until you allow it under <strong>Widget Permissions</strong> in the menu, and the permission lapses whenever the widget's files change.</p>
+<p><a href="/docs/widget-authoring/">docs/widget-authoring.md</a> is the guide: the manifest fields, the SDK, the topics and what each carries, the actions, the tokens, the rules that keep a widget readable on this panel, and two longer examples.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/privacy/" rel="prev"><span class="label">Previous</span>Privacy and security</a>
+<a class="next" href="/docs/building/" rel="next"><span class="label">Next</span>Building from source</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

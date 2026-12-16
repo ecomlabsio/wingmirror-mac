@@ -1,0 +1,21 @@
+{
+ "data": {
+  "shop": {
+   "name": "Demo Store",
+   "myshopifyDomain": "demo-store.myshopify.com",
+   "currencyCode": "GBP",
+   "ianaTimezone": "Europe/London"
+  }
+ },
+ "extensions": {
+  "cost": {
+   "requestedQueryCost": 1,
+   "actualQueryCost": 1,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3999,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

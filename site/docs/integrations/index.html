@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting coding agents · Wingmirror docs</title>
+<meta name="description" content="Which route to choose for each agent, a bridge script, and how much of it has been tried.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/integrations/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/integrations/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Connecting coding agents · Wingmirror docs">
+<meta property="og:description" content="Which route to choose for each agent, a bridge script, and how much of it has been tried.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Connecting coding agents</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/" aria-current="page">Connecting coding agents</a>
+<ul>
+<li><a href="#contents">Contents</a>
+</li>
+<li><a href="#how-much-of-this-has-been-tried">How much of this has been tried</a>
+</li>
+<li><a href="#which-route-to-choose">Which route to choose</a>
+</li>
+<li><a href="#comparison">Comparison</a>
+</li>
+<li><a href="#claude-code">Claude Code</a>
+</li>
+<li><a href="#codex">Codex</a>
+</li>
+<li><a href="#github-copilot">GitHub Copilot</a>
+</li>
+<li><a href="#the-bridge-script">The bridge script</a>
+</li>
+<li><a href="#cursor">Cursor</a>
+</li>
+<li><a href="#gemini-cli">Gemini CLI</a>
+</li>
+<li><a href="#opencode">OpenCode</a>
+</li>
+<li><a href="#grok-build">Grok Build</a>
+</li>
+<li><a href="#any-other-agent">Any other agent</a>
+</li>
+<li><a href="#not-built-yet-notes-for-contributors">Not built yet: notes for contributors</a>
+</li>
+<li><a href="#sources">Sources</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/" aria-current="page">Connecting coding agents</a>
+<ul>
+<li><a href="#contents">Contents</a>
+</li>
+<li><a href="#how-much-of-this-has-been-tried">How much of this has been tried</a>
+</li>
+<li><a href="#which-route-to-choose">Which route to choose</a>
+</li>
+<li><a href="#comparison">Comparison</a>
+</li>
+<li><a href="#claude-code">Claude Code</a>
+</li>
+<li><a href="#codex">Codex</a>
+</li>
+<li><a href="#github-copilot">GitHub Copilot</a>
+</li>
+<li><a href="#the-bridge-script">The bridge script</a>
+</li>
+<li><a href="#cursor">Cursor</a>
+</li>
+<li><a href="#gemini-cli">Gemini CLI</a>
+</li>
+<li><a href="#opencode">OpenCode</a>
+</li>
+<li><a href="#grok-build">Grok Build</a>
+</li>
+<li><a href="#any-other-agent">Any other agent</a>
+</li>
+<li><a href="#not-built-yet-notes-for-contributors">Not built yet: notes for contributors</a>
+</li>
+<li><a href="#sources">Sources</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Guides</p>
+<article class="doc">
+<h1 id="top">Connecting coding agents</h1>
+<p>Wingmirror has built-in connections for Claude Code, Codex, GitHub Copilot and Cursor. This page covers those four briefly, then three agents that have no connection of their own yet (Gemini CLI, OpenCode and Grok Build) and how to put them on the panel today with what the app already accepts. The <a href="/docs/">README</a> is the reference for the built-in connections and for the HTTP addresses; this page does not repeat it.</p>
+<p>The agents were chosen from those developers reported using in the <a href="https://survey.stackoverflow.co/2026/ai/data/ai-code-agent">2026 Stack Overflow Developer Survey</a> (read 17 Nov 2026). The survey lists Google's Antigravity and Gemini Code Assist, not Gemini CLI; Gemini CLI is covered because it has a documented hook system. Antigravity is not covered. Grok Build is not in the survey; it is included because its hooks are documented.</p>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a href="#how-much-of-this-has-been-tried">How much of this has been tried</a></li>
+<li><a href="#which-route-to-choose">Which route to choose</a></li>
+<li><a href="#comparison">Comparison</a></li>
+<li><a href="#claude-code">Claude Code</a></li>
+<li><a href="#codex">Codex</a></li>
+<li><a href="#github-copilot">GitHub Copilot</a></li>
+<li><a href="#the-bridge-script">The bridge script</a></li>
+<li><a href="#cursor">Cursor</a></li>
+<li><a href="#gemini-cli">Gemini CLI</a></li>
+<li><a href="#opencode">OpenCode</a></li>
+<li><a href="#grok-build">Grok Build</a></li>
+<li><a href="#any-other-agent">Any other agent</a></li>
+<li><a href="#not-built-yet-notes-for-contributors">Not built yet: notes for contributors</a></li>
+<li><a href="#sources">Sources</a></li>
+</ul>
+<h2 id="how-much-of-this-has-been-tried">How much of this has been tried</h2>
+<p>Only the Claude Code and Codex connections have been used with a real install; the README's <a href="/docs/status/">Status and known limits</a> says what was seen working.</p>
+<p>Everything else follows each tool's own documentation as read on 17 November 2026 (Cursor's on 18 November) and is untested:</p>
+<ul>
+<li><strong>GitHub Copilot.</strong> The built-in connection is written from GitHub's hooks reference and has not been run against a real Copilot install.</li>
+<li><strong>Cursor.</strong> The built-in connection is written from Cursor's hooks reference and from reading the code of an installed Cursor. No Cursor session was run with it.</li>
+<li><strong>Gemini CLI, OpenCode and Grok Build.</strong> None was run. Every snippet for them is marked untested. Where the documentation does not say something, the text says so and does not guess.</li>
+<li><strong>The MCP server</strong> has not been tried with a real client, so every MCP command on this page is untested too, Claude Code's included.</li>
+<li><strong>The bridge script</strong> was run against a spare-port instance of the app with made-up events in the documented shapes: Approve, Deny, no answer, no match, and nothing listening. It was not run under any agent.</li>
+</ul>
+<p>These tools change often. Check the linked page before relying on an event name or a key.</p>
+<h2 id="which-route-to-choose">Which route to choose</h2>
+<ol>
+<li><strong>A built-in connection</strong>, if the agent has one: Claude Code, Codex, GitHub Copilot, Cursor. One menu item, and the menu says when a connection needs updating.</li>
+<li><strong>Hooks and the generic HTTP addresses</strong>, if the agent runs a command at fixed points in its work (session start and end, prompt sent, turn finished, before a tool). Map those events to <code>POST /hooks/agent/&lt;name&gt;</code> and, where a hook can block a tool call, to <code>POST /hooks/agent/&lt;name&gt;/permission</code>. Apart from a built-in connection, this is the only route that gives a session card. The contract is in the README under <a href="/docs/other-agents/">Other agents</a>.</li>
+<li><strong>The MCP server</strong>, if the agent can call tools, alone or alongside hooks. It gives notes and questions by tap, on the agent's own initiative. It gives no session card and approves nothing. See <a href="/docs/other-agents/#for-agents-that-call-tools-mcp">For agents that call tools (MCP)</a>.</li>
+</ol>
+<p>Three things to know about route 2:</p>
+<ul>
+<li>Send <code>"reports_end": true</code> if the agent has a hook for a session ending. The card is then kept through the agent's silences until it reports <code>"ended": true</code>, or for a day without a word. Without it, a quiet session is dimmed after two minutes and removed after ten.</li>
+<li><code>activity</code> (up to 120 characters) is the line on a running card that says what the session is doing. It stands until the next one is sent; an empty string, or any state but <code>running</code>, clears it.</li>
+<li>A request through <code>/hooks/agent/&lt;name&gt;/permission</code> is badged <strong>Advisory approval</strong> on the panel, always. The app cannot tell whether the agent will obey the answer. Where the request comes from a hook the agent waits on, a Deny does block the call, but that is the hook's doing; keep the agent's own permission settings as the real guard.</li>
+</ul>
+<p>All three routes run on the same Mac as Wingmirror. Open the app before testing the connection.</p>
+<p><strong>Finding the executable.</strong> These commands assume the <a href="/docs/install/#from-source">default source install</a>. If you chose a different folder, substitute its path. To check the installed version and print the full path for an MCP client, run these commands in Terminal.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
+printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code></pre>
+<p>Shell commands expand <code>$HOME</code>. In JSON and JSONC, replace <code>/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror</code> with the full path printed above. Keep existing server entries and add only the <code>wingmirror</code> entry. For Claude Code you can use <strong>Copy MCP Setup Command</strong> from the menu.</p>
+<h2 id="comparison">Comparison</h2>
+<p>"Documented" means the tool's documentation says so; none of the rows below Codex has been run.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-6">
+<thead>
+<tr><th scope="col">Agent</th><th scope="col">Route today</th><th scope="col">Session card</th><th scope="col">Live activity</th><th scope="col">Approve / Deny on the panel</th><th scope="col">Model / context %</th></tr>
+</thead>
+<tbody>
+<tr><td>Claude Code</td><td>Built in</td><td>Yes</td><td>Yes</td><td>Yes, only when it would ask</td><td>Both</td></tr>
+<tr><td>Codex (CLI and desktop app)</td><td>Built in</td><td>Yes</td><td>Yes</td><td>Yes, only when it would ask</td><td>Model only</td></tr>
+<tr><td>GitHub Copilot</td><td>Built in, untested</td><td>Yes</td><td>A tool shows once it has finished</td><td>Off by default; opt-in for destructive-looking commands</td><td>Neither</td></tr>
+<tr><td>Cursor</td><td>Built in, untested</td><td>Yes</td><td>Yes</td><td>Off by default; opt-in for destructive-looking shell commands. Deny blocks. Approve leaves the command to Cursor's own rules.</td><td>Model only</td></tr>
+<tr><td>Gemini CLI</td><td>Hooks + bridge script</td><td>Documented</td><td>The approved command only</td><td>Deny blocks. Approve does not replace Gemini's own confirmation.</td><td>Neither</td></tr>
+<tr><td>OpenCode</td><td>A small plugin</td><td>From the first permission request</td><td>No</td><td>Documented, only when it would ask</td><td>Not established</td></tr>
+<tr><td>Grok Build</td><td>Hooks + bridge script</td><td>Documented</td><td>The approved command only</td><td>Deny blocks; the hook sees every call. Approve continues to Grok's own check.</td><td>Neither through hooks</td></tr>
+</tbody>
+</table>
+</div>
+<p>All seven document local MCP servers over standard input and output, so notes and questions are available to each.</p>
+<h2 id="claude-code">Claude Code</h2>
+<p><strong>On the panel</strong> you can follow activity and approve or deny requests. The Claude Code terminal status line supplies the model, context, cost and lines changed. Local sessions in Claude Desktop lack the context, cost and line figures. The optional MCP server adds notes and questions.</p>
+<p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect Claude Code…</strong> in the menu. For notes and questions (untested with a real client), choose <strong>Copy MCP Setup Command</strong>, under <strong>Claude Code</strong> in the menu, and paste it into a terminal. Details: <a href="/docs/claude-code/">Connecting Claude Code</a>.</p>
+<p><strong>Limits:</strong> a session that was open before the connection was made or updated needs restarting to pick up the hooks.</p>
+<h2 id="codex">Codex</h2>
+<p>Covers the Codex CLI and the Codex desktop app, which share <code>~/.codex</code>.</p>
+<p><strong>On the panel</strong> you can follow activity, see the model and approve or deny requests. If the panel receives no answer within 590 seconds, Codex handles the prompt itself.</p>
+<p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect Codex…</strong> in the menu. Then trust the hooks in Codex: <code>/hooks</code> in the terminal, or <strong>Settings → Hooks</strong> in the desktop app. Until you do, the hooks send nothing. Details: <a href="/docs/codex/">Connecting Codex</a>.</p>
+<p>For notes and questions, in Codex's documented form (untested):</p>
+<pre tabindex="0"><code>codex mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>No context figure: nothing Codex sends is a percentage or a window size.</li>
+<li>Cloud tasks do not run local hooks and never appear.</li>
+<li>A thread that ends keeps its card, idle, for an hour, because the Codex app shuts a thread down soon after its turn and reopens it when you return. <strong>Hide card</strong> clears one sooner.</li>
+</ul>
+<h2 id="github-copilot">GitHub Copilot</h2>
+<p>The connection is built in but has not been tried against a real Copilot install. It is written for Copilot CLI. VS Code's documentation says agent sessions in VS Code with Copilot as the session target, and the GitHub Copilot app, read the same hooks folder in the same format, so their sessions should appear too. Copilot's cloud agent never appears.</p>
+<p><strong>On the panel:</strong> the session from its start, with its project, running or idle, and the last tool it finished. When Copilot asks permission the card reads "Needs approval"; when it asks a question, "Needs input".</p>
+<p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect GitHub Copilot…</strong> in the menu. Both are shown only if <code>~/.copilot</code> exists. One file is written, <code>~/.copilot/hooks/wingmirror.json</code>, and nothing else of Copilot's is touched. Do not edit that file by hand: the menu then shows the connection as out of date, and updating it writes the file again. Details: <a href="/docs/github-copilot/">Connecting GitHub Copilot</a>.</p>
+<p><strong>Approve and Deny</strong> are off as connected: a request is answered in Copilot and the card only says one is waiting. Tick <strong>Ask on the Panel Before Risky Commands</strong>, under <strong>GitHub Copilot</strong> in the menu, to register Copilot's permission hook as well. Copilot puts every request through that hook before its own rules, so the app answers at once, leaving the request to Copilot, unless the command looks destructive (<code>rm</code>, <code>sudo</code>, <code>git push</code>, <code>git reset --hard</code>, <code>--force</code>, a deploy or publish, <code>terraform apply</code>, <code>kubectl delete</code> and the like). Those wait up to five minutes for a tap. With no answer Copilot asks in its own way.</p>
+<p>For notes and questions, in Copilot's documented form (untested):</p>
+<pre tabindex="0"><code>copilot mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>No model, no context figure and no helpers line. A tool shows once it has finished, not while it runs.</li>
+<li>A turn that is interrupted may go on reading as running until the next prompt.</li>
+<li>With <code>COPILOT_HOME</code> set in a shell only, connect from that shell: <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code>.</li>
+</ul>
+<p><strong>Not verified against a real install:</strong> whether Copilot loads the file and runs the hooks without asking you to trust them; whether the notification names its session as the other events do; what a tool's arguments look like; how hooks behave in a sandboxed session. What the permission hook is sent is not laid out in GitHub's reference, so the opt-in approvals are the least certain part.</p>
+<h2 id="the-bridge-script">The bridge script</h2>
+<p>Cursor, Gemini CLI and Grok Build each run a command for a hook, pass the event as JSON on standard input, and read a decision from standard output, each with its own field names and decision format. This script covers the three. Cursor now has a <a href="#cursor">built-in connection</a>, which is the one to use; the script's Cursor form is left here as it was written.</p>
+<p><strong>It is an example, not part of Wingmirror, and it has not been run under any agent.</strong> It is not shipped with the app or kept in the repository. Save it yourself, for example as <code>~/bin/wingmirror-bridge.py</code>, run <code>chmod +x</code> on it, and maintain it: if an agent changes its hook format, the script is yours to change. It needs <code>/usr/bin/python3</code>, which comes with the Xcode command line tools.</p>
+<pre tabindex="0"><code class="language-python">#!/usr/bin/python3 -I
+# wingmirror-bridge: forwards one hook event from a coding agent to the Wingmirror panel.
+#
+#   wingmirror-bridge.py &lt;agent&gt; &lt;running|idle|needs_input|completed|end&gt; [text to print]
+#   wingmirror-bridge.py &lt;agent&gt; approve &lt;cursor|gemini|grok&gt;
+#
+# The agent's hook JSON is read from standard input. If the panel is off or nobody answers, the
+# hook's "no decision" answer is printed, so the agent carries on in its own way. A mistake in the
+# arguments exits with 1, which is a failed hook and not a refusal on the events used here.
+import json, os, re, sys, urllib.request
+
+DIALECTS = ("cursor", "gemini", "grok")
+if len(sys.argv) &lt; 3 or (sys.argv[2] == "approve" and (len(sys.argv) &lt; 4 or sys.argv[3] not in DIALECTS)):
+    sys.exit("usage: wingmirror-bridge.py &lt;agent&gt; &lt;state|end&gt; [text]  or  &lt;agent&gt; approve &lt;%s&gt;" % "|".join(DIALECTS))
+agent, what = sys.argv[1], sys.argv[2]
+extra = sys.argv[3] if len(sys.argv) &gt; 3 else ""
+bus = "http://127.0.0.1:%s/hooks/agent/%s" % (os.environ.get("WINGMIRROR_PORT", "7317"), agent)
+
+try:
+    event = json.load(sys.stdin)
+except ValueError:
+    event = {}
+if not isinstance(event, dict):
+    event = {}
+
+def first(*names):
+    for name in names:
+        value = event.get(name)
+        if isinstance(value, str) and value:
+            return value
+    return None
+
+roots = event.get("workspace_roots") or []
+cwd = first("cwd", "workspaceRoot") or (roots[0] if roots else os.getcwd())
+session = (first("session_id", "sessionId", "conversation_id")
+           or os.environ.get("GEMINI_SESSION_ID") or os.environ.get("GROK_SESSION_ID")
+           or agent + "-" + os.path.basename(cwd))
+
+def post(path, body, wait):
+    request = urllib.request.Request(bus + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=wait) as reply:
+            return json.loads(reply.read() or b"{}")
+    except Exception:
+        return {}
+
+if what != "approve":
+    if what == "end":
+        body = {"session_id": session, "ended": True}
+    else:
+        # reports_end keeps the card through the agent's silences, so register the "end" hook too.
+        # An empty activity clears the line left by the last approved command.
+        body = {"session_id": session, "cwd": cwd, "state": what, "reports_end": True, "activity": ""}
+        model = first("model", "model_id")
+        if model:
+            body["model"] = model
+    post("", body, 2)
+    print(extra or "{}")
+    sys.exit(0)
+
+# What is about to be done, as one line to read on the panel.
+tool = first("tool_name", "toolName") or ("Shell" if isinstance(event.get("command"), str) else "Action")
+detail = event.get("tool_input", event.get("toolInput", event.get("command", "")))
+if isinstance(detail, dict):
+    detail = detail.get("command") or json.dumps(detail)
+summary = str(detail or tool)
+
+no_decision = {"cursor": '{"permission":"ask"}', "gemini": "{}", "grok": ""}[extra]
+only = os.environ.get("WM_MATCH")
+if only and not re.search(only, tool + " " + summary):
+    if no_decision:
+        print(no_decision)
+    sys.exit(0)
+
+hold = int(os.environ.get("WM_HOLD", "120"))
+answer = post("/permission", {"session_id": session, "cwd": cwd, "tool": tool, "summary": summary, "hold_seconds": hold}, hold + 10).get("behavior")
+if answer in ("allow", "deny"):
+    # The card reads "Needs approval" until the session reports another state. After Approve the
+    # command is what the session is doing, until the next report clears it.
+    post("", {"session_id": session, "state": "running", "reports_end": True,
+              "activity": summary[:120] if answer == "allow" else ""}, 2)
+why = "Denied on the Wingmirror panel"
+if answer == "deny":
+    out = json.dumps({
+        "cursor": {"permission": "deny", "user_message": why, "agent_message": why},
+        "gemini": {"decision": "deny", "reason": why},
+        "grok": {"decision": "deny", "reason": why},
+    }[extra])
+elif answer == "allow":
+    out = {"cursor": '{"permission":"allow"}', "gemini": '{"decision":"allow"}', "grok": ""}[extra]
+else:
+    out = no_decision
+if out:
+    print(out)</code></pre>
+<p>What it does:</p>
+<ul>
+<li><code>&lt;agent&gt; running | idle | needs_input | completed</code> reports the session's state to <code>/hooks/agent/&lt;agent&gt;</code>, with <code>cwd</code>, the model if the event carries one, and <code>reports_end</code>. <code>end</code> removes the card. Because of <code>reports_end</code>, always register the <code>end</code> hook as well; a session whose end is never reported keeps its card for up to a day.</li>
+<li><code>&lt;agent&gt; approve &lt;dialect&gt;</code> posts the tool and command to <code>/hooks/agent/&lt;agent&gt;/permission</code>, waits, and prints the answer in that agent's format. After Approve the command becomes the card's activity line until the next report. If nobody taps, or Wingmirror is not running, it prints that agent's "no decision" answer and the agent asks in its own way. Silence is never turned into permission.</li>
+<li><strong>While the panel holds a request the agent is stopped and its own prompt is not on screen.</strong> <code>WM_HOLD</code> is how long that lasts, in seconds: 120 if unset. Keep it below the hook's own timeout.</li>
+<li><code>WM_MATCH</code> is a regular expression. When set, only tool calls whose name and command match go to the panel, and the rest get "no decision" at once. Use it where the hook fires on every call.</li>
+<li><code>WINGMIRROR_PORT</code> points it at another port. Try it against a <a href="/docs/building/#port-7317-is-the-live-one">spare-port run</a> first, not the live panel.</li>
+</ul>
+<p>The snippets below use <code>/Users/YOU/bin/wingmirror-bridge.py</code>; put the real path in. They show only Wingmirror's entries. If the file already has hooks, add these beside them.</p>
+<h2 id="cursor">Cursor</h2>
+<p>The connection is built in but has not been run under a real Cursor session. It is written from Cursor's hooks reference as read on 18 November 2026 and from reading the code of an installed Cursor (the editor 3.30.14 and the command line tool 2026.01.23). It is for the agent in the editor; the command line tool reads the same file. Cursor's cloud agents do not load user-level hooks and never appear.</p>
+<p><strong>On the panel:</strong> the session from the moment its conversation is made, with its project and model, running or idle, the tool it is running and the ones it has finished.</p>
+<p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect Cursor…</strong> in the menu. Both are shown only if <code>~/.cursor</code> exists. Wingmirror's entries are added to <code>~/.cursor/hooks.json</code> beside any already there, a copy of the file is kept first in Wingmirror's own folder, and Disconnect takes only those entries out again. Details: <a href="/docs/cursor/">Connecting Cursor</a>.</p>
+<p><strong>Approve and Deny</strong> are off as connected. Tick <strong>Ask on the Panel Before Risky Commands</strong>, under <strong>Cursor</strong> in the menu, to register <code>beforeShellExecution</code> as well. Cursor runs that hook before every shell command, so the app answers at once with nothing, leaving the command to Cursor, unless it looks destructive. Those wait up to five minutes for a tap. Deny refuses the command. Approve does not run it: the Cursor that was read acts on <code>deny</code> and <code>ask</code> and treats <code>allow</code> as no answer, so its own allowlist and run mode still decide and it may ask again at the keyboard. The card is badged <strong>Advisory approval</strong> for that reason.</p>
+<p>For notes and questions, add this entry to <code>~/.cursor/mcp.json</code> and substitute the <a href="#which-route-to-choose">full path</a> for the example path. This setup is untested.</p>
+<pre tabindex="0"><code class="language-json">{
+  "mcpServers": {
+    "wingmirror": {
+      "type": "stdio",
+      "command": "/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>The card does not say when Cursor is waiting at its own approval prompt: Cursor has no event for it.</li>
+<li>Only shell commands can be held. File edits, file reads and MCP tools are not covered.</li>
+<li>No context figure: no hook that is used carries one.</li>
+<li>The command line tool of January 2026 sends only the tool events, so its card appears at the first tool and goes after ten minutes without one.</li>
+</ul>
+<p><strong>Three things worth knowing if you write Cursor hooks of your own</strong> (read in the code of the versions above):</p>
+<ul>
+<li>A hook that prints nothing, with status 0, gives no answer and the step goes ahead, unless the entry sets <code>failClosed</code>. Output that is not valid JSON, or not the shape the step expects, blocks a permission step.</li>
+<li>For <code>beforeShellExecution</code>, <code>{"permission":"ask"}</code> makes Cursor prompt even for a command it would have run by itself, and it outranks another hook's <code>allow</code>. It is not a way of saying "no opinion"; printing nothing is. <a href="#the-bridge-script">The bridge script</a> still replies <code>ask</code> in its Cursor form when it has no answer, which is why its example needs a <code>matcher</code>; the built-in connection replaces it for Cursor.</li>
+<li>An event name Cursor does not know makes it refuse the whole <code>hooks.json</code>, every other tool's hooks included. <code>workspaceOpen</code> is one the January 2026 command line tool does not know.</li>
+</ul>
+<p><strong>Not verified against a real session:</strong> any event as Cursor sends it; when a session is said to start and end; whether a subagent's tools carry the parent's conversation id; what Cursor shows after Approve.</p>
+<h2 id="gemini-cli">Gemini CLI</h2>
+<p><strong>On the panel:</strong> a session card, working or idle; Deny for shell commands; with the MCP server, notes and questions. All documented, none run.</p>
+<p><strong>Connect (untested).</strong> Save <a href="#the-bridge-script">the bridge script</a>, then add to <code>~/.gemini/settings.json</code>:</p>
+<pre tabindex="0"><code class="language-json">{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "name": "wingmirror-start", "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py gemini idle", "timeout": 5000 }] }
+    ],
+    "BeforeAgent": [
+      { "hooks": [{ "name": "wingmirror-working", "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py gemini running", "timeout": 5000 }] }
+    ],
+    "AfterTool": [
+      { "matcher": "*", "hooks": [{ "name": "wingmirror-tool", "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py gemini running", "timeout": 5000 }] }
+    ],
+    "AfterAgent": [
+      { "hooks": [{ "name": "wingmirror-idle", "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py gemini idle", "timeout": 5000 }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "name": "wingmirror-end", "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py gemini end", "timeout": 5000 }] }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "run_shell_command",
+        "hooks": [{ "name": "wingmirror-approve", "type": "command", "command": "WM_MATCH='rm |git push|deploy|sudo ' /Users/YOU/bin/wingmirror-bridge.py gemini approve gemini", "timeout": 300000 }]
+      }
+    ]
+  }
+}</code></pre>
+<p>Timeouts here are in milliseconds. For notes and questions (untested):</p>
+<pre tabindex="0"><code>gemini mcp add wingmirror "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>Deny blocks the tool. Approve only lets it continue to Gemini's own confirmation, which may ask again at the keyboard; nothing in the documentation says an <code>allow</code> skips it. The panel is a gate before Gemini's own, not a replacement, and after Approve the card reads as running while Gemini may still be asking.</li>
+<li>No model and no context figure in the events used.</li>
+<li>Hooks are synchronous: Gemini waits for each one, so every report costs it the time the post takes.</li>
+<li>Gemini does not wait for the <code>SessionEnd</code> hook to finish. If the report does not arrive, the card stays, idle, for up to a day; <strong>Hide card</strong> takes it off the panel.</li>
+</ul>
+<h2 id="opencode">OpenCode</h2>
+<p>OpenCode has no hook file. It loads plugins, written in TypeScript or JavaScript, into its own server. Its documentation describes a V2 plugin API and says V1 plugins do not run in V2; what follows is written from the V2 reference alone.</p>
+<p><strong>On the panel:</strong> a session card from the first permission request; Approve and Deny only for actions OpenCode was going to ask about; with the MCP server, notes and questions. All documented, none run.</p>
+<p><strong>Connect (untested).</strong> Save as <code>~/.config/opencode/plugins/wingmirror.ts</code>:</p>
+<pre tabindex="0"><code class="language-ts">import { Plugin } from "@opencode/plugin"
+
+const bus = "http://127.0.0.1:7317/hooks/agent/opencode"
+
+// Posts to the panel. Any failure, or an empty answer, comes back as {}.
+async function post(path: string, body: unknown): Promise&lt;{ behavior?: string }&gt; {
+  try {
+    const reply = await fetch(bus + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
+    const text = await reply.text()
+    return text ? JSON.parse(text) : {}
+  } catch {
+    return {}
+  }
+}
+
+export default Plugin.define({
+  id: "wingmirror",
+  async setup(ctx) {
+    const cwd = ctx.location.directory
+
+    await ctx.permission.hook("evaluate", async (event) =&gt; {
+      // Only what OpenCode was going to ask about goes to the panel.
+      if (event.effect !== "ask") return
+      const session_id = event.sessionID
+      const summary = [event.action, ...event.resources].join(" ")
+      const answer = await post("/permission", { session_id, cwd, tool: event.action, summary, hold_seconds: 120 })
+      // With no answer the effect stays "ask", and OpenCode asks in its own way.
+      if (answer.behavior !== "allow" &amp;&amp; answer.behavior !== "deny") return
+      event.effect = answer.behavior
+      if (answer.behavior === "deny") event.message = "Denied on the Wingmirror panel"
+      await post("", { session_id, cwd, state: "running" })
+    })
+  },
+})</code></pre>
+<p>For notes and questions, add this entry to <code>~/.config/opencode/opencode.jsonc</code> and substitute the <a href="#which-route-to-choose">full path</a> for the example path. This setup is untested.</p>
+<pre tabindex="0"><code class="language-jsonc">{
+  "mcp": {
+    "servers": {
+      "wingmirror": {
+        "type": "local",
+        "command": ["/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
+      }
+    }
+  }
+}</code></pre>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>While the panel holds a request, up to the 120 seconds in <code>hold_seconds</code>, OpenCode's own prompt is not on screen. No time limit for the hook is documented; whether OpenCode will wait that long is the first thing to test.</li>
+<li>The card appears with the first request. After an answered request it goes once the session has been quiet for ten minutes. After a request nobody answered it goes on reading "Needs approval" until a later request is answered, since the plugin reports nothing else; <strong>Hide card</strong> takes it off the panel.</li>
+<li>The plugin does not send <code>reports_end</code>, because the name of a session-end event was not confirmed, and it sends no activity, model or context figure.</li>
+<li>A plugin runs inside OpenCode, so a fault in it is a fault in your agent.</li>
+</ul>
+<h2 id="grok-build">Grok Build</h2>
+<p>The <code>grok</code> terminal agent. No connection is built for it and nothing here has been run.</p>
+<p><strong>On the panel:</strong> a session card, working or idle; Deny for shell commands; with the MCP server, notes and questions. All documented, none run.</p>
+<p><strong>Connect (untested).</strong> Save <a href="#the-bridge-script">the bridge script</a>, then save as <code>~/.grok/hooks/wingmirror.json</code>:</p>
+<pre tabindex="0"><code class="language-json">{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok idle" }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok running" }] }],
+    "PostToolUse": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok running" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok idle" }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok end" }] }],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "WM_MATCH='rm |git push|deploy|sudo ' /Users/YOU/bin/wingmirror-bridge.py grok approve grok", "timeout": 300 }]
+      }
+    ]
+  }
+}</code></pre>
+<p>For notes and questions (untested):</p>
+<pre tabindex="0"><code>grok mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<p><strong>Limits:</strong></p>
+<ul>
+<li><code>PreToolUse</code> is the only blocking event and fires for every tool call, hence <code>WM_MATCH</code>. Deny blocks. Nothing in the documentation says an allow skips Grok's own permission check, so Approve lets the call continue to it, and the card reads as running while Grok may still be asking.</li>
+<li>No model and no context figure through hooks.</li>
+<li>Grok Build's documentation says it also reads Claude Code's and Cursor's hook files. See the <a href="#not-built-yet-notes-for-contributors">contributor notes</a> before connecting both.</li>
+</ul>
+<h2 id="any-other-agent">Any other agent</h2>
+<ul>
+<li><strong>It has hooks, and one can block a tool call:</strong> <a href="#which-route-to-choose">route 2</a>, with a permission hook. Translate <code>{"behavior": "allow" | "deny"}</code> into what the agent expects and treat an empty answer as "no decision", never as a refusal or a permission. <a href="#the-bridge-script">The bridge script</a> is a template: a new agent is usually one more entry in its tables.</li>
+<li><strong>It has hooks but none can block:</strong> route 2 for the session card only.</li>
+<li><strong>No hooks, but it runs local MCP servers:</strong> route 3. Give it the full <a href="#which-route-to-choose">path to the executable</a> and the single argument <code>mcp</code>.</li>
+</ul>
+<p>Use a name of the agent's own in the address. <code>/hooks/claude/*</code>, <code>/hooks/codex/*</code>, <code>/hooks/copilot/*</code> and <code>/hooks/cursor/*</code> expect those agents' own payloads and label the session as theirs.</p>
+<h2 id="not-built-yet-notes-for-contributors">Not built yet: notes for contributors</h2>
+<p>None of this exists in the app. The details come from the documentation listed under <a href="#sources">Sources</a> and need confirming on a real install before anything is built on them.</p>
+<p><strong>Claude Code.</strong> Events the connection does not use, as candidates: <code>SessionStart</code> (a card before the first status line), <code>SubagentStart</code>, <code>StopFailure</code>, <code>PermissionDenied</code>, and <code>Elicitation</code> (a question raised by an MCP server; not investigated).</p>
+<p><strong>Codex.</strong> <code>PostModelRequest</code> is documented as carrying <code>token_usage</code> for each request, which with the model's window size could give a context figure. <code>SubagentStart</code> would pair with the <code>SubagentStop</code> already handled. A one-tap <code>codex mcp add</code> could sit beside the Claude Code one.</p>
+<p><strong>GitHub Copilot.</strong> First, run the existing connection against a real install and capture what the permission hook is sent. Model and context might come from the <code>statusLine</code> command in <code>~/.copilot/settings.json</code>; the fields it receives are not documented.</p>
+<p><strong>Cursor.</strong> First, run the existing connection under a real session with <code>WINGMIRROR_CAPTURE_DIR</code> set and compare what arrives with the bodies in the tests. Candidates after that: <code>subagentStart</code> and <code>subagentStop</code> for the helpers line (the start carries <code>tool_call_id</code>, which is what a subagent's tools are taken to name as <code>parent_tool_call_id</code>); <code>beforeMCPExecution</code> for holding MCP tools, which takes the same reply as the shell hook; <code>preCompact</code>, which carries <code>context_usage_percent</code> but only at the moment of a compaction; and <code>afterAgentResponse</code> if a card should ever say what the session last said. There is still no event for Cursor's own approval prompt.</p>
+<p><strong>Gemini CLI (medium).</strong> Merge into <code>~/.gemini/settings.json</code> with a backup. The payload is close to Claude Code's, with Gemini's own tool names and a <code>{"decision": …}</code> reply. The model is in <code>BeforeModel</code>, at the cost of a hook on every model request; context has no clean source. Approvals cannot replace Gemini's own prompt. How much applies to Antigravity is unknown.</p>
+<p><strong>OpenCode (medium to large).</strong> Copy a plugin into <code>~/.config/opencode/plugins/</code> and remove it again; no merging. The mapping would live in the plugin, which is a second language to ship against an API that has just been replaced, and possibly two versions to support. Unknown: which version most people run, the session event names, and whether <code>ctx.session.get</code> gives a model or context figure.</p>
+<p><strong>Grok Build (small).</strong> One file of its own in <code>~/.grok/hooks/</code>, <code>/hooks/grok/*</code> paths with a camelCase mapping, and possibly the status line script: its documentation describes a status line command receiving <code>model.display_name</code> and <code>context_window.used_percentage</code>.</p>
+<p><strong>Cross-loading.</strong> Cursor's documentation says it loads Claude Code's hooks from <code>~/.claude/settings.json</code> by default. Wingmirror's Claude Code hooks are HTTP hooks, and the code of the Cursor that was read (the editor 3.30.14 and the command line tool 2026.01.23) keeps only entries of type <code>prompt</code> or with a <code>command</code> when it converts that file, so they are dropped and a Cursor session is not also posted to <code>/hooks/claude/*</code>. That was read, not watched: to confirm it, run the app with <code>WINGMIRROR_CAPTURE_DIR</code> set while Cursor works and check that nothing arrives under <code>/hooks/claude/</code> with a <code>cursor_version</code> in it. Grok Build's documentation says it reads Claude Code's and Cursor's hook files; with the Cursor connection in place its sessions could be posted to <code>/hooks/cursor/*</code> and show as Cursor's. That has not been looked at, and is the thing to test before connecting Grok Build.</p>
+<h2 id="sources">Sources</h2>
+<p>All read 17 Nov 2026, and Cursor's hooks and third-party hooks pages again on 18 Nov 2026.</p>
+<ul>
+<li><strong>Claude Code:</strong> <a href="https://code.claude.com/docs/en/hooks">Hooks reference</a>, <a href="https://code.claude.com/docs/en/statusline">Status line</a></li>
+<li><strong>Codex:</strong> <a href="https://learn.chatgpt.com/docs/hooks">Hooks</a>, <a href="https://learn.chatgpt.com/docs/extend/mcp">MCP</a>, <a href="https://learn.chatgpt.com/docs/config-file/config-reference">Configuration reference</a></li>
+<li><strong>GitHub Copilot:</strong> <a href="https://docs.github.com/en/copilot/reference/hooks-configuration">Hooks reference</a>, <a href="https://code.visualstudio.com/docs/copilot/customization/hooks">Hooks in VS Code</a>, <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers">MCP servers for Copilot CLI</a>, <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">Configuration directory</a>, <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference">Command reference</a></li>
+<li><strong>Cursor</strong> — Hooks, Third-party hooks, MCP and the CLI changelog. These are the page titles used for the November review.</li>
+<li><strong>Gemini CLI:</strong> <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/index.md">Hooks overview</a>, <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md">Hooks reference</a> (last changed 10 Apr 2026), <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md">MCP servers</a>, <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md">Configuration</a></li>
+<li><strong>OpenCode:</strong> <a href="https://opencode.ai/docs/plugins">Plugins</a>, <a href="https://opencode.ai/docs/build/plugins/server">Server plugin API</a>, <a href="https://opencode.ai/docs/build/plugins/migrate-v1">Migrating from V1</a>, <a href="https://opencode.ai/docs/mcp-servers">MCP servers</a></li>
+<li><strong>Grok Build:</strong> <a href="https://docs.x.ai/build/overview">Overview</a>, <a href="https://docs.x.ai/build/features/hooks">Hooks</a>, <a href="https://docs.x.ai/build/features/status-line">Status line</a>, <a href="https://docs.x.ai/build/features/mcp-servers">MCP servers</a>, <a href="https://docs.x.ai/build/features/permissions">Permissions</a></li>
+<li><strong>Survey:</strong> <a href="https://survey.stackoverflow.co/2026/ai/data/ai-code-agent">2026 Stack Overflow Developer Survey, coding agents</a></li>
+</ul>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/widget-authoring/" rel="prev"><span class="label">Previous</span>Writing a widget</a>
+<a class="next" href="/docs/roadmap/" rel="next"><span class="label">Next</span>Roadmap</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

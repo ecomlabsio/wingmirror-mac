@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rail</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; display: flex; align-items: stretch; padding-left: 32px; }
+  .cell { display: flex; align-items: center; padding: 0 32px; border-right: 1px solid var(--wm-line); }
+  .brand { padding-left: 0; gap: 16px; }
+  /* The rail stays 96 px tall and its buttons full height; --k is the owner's type size, and
+     only the lettering follows it. */
+  /* The name is the logotype: dot-matrix letters and a cursor block. With the name switched off
+     the mark stands alone, its first letter and the block. The block is grey here, since on the
+     panel the accent means an agent needs you. */
+  .brand svg { flex: none; display: block; }
+  #wordmark { height: calc(40px * var(--k, 1)); aspect-ratio: 6585 / 900; }
+  #mark { height: calc(34px * var(--k, 1)); aspect-ratio: 894 / 505; }
+  .brand .letters { fill: var(--wm-fg); }
+  .brand .block { fill: var(--wm-dim); }
+  #root .wm-label { font-size: calc(26px * var(--k, 1)); }
+  .big { font-size: calc(52px * var(--k, 1)); font-weight: 500; line-height: 1; }
+  /* The count is a button the height of the bar. While it says an agent needs you, a touch
+     goes to the page where that can be answered; the rest of the time it does nothing. */
+  .counts { align-self: stretch; flex: 0 1 auto; min-width: 0; margin: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+  .counts .line { display: flex; align-items: baseline; gap: 14px; padding-top: calc(6px * var(--k, 1)); }
+  .counts.live:active { background: var(--wm-surface); }
+  .counts:not(.live) { cursor: default; }
+  .counts .also { margin-left: 10px; color: var(--wm-muted); white-space: nowrap; }
+  .counts.asking .big, .counts.asking .first { color: var(--wm-accent); }
+  /* While the panel cannot reach the app, what the bar counts is only what was last heard. It
+     is shown greyed, never in the accent, and neither the count nor the hidden cards can be
+     pressed: there is nothing on the other end to answer. */
+  .offline .counts .big, .offline .counts .first, .offline .counts.asking .big, .offline .counts.asking .first { color: var(--wm-dim); }
+  .offline .away { pointer-events: none; }
+  /* Cards the owner has hidden: how many, as a button the height of the bar that brings them
+     all back. It is there only while some are away. */
+  .away { align-self: stretch; flex: none; min-width: 96px; margin: 0; border: 0; border-right: 1px solid var(--wm-line); border-radius: 0; background: transparent; font: inherit; }
+  .away .wm-label { color: var(--wm-dim); white-space: nowrap; }
+  .away:active { background: var(--wm-surface); }
+  .away:active .wm-label { color: var(--wm-fg); }
+  .away[hidden] { display: none; }
+  .spacer { flex: 1 1 auto; }
+  nav { display: flex; min-width: 0; max-width: 54%; }
+  .tab { flex: 1 1 auto; min-width: max(120px, calc(200px * var(--k, 1))); height: 100%; padding: 0 calc(30px * var(--k, 1)); border: 0; border-left: 1px solid var(--wm-line); background: transparent; color: var(--wm-muted);
+         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+         font-family: var(--wm-font-label); font-weight: 600; font-size: max(22px, calc(28px * var(--k, 1))); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tab[aria-current="page"] { background: var(--wm-surface); color: var(--wm-fg); }
+  :root:not([data-theme="guildhall"]) .tab[aria-current="page"] { box-shadow: inset 0 -4px var(--wm-fg); }
+  .edit { flex: none; }
+  .edit svg { stroke: currentColor; }
+  @media (hover: hover) {
+    .tab:hover, .edit:enabled:hover, .counts.live:hover, .away:hover { background-color: var(--wm-surface); color: var(--wm-fg); }
+  }
+  .tab:active, .edit:enabled:active { background-color: var(--wm-track); }
+  @media (prefers-reduced-motion: no-preference) {
+    .tab, .edit, .counts.live, .away { transition: color 150ms ease, background-color 150ms ease; }
+  }
+  /* The owner's own logo, in place of the mark: as tall as the bar allows, as wide as it needs. */
+  .brand img { height: calc(52px * var(--k, 1)); max-height: 64px; max-width: 420px; object-fit: contain; display: block; }
+  .brand [hidden] { display: none; }
+  .edit { width: 96px; height: 100%; padding: 0; border: 0; border-left: 1px solid var(--wm-line); background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; }
+  /* A word under the squares, for anyone who has not met them. It is under them and not beside
+     them so that it takes nothing from the page names, however many and however long. */
+  .edit .caption { font-family: var(--wm-font-label); font-weight: 600; font-size: max(16px, calc(22px * var(--k, 1))); letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; color: var(--wm-dim); }
+  .edit.captioned svg { width: 32px; height: 32px; }
+  .edit:disabled { opacity: 0.35; }
+  .edit[hidden] { display: none; }
+
+  /* ---- the banner ----
+     One of the ways the panel says a session has started to need you: a strip that rises over
+     the bar's count for a couple of seconds with the project's name and what kind of thing it
+     wants. It starts where the count starts and is as wide as its words, over the page names
+     if it must be; it takes no touches, and whatever is under it can still be pressed. Only
+     its place and its strength move. These are Classic's colours. */
+  #note { position: absolute; top: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+  #note[hidden] { display: none; }
+  #note .strip { height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: calc(22px * var(--k, 1)); padding: 0 calc(40px * var(--k, 1)) 0 0; background: var(--wm-bg);
+    border-top: 3px solid var(--wm-accent); border-right: 1px solid var(--wm-line); white-space: nowrap; will-change: transform, opacity; animation: note-rise 2800ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  #note.soft .strip { animation-duration: 2000ms; }
+  #note .lamp { flex: none; align-self: stretch; width: 14px; background: var(--wm-accent); animation: note-lamp 2800ms linear both; }
+  #note.soft .lamp { animation: none; opacity: 0.55; }
+  @media (prefers-reduced-motion: reduce) {
+    #note .strip, #note .lamp { animation: none; will-change: auto; }
+  }
+  #note .who, #note .what { font-family: var(--wm-font-label); font-weight: 600; font-size: calc(38px * var(--k, 1)); letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; }
+  #note .who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--wm-fg); text-transform: none; letter-spacing: 0.02em; }
+  #note .what { flex: none; color: var(--wm-accent); }
+  @keyframes note-rise { 0% { transform: translateY(101%); } 8% { transform: translateY(0); opacity: 1; } 90% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+  @keyframes note-lamp { 0%, 8% { opacity: 1; } 16% { opacity: 0.2; } 24% { opacity: 1; } 32% { opacity: 0.2; } 40%, 100% { opacity: 1; } }
+  /* Midnight: on the card's own blue, with a small round light that rings. */
+  [data-theme="midnight"] #note .strip { background: linear-gradient(90deg, #17233F 0%, #121826 100%); border-top: 0; border-right: 0; box-shadow: inset 0 -3px 0 var(--wm-accent); border-radius: 0 14px 14px 0; padding-left: calc(30px * var(--k, 1)); }
+  [data-theme="midnight"] #note .lamp { align-self: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 6px color-mix(in srgb, var(--wm-accent) 30%, transparent); }
+  /* Guildhall: a dark plate between the bar's two gold trims. */
+  [data-theme="guildhall"] #note { top: 6px; bottom: 6px; }
+  [data-theme="guildhall"] #note .strip { background: #0E0A06; border-top: 0; border-right: 0; box-shadow: inset -2px 0 0 #B8903A, inset -3px 0 0 #0B0805; }
+  [data-theme="guildhall"] #note .lamp { background: var(--gh-fill-gold); }
+  [data-theme="guildhall"] #note .who { color: var(--gh-gold-hi); text-shadow: 0 2px 0 #000; }
+  [data-theme="guildhall"] #note .what { color: var(--wm-accent); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85); }
+
+  /* ---- Guildhall ----
+     The bar as a strip of leather trimmed in gold along both edges, so it reads the same at the
+     top of the panel as at the bottom: the clock on a dark plate, the pages as tabs cut into
+     the strip. The gold and the grain come from tokens.css. */
+  :root[data-theme="guildhall"][data-surface], :root[data-theme="guildhall"][data-surface] body { background: transparent; }
+  :root[data-theme="guildhall"][data-surface] body::before, :root[data-theme="guildhall"][data-surface] body::after { content: none; }
+  [data-theme="guildhall"] #root { --trim: linear-gradient(180deg, #0B0805 0, #0B0805 1px, #F0CD74 1px, #F0CD74 2px, #B8903A 2px, #B8903A 4px, #6E5326 4px, #6E5326 5px, #0B0805 5px, #0B0805 6px, transparent 6px);
+    background: var(--trim) top / 100% 6px no-repeat, linear-gradient(0deg, #0B0805 0, #0B0805 1px, #F0CD74 1px, #F0CD74 2px, #B8903A 2px, #B8903A 4px, #6E5326 4px, #6E5326 5px, #0B0805 5px, #0B0805 6px, transparent 6px) bottom / 100% 6px no-repeat,
+      var(--gh-grain), linear-gradient(180deg, #2E2216 0%, #1C140C 50%, #130D08 100%); }
+  [data-theme="guildhall"] .cell { border-right: 0; background: var(--gh-rule-down) right / 1px 100% no-repeat; }
+  [data-theme="guildhall"] .counts { background: none; }
+  [data-theme="guildhall"] .away:active { background: linear-gradient(180deg, transparent 0, transparent 6px, rgba(0, 0, 0, 0.4) 6px, rgba(0, 0, 0, 0.4) calc(100% - 6px), transparent calc(100% - 6px)), var(--gh-rule-down) right / 1px 100% no-repeat; }
+  [data-theme="guildhall"] .counts.live:active { background: linear-gradient(180deg, transparent 0, transparent 6px, rgba(0, 0, 0, 0.4) 6px, rgba(0, 0, 0, 0.4) calc(100% - 6px), transparent calc(100% - 6px)); }
+  [data-theme="guildhall"] .brand .letters { fill: var(--gh-gold-hi); }
+  [data-theme="guildhall"] .brand .block { fill: var(--gh-gold-mid); }
+  /* The plate is drawn around the time and takes no room from the bar. */
+  [data-theme="guildhall"] #clock { color: var(--gh-gold-hi); background: #0E0A06; text-shadow: 0 2px 0 #000;
+    box-shadow: 0 0 0 12px #0E0A06, 0 0 0 13px #0B0805, 0 0 0 14px #B8903A, 0 0 0 15px #0B0805, inset 0 0 0 0 #000; }
+  [data-theme="guildhall"] .counts .big { text-shadow: 0 2px 0 #000; }
+  [data-theme="guildhall"] .offline .counts .big, [data-theme="guildhall"] .offline .counts .first { color: #7C6E55; }
+  [data-theme="guildhall"] .tab, [data-theme="guildhall"] .edit { border-left: 0; background: var(--gh-rule-down) left / 1px 100% no-repeat; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85); }
+  [data-theme="guildhall"] .tab[aria-current="page"] { color: var(--gh-gold-hi);
+    background: linear-gradient(180deg, transparent 0, transparent 6px, #F0CD74 6px, #F0CD74 8px, transparent 8px) top / 100% 100% no-repeat, var(--gh-rule-down) left / 1px 100% no-repeat,
+      linear-gradient(180deg, #4B3823 0%, #2A1E12 55%, #1A120A 100%);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55); }
+  [data-theme="guildhall"] .tab:active { color: var(--wm-fg); }
+  /* The theme's lettering is wider than the plain one, so the tabs stand a little closer, and
+     the squares at the end never give up their width to them. */
+  [data-theme="guildhall"] .tab { padding: 0 calc(24px * var(--k, 1)); font-size: calc(26px * var(--k, 1)); letter-spacing: 0.05em; color: #B09C79; }
+  [data-theme="guildhall"] .edit { flex: none; }
+  [data-theme="guildhall"] .edit svg { stroke: var(--gh-gold); }
+  [data-theme="guildhall"] .edit .caption { color: var(--gh-label); }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="cell brand">
+    <img id="logo" alt="" hidden>
+    <svg id="mark" viewBox="0 -500 894 505" aria-hidden="true" hidden><path class="letters" d="M5 -495h90v90h-90zM405 -495h90v90h-90zM5 -395h90v90h-90zM405 -395h90v90h-90zM5 -295h90v90h-90zM205 -295h90v90h-90zM405 -295h90v90h-90zM5 -195h90v90h-90zM205 -195h90v90h-90zM405 -195h90v90h-90zM105 -95h90v90h-90zM305 -95h90v90h-90z"></path><rect class="block" x="678" y="-496" width="211" height="496"></rect></svg>
+    <svg id="wordmark" viewBox="0 -700 6585 900" role="img" aria-label="wingmirror"><path class="letters" d="M805 -695h90v90h-90zM3205 -695h90v90h-90zM5 -495h90v90h-90zM405 -495h90v90h-90zM705 -495h90v90h-90zM805 -495h90v90h-90zM1205 -495h90v90h-90zM1405 -495h90v90h-90zM1505 -495h90v90h-90zM1905 -495h90v90h-90zM2005 -495h90v90h-90zM2105 -495h90v90h-90zM2205 -495h90v90h-90zM2405 -495h90v90h-90zM2505 -495h90v90h-90zM2705 -495h90v90h-90zM3105 -495h90v90h-90zM3205 -495h90v90h-90zM3605 -495h90v90h-90zM3805 -495h90v90h-90zM3905 -495h90v90h-90zM4205 -495h90v90h-90zM4405 -495h90v90h-90zM4505 -495h90v90h-90zM4905 -495h90v90h-90zM5005 -495h90v90h-90zM5105 -495h90v90h-90zM5405 -495h90v90h-90zM5605 -495h90v90h-90zM5705 -495h90v90h-90zM5 -395h90v90h-90zM405 -395h90v90h-90zM805 -395h90v90h-90zM1205 -395h90v90h-90zM1305 -395h90v90h-90zM1605 -395h90v90h-90zM1805 -395h90v90h-90zM2205 -395h90v90h-90zM2405 -395h90v90h-90zM2605 -395h90v90h-90zM2805 -395h90v90h-90zM3205 -395h90v90h-90zM3605 -395h90v90h-90zM3705 -395h90v90h-90zM4005 -395h90v90h-90zM4205 -395h90v90h-90zM4305 -395h90v90h-90zM4605 -395h90v90h-90zM4805 -395h90v90h-90zM5205 -395h90v90h-90zM5405 -395h90v90h-90zM5505 -395h90v90h-90zM5805 -395h90v90h-90zM5 -295h90v90h-90zM205 -295h90v90h-90zM405 -295h90v90h-90zM805 -295h90v90h-90zM1205 -295h90v90h-90zM1605 -295h90v90h-90zM1805 -295h90v90h-90zM2205 -295h90v90h-90zM2405 -295h90v90h-90zM2605 -295h90v90h-90zM2805 -295h90v90h-90zM3205 -295h90v90h-90zM3605 -295h90v90h-90zM4205 -295h90v90h-90zM4805 -295h90v90h-90zM5205 -295h90v90h-90zM5405 -295h90v90h-90zM5 -195h90v90h-90zM205 -195h90v90h-90zM405 -195h90v90h-90zM805 -195h90v90h-90zM1205 -195h90v90h-90zM1605 -195h90v90h-90zM1905 -195h90v90h-90zM2005 -195h90v90h-90zM2105 -195h90v90h-90zM2205 -195h90v90h-90zM2405 -195h90v90h-90zM2605 -195h90v90h-90zM2805 -195h90v90h-90zM3205 -195h90v90h-90zM3605 -195h90v90h-90zM4205 -195h90v90h-90zM4805 -195h90v90h-90zM5205 -195h90v90h-90zM5405 -195h90v90h-90zM105 -95h90v90h-90zM305 -95h90v90h-90zM705 -95h90v90h-90zM805 -95h90v90h-90zM905 -95h90v90h-90zM1205 -95h90v90h-90zM1605 -95h90v90h-90zM2205 -95h90v90h-90zM2405 -95h90v90h-90zM2805 -95h90v90h-90zM3105 -95h90v90h-90zM3205 -95h90v90h-90zM3305 -95h90v90h-90zM3605 -95h90v90h-90zM4205 -95h90v90h-90zM4905 -95h90v90h-90zM5005 -95h90v90h-90zM5105 -95h90v90h-90zM5405 -95h90v90h-90zM1805 5h90v90h-90zM2205 5h90v90h-90zM1905 105h90v90h-90zM2005 105h90v90h-90zM2105 105h90v90h-90z"></path><rect class="block" x="6140" y="-695" width="440" height="695"></rect></svg>
+  </div>
+  <div class="cell"><time id="clock" class="big wm-mono"></time></div>
+  <button id="counts" class="cell counts" type="button">
+    <span class="line">
+      <span id="number" class="big wm-mono">0</span>
+      <span id="first" class="wm-label first">agents</span>
+      <span id="also" class="wm-label also"></span>
+    </span>
+  </button>
+  <button id="away" class="cell away" type="button" hidden><span class="wm-label"></span></button>
+  <div class="spacer"></div>
+  <div id="note" aria-live="polite" hidden></div>
+  <nav id="tabs" aria-label="View"></nav>
+  <button id="rest" class="edit" type="button" aria-label="Show the ambient page" hidden>
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#F4F5F7" stroke-width="2.5">
+      <path d="M30 24.5A12.5 12.5 0 0 1 15.5 10 12.5 12.5 0 1 0 30 24.5Z" stroke-linejoin="round"></path>
+    </svg>
+  </button>
+  <button id="edit" class="edit captioned" type="button" aria-label="Edit layout">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#F4F5F7" stroke-width="2.5">
+      <rect x="4" y="4" width="13" height="13"></rect><rect x="23" y="4" width="13" height="13"></rect>
+      <rect x="4" y="23" width="13" height="13"></rect><rect x="23" y="23" width="13" height="13"></rect>
+    </svg>
+    <span class="caption" aria-hidden="true">Edit</span>
+  </button>
+</div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const { theme } = await wm.ready();
+  document.documentElement.style.setProperty("--k", String((theme && Number(theme.type)) || 1));
+  // The name is on the bar unless it is switched off. With it off the bar shows the owner's
+  // logo, or the mark where there is none or it cannot be drawn.
+  const named = !(theme && theme.wordmark === false);
+  const glyph = document.getElementById("mark");
+  if (!named) document.getElementById("wordmark").setAttribute("hidden", "");
+  if (theme && theme.logo) {
+    const logo = document.getElementById("logo");
+    logo.addEventListener("error", () => { logo.hidden = true; if (!named) glyph.removeAttribute("hidden"); });
+    logo.src = theme.logo;
+    logo.hidden = false;
+  } else if (!named) {
+    glyph.removeAttribute("hidden");
+  }
+  if (theme && theme.ambientButton) {
+    const rest = document.getElementById("rest");
+    rest.hidden = false;
+    rest.addEventListener("click", () => wm.action("show_ambient").catch(() => {}));
+  }
+  // A theme may have a turn of phrase of its own for what the bar counts. This is the whole of
+  // it here: the plain words on the left, the theme's on the right. The figures stay as they are.
+  const themed = !!theme && theme.wording === true && theme.id === "guildhall";
+  const WORDS = themed ? {
+    "needs you": "awaits your word", "need you": "await your word", "agent": "in the party", "agents": "in the party",
+    "agent running": "on a quest", "agents running": "on a quest", "idle": "resting",
+  } : {};
+  let plain = false;        // no room for the theme's phrases just now
+  const say = (words) => (plain ? words : WORDS[words] || words);
+  const two = (n) => String(n).padStart(2, "0");
+  const clock = document.getElementById("clock");
+  const tabs = document.getElementById("tabs");
+
+  function showTime() {
+    const now = new Date();
+    clock.textContent = `${two(now.getHours())}:${two(now.getMinutes())}`;
+  }
+  showTime();
+  wm.subscribe("clock", showTime);
+
+  // The theme's phrases are longer than the plain ones. Where the bar has no room for them, with
+  // many pages or long names, the plain ones are used instead.
+  let counted = [];
+  const crowded = () => { const root = document.getElementById("root"), first = document.getElementById("first");
+    return root.scrollWidth > root.clientWidth + 1 || first.offsetHeight > parseFloat(getComputedStyle(first).fontSize) * 1.5; };
+  function count(sessions) {
+    counted = sessions || [];
+    plain = false;
+    write();
+    if (themed && crowded()) { plain = true; write(); }
+  }
+  function write() {
+    const list = counted;
+    const asking = list.filter((s) => s.state === "waiting_permission" || s.state === "needs_input").length;
+    const running = list.filter((s) => s.state === "running").length;
+    const plural = (n, word) => `${word}${n === 1 ? "" : "s"}`;
+    document.getElementById("counts").classList.toggle("asking", asking > 0);
+    mark();
+    if (asking > 0) {
+      document.getElementById("number").textContent = String(asking);
+      document.getElementById("first").textContent = say(asking === 1 ? "needs you" : "need you");
+      document.getElementById("also").textContent = `· ${list.length} ${say(plural(list.length, "agent"))}`;
+    } else {
+      document.getElementById("number").textContent = String(running);
+      document.getElementById("first").textContent = say(`${plural(running, "agent")} running`);
+      document.getElementById("also").textContent = list.length > running ? `· ${list.length - running} ${say("idle")}` : "";
+    }
+  }
+  wm.subscribe("sessions", count);
+  // Whether the theme's phrases fit is measured in the real typefaces, so it is measured again once they are in.
+  // A face that arrives after the rest, or the bar getting its width late, changes it again.
+  if (themed && document.fonts) {
+    document.fonts.ready.then(() => count(counted));
+    document.fonts.addEventListener("loadingdone", () => count(counted));
+    new ResizeObserver(() => count(counted)).observe(document.getElementById("root"));
+  }
+
+  // Where a request is answered: the first page holding the Agents widget or, failing that,
+  // the Approvals widget. The pages topic lists the widgets each page holds, so the page is
+  // found by what is on it, whatever the owner has called it.
+  let shown = { pages: [], current: 0 };
+  // Whether the panel can reach the app. Until it says otherwise, it can.
+  let online = true;
+  wm.subscribe("status", (value) => {
+    online = !(value && value.online === false);
+    document.getElementById("root").classList.toggle("offline", !online);
+    document.getElementById("away").disabled = !online;
+    mark();
+  });
+  function answering() {
+    const holding = (widget) => (shown.pages || []).findIndex((page) => Array.isArray(page.widgets) && page.widgets.includes(widget));
+    return holding("agents") >= 0 ? holding("agents") : holding("approvals");
+  }
+  /// The count can be pressed only while it says an agent needs you and there is a page to go to.
+  function mark() {
+    const counts = document.getElementById("counts");
+    const live = online && counts.classList.contains("asking") && answering() >= 0;
+    counts.classList.toggle("live", live);
+    counts.tabIndex = live ? 0 : -1;
+    counts.setAttribute("aria-disabled", String(!live));
+    if (live) counts.setAttribute("aria-label", "Show the agents that need you"); else counts.removeAttribute("aria-label");
+  }
+  document.getElementById("counts").addEventListener("click", (event) => {
+    const index = answering();
+    if (!online) { if (wm.noting()) wm.why("ignored: the panel is offline"); return; }
+    if (!event.currentTarget.classList.contains("live") || index < 0) { if (wm.noting()) wm.why("ignored: nothing needs you"); return; }
+    if (index === shown.current) { if (wm.noting()) wm.why("ignored: already on that page"); return; }
+    wm.action("show_page", { index }).catch(() => {});
+  });
+
+  // The cards that have been hidden, counted, with one touch to have them all back.
+  const away = document.getElementById("away");
+  wm.subscribe("hidden", (list) => {
+    const n = Array.isArray(list) ? list.length : 0;
+    away.hidden = n === 0;
+    away.firstElementChild.textContent = `${n} hidden`;
+    away.setAttribute("aria-label", n === 1 ? "Show the hidden card" : `Show the ${n} hidden cards`);
+    if (themed) count(counted);
+  });
+  away.addEventListener("click", () => {
+    if (!online) { if (wm.noting()) wm.why("ignored: the panel is offline"); return; }
+    if (wm.noting()) wm.why("asked: show the hidden cards");
+    wm.action("show_hidden").catch(() => {});
+  });
+
+  document.getElementById("edit").addEventListener("click", () => wm.action("edit_layout").catch(() => {}));
+
+  // What each control is called in the log, while diagnostics are on: a page's tab is "tab",
+  // never the page's name.
+  wm.naming((element) => {
+    const button = element.closest ? element.closest("button") : null;
+    if (!button) return null;
+    return { node: button, label: button.classList.contains("tab") ? "tab" : button.id === "edit" ? "settings" : button.id === "rest" ? "ambient" : button.id === "counts" ? "count" : button.id === "away" ? "hidden cards" : "button", key: button.classList.contains("tab") ? String(Array.from(tabs.children).indexOf(button)) : button.id };
+  });
+
+  // The banner: the panel's word that a session has started to need the owner, shown over the
+  // count for a moment. It is given the project's name and the kind of thing wanted, never the
+  // request, and both are set as text.
+  const note = document.getElementById("note");
+  let noteTimer = null;
+  function clearNote() { clearTimeout(noteTimer); note.hidden = true; note.replaceChildren(); }
+  wm.onEffect((asked) => {
+    if (asked.kind !== "banner") return;
+    clearNote();
+    const posed = typeof asked.at === "number";
+    if (asked.clear || typeof asked.who !== "string" || typeof asked.what !== "string" || (!posed && !wm.lively())) return;
+    const span = (cls, text) => { const node = document.createElement("span"); node.className = cls; if (text) node.textContent = text; return node; };
+    const strip = span("strip");
+    strip.append(span("lamp"), span("who", asked.who.slice(0, 60)), span("what", asked.what.slice(0, 40)));
+    // From where the count begins, to no further than the last of the page names.
+    const from = document.getElementById("counts").offsetLeft;
+    const ends = Array.from(document.querySelectorAll("#root > button.edit:not([hidden])")).map((button) => button.offsetLeft);
+    note.style.left = `${from}px`;
+    note.style.maxWidth = `${Math.max(240, Math.min(...ends, document.getElementById("root").clientWidth) - from)}px`;
+    note.className = asked.soft ? "soft" : "";
+    note.append(strip);
+    note.hidden = false;
+    const lasts = asked.soft ? 2000 : 2800;
+    if (posed) for (const moving of note.getAnimations({ subtree: true })) { moving.pause(); moving.currentTime = asked.at * lasts; }
+    else noteTimer = setTimeout(clearNote, lasts + 120);
+  });
+
+  wm.subscribe("pages", (value) => {
+    shown = value || { pages: [], current: 0 };
+    mark();
+    // Keep keyboard focus and the press state as the selected page changes.
+    const pages = shown.pages || [];
+    while (tabs.children.length > pages.length) tabs.lastElementChild.remove();
+    pages.forEach((page, index) => {
+      let button = tabs.children[index];
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.className = "tab";
+        button.addEventListener("click", () => wm.action("show_page", { index }).catch(() => {}));
+        tabs.append(button);
+      }
+      if (button.textContent !== page.name) button.textContent = page.name;
+      if (index === value.current) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    if (themed) count(counted);
+  });
+})();
+</script>
+</body>
+</html>

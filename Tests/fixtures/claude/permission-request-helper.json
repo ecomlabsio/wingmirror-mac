@@ -1,0 +1,28 @@
+{
+  "agent_id": "a1b2c3d4e5f600001",
+  "agent_type": "general-purpose",
+  "cwd": "/private/tmp/wm-demo",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PermissionRequest",
+  "permission_mode": "default",
+  "permission_suggestions": [
+    {
+      "destination": "session",
+      "directories": [
+        "/private/tmp/wm-demo"
+      ],
+      "type": "addDirectories"
+    }
+  ],
+  "prompt_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "scratchpad_dir": "/private/tmp/claude-501/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555/scratchpad",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "tool_input": {
+    "command": "echo helper > sub1.txt",
+    "description": "Write helper into sub1.txt"
+  },
+  "tool_name": "Bash",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555.jsonl"
+}

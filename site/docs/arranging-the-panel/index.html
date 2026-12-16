@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arranging the panel · Wingmirror docs</title>
+<meta name="description" content="The settings area, the built-in widgets, Look, Display and Pages, your logo, your own agent icons, and moving a layout to another Mac.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/arranging-the-panel/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/arranging-the-panel/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Arranging the panel · Wingmirror docs">
+<meta property="og:description" content="The settings area, the built-in widgets, Look, Display and Pages, your logo, your own agent icons, and moving a layout to another Mac.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Arranging the panel</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/" aria-current="page">Arranging the panel</a>
+<ul>
+<li><a href="#agents-and-shopify-side-by-side">Agents and Shopify side by side</a>
+</li>
+<li><a href="#the-settings-area">The settings area</a>
+</li>
+<li><a href="#the-built-in-widgets">The built-in widgets</a>
+</li>
+<li><a href="#look-display-and-pages">Look, Display and Pages</a>
+</li>
+<li><a href="#your-logo">Your logo</a>
+</li>
+<li><a href="#your-own-agent-icons">Your own agent icons</a>
+</li>
+<li><a href="#moving-a-layout-to-another-mac">Moving a layout to another Mac</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/" aria-current="page">Arranging the panel</a>
+<ul>
+<li><a href="#agents-and-shopify-side-by-side">Agents and Shopify side by side</a>
+</li>
+<li><a href="#the-settings-area">The settings area</a>
+</li>
+<li><a href="#the-built-in-widgets">The built-in widgets</a>
+</li>
+<li><a href="#look-display-and-pages">Look, Display and Pages</a>
+</li>
+<li><a href="#your-logo">Your logo</a>
+</li>
+<li><a href="#your-own-agent-icons">Your own agent icons</a>
+</li>
+<li><a href="#moving-a-layout-to-another-mac">Moving a layout to another Mac</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · The panel</p>
+<article class="doc">
+<h1 id="top">Arranging the panel</h1>
+<h2 id="agents-and-shopify-side-by-side">Agents and Shopify side by side</h2>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/store-and-agents.png" width="2560" height="720" alt="A sample Shopify store&#x27;s sales on the left and three coding sessions on the right, one waiting for permission to run a command.">
+</div>
+</figure>
+<p>The default <strong>Agents</strong> page fills the panel with one widget. To split that page in half and keep <strong>Usage</strong> as a separate page, start with the default layout.</p>
+<ol>
+<li><a href="/docs/shopify/#connecting-a-store">Connect a store</a> in the Mac menu. Return to the <strong>Agents</strong> page on the panel and choose <strong>Edit</strong>.</li>
+<li>Select the <strong>Agents</strong> tile and set <strong>Columns</strong> to <strong>3</strong>. Drag the bottom-right corner to the left until the tile reads <strong>12 × 8</strong>. Use the corner for this size.</li>
+<li>For Shopify on the left, drag the smaller Agents tile across to the right edge. Leave it where it is for Shopify on the right.</li>
+<li>Choose <strong>Widgets</strong>, then <strong>Shopify</strong>. Select <strong>12 × 8</strong>, check the dashed outline in the empty half and choose <strong>Add Shopify</strong>.</li>
+<li>Choose <strong>Done</strong> to save. The store figures load once the widget is on a saved page.</li>
+</ol>
+<p>If the editor offers <strong>Add to a new page</strong>, check that the free half is 12 columns wide and 8 rows tall before adding the widget.</p>
+<h2 id="the-settings-area">The settings area</h2>
+<p>Tap the four-squares button, marked <strong>Edit</strong>, at the end of the bar. It opens on <strong>Layout</strong>, for the page on show. There are five sections, listed down the left of every screen: <strong>Layout</strong>, <strong>Widgets</strong>, <strong>Look</strong>, <strong>Display</strong> and <strong>Pages</strong>. The bar is in the same place in all five, where the panel's own bar is, and three buttons are at the same spot on the glass in every one of them:</p>
+<ul>
+<li><strong>Undo</strong> takes back the last change: a move, a resize, a widget or page added or removed, a rename, a setting, a choice of look. Tap it again for the one before, up to thirty. It reaches back no further than the moment the settings area was opened. Beside it are a few words saying what the last change was, or what was just taken back.</li>
+<li><strong>Cancel</strong> puts everything back, the look included. If anything has been changed it asks <strong>Discard?</strong> and wants a second tap; a tap anywhere else, or a few seconds, withdraws the question.</li>
+<li><strong>Done</strong> saves. Nothing of the layout is saved until then. If it cannot be saved the reason is shown, and every change is still there to try again.</li>
+</ul>
+<p>Whenever a tap changes what is under the finger (another section, a panel sliding in, cards changing places) taps are ignored for a moment, so a second touch meant for the button that was there cannot land on whatever took its place. Every control is at least 64 px each way at every text size; the lettering follows the text size and the controls keep their places.</p>
+<p><strong>Layout.</strong> The board takes all the width beside the sections: the page drawn at about nine tenths of its size (2328 of its 2560 px), its widgets covered by tiles, each with the widget's name and its size in cells, on a grid of 24 columns by 8 rows. A cell is 89 by 62 px on the glass. The bar has a tab for each page, then one set a little apart for the ambient page, and the three buttons; the few words are beside it, under the board's far end.</p>
+<ul>
+<li><strong>Drag</strong> a tile to move it. It follows in whole cells. Where it cannot be dropped it turns to the accent colour and the bar says <strong>No room here</strong>; let go there and it goes back, and the bar says so.</li>
+<li><strong>Pull the corner</strong> of the chosen tile to resize it to any size the widget can take. Where it cannot go the tile turns to the accent colour, the bar says whether there is no room or the widget does not take that size, and the tile stays as it was.</li>
+<li><strong>Tap</strong> a tile and its panel slides in over the board: the widget's name and what it is, <strong>Remove</strong>, its own settings, and its <strong>Size</strong>. The panel is 720 px wide and comes in from the right. If the tile reaches under where the panel would be, it comes in from the left, beside the sections and never over them, so the tile's corner is never covered. It slides away when a drag or a resize starts, when the board between the tiles is tapped, and when the tile is tapped a second time.</li>
+<li><strong>In the panel</strong>, a setting with a few choices is a dark track with the one in force filled light; one that is on or off is a switch, in the accent colour when on. A text setting is a field that brings the keyboard into the panel when tapped; a colour is a row of swatches to tap and a slider for any other hue. Each change is one step for <strong>Undo</strong>. A widget with more settings than fit turns them over with <strong>More</strong>.</li>
+<li><strong>Size</strong> offers the sizes the widget was designed at. One there is no room for is greyed.</li>
+<li><strong>Remove</strong> takes the widget off the page. <strong>Undo</strong> brings it back.</li>
+</ul>
+<p>A change of text size can leave a widget smaller than it needs. It is grown where there is room and marked "too small" where there is not.</p>
+<p><strong>Ambient</strong>, after the pages on the bar, is the ambient page on the same board, worked the same way: tiles to drag and resize, a panel for each, <strong>Widgets</strong> to add to it, and <strong>Undo</strong>, <strong>Cancel</strong> and <strong>Done</strong> as for everything else. It is not one of the numbered pages: it has no tab on the panel's bar, no bar of its own and no look of its own, and it is not in <strong>Look</strong> or <strong>Pages</strong>.</p>
+<ul>
+<li>It starts with one widget, <strong>Ambient</strong>, as large as the page, so nothing else has room until that is made smaller (tap it and choose a size, or pull its corner) or removed. The list of widgets says so.</li>
+<li>What is behind the widgets is the page's own backdrop, chosen under <strong>Display</strong>. It is drawn across the whole panel whatever is placed and stays if every widget is taken off.</li>
+<li>The grid is the one every page has, set in the middle of the panel's height, since there is no bar here. A widget that covers all of it is drawn to the panel's edges.</li>
+<li>Widgets here are for looking at. A touch anywhere sends the page away, as it always did, so none of them can be pressed, and none is allowed any action while it is on this page, whatever it can do elsewhere: an Approvals widget placed here shows nothing that can be answered, and a request arriving sends the page away in any case.</li>
+<li>What is placed here stays put for as long as the page is up, which can be hours. Only the Ambient widget's clock wanders. Keep bright, unchanging things small, or have the panel blank or sleep when you are away.</li>
+<li>A layout that has never arranged the page shows it exactly as before, and its ambient choices are where they always were.</li>
+</ul>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/editor-ambient.png" width="2560" height="720" loading="lazy" alt="The settings area on Ambient: the Ambient widget made smaller, with a clock, the System widget and the quota beside it">
+</div>
+</figure>
+<p><strong>Widgets.</strong> The board stays as it is under Layout and the list of what can be added slides in over one end of it, whichever has less empty room. Each widget has a line saying what it is, or a note that it is <strong>on this page</strong>, in which case tapping it adds another. Tap one and a dashed outline on the board shows where it will go; drag the outline to put it elsewhere. Under the list are up to three of the sizes there is room for, and <strong>Add</strong>, which puts it on the page and opens its panel. On a page with no room for a widget its line reads <strong>Goes on a new page</strong>, and <strong>Add to a new page</strong> makes the page, puts the widget on it and shows it, as one step for <strong>Undo</strong>. With six pages already, which is the most, the line reads <strong>No room on this page</strong> and the widget cannot be picked. Tapping the board closes the list.</p>
+<p><strong>The keyboard.</strong> The panel has no keyboard of its own, so the settings area shows one in the panel of controls, for a page's name and for a widget's text setting: letters, Space, a key that deletes the last character, and <strong>123</strong> for the digits and a few marks. The shift key holds for one character; an empty field starts with it on. What is typed appears above the keys with a count of the characters used, and a button to clear it. With the panel in a window on the Mac, the Mac's keyboard types into it too.</p>
+<h2 id="the-built-in-widgets">The built-in widgets</h2>
+<p>Sizes are in the editor's cells, columns by rows. "Least" is the smallest a widget can be pulled to at the large type size; a finer type size lets it go proportionally smaller.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-5">
+<thead>
+<tr><th scope="col">Widget</th><th scope="col">What it shows</th><th scope="col">Sizes</th><th scope="col">Least</th><th scope="col">Settings (default)</th></tr>
+</thead>
+<tbody>
+<tr><td>Agents</td><td>The session cards, with approvals and questions on them</td><td>16 × 8, 24 × 8</td><td>12 × 6</td><td>Columns: 3, 4, 5, 6 or 8 (6). Fill the width when few (on). Empty space: Off, Drift, Flow or Stars (Stars). Show which agent (on). Agent mark colour: Own, Accent or Plain (Own). Keep cards in place (on). Playful words while thinking (off). Approve edits from the card (on). Show idle sessions (on).</td></tr>
+<tr><td>Approvals</td><td>The requests waiting, oldest first, with Approve and Deny, for a page without the Agents widget. Each says which agent is asking, and "Advisory" where the agent may not be bound by the answer. A command shown whole, or an edit on its file name, can be approved. It has no reader: for anything longer, Approve's place is taken by <strong>Terminal</strong>, which brings that session's terminal to the front. Questions are not shown here.</td><td>8 × 4, 8 × 8, 12 × 4, 12 × 8</td><td>8 × 4</td><td>None</td></tr>
+<tr><td>Messages</td><td>The cards agents have posted, newest first. A tap on one opens it across the widget to read in full, with <strong>Back</strong> and <strong>Dismiss</strong>; the cross at its end dismisses it from the list. With more than one, the top line has <strong>Clear all</strong>, and a button that turns to the next page when they do not all fit. Whatever is dismissed can be brought back with <strong>Undo</strong> for five seconds.</td><td>6 × 4, 8 × 4, 8 × 8, 12 × 4, 12 × 8, 24 × 4</td><td>4 × 3</td><td>Show who sent it (on)</td></tr>
+<tr><td>Action Grid</td><td>Buttons that run your own shortcuts, scripts and links</td><td>4 × 4, 8 × 4, 12 × 4, 8 × 8, 12 × 8, 24 × 4, 24 × 8</td><td>2 × 2</td><td>Columns: auto or 2 to 8 (auto). Show labels (on).</td></tr>
+<tr><td>System</td><td>The Mac's processor and memory use, with the last two minutes as lines, free disk space, the battery, load and uptime</td><td>6 × 4, 8 × 4, 6 × 8, 8 × 8</td><td>4 × 3</td><td>Show the last two minutes (on). Show disk space (on). Show the battery (on).</td></tr>
+<tr><td>Git</td><td>For each repository a Claude Code session is working in: the branch, how far ahead and behind it is, what is staged, changed and new, the last commit and, if switched on, the branch's pull request with its checks</td><td>8 × 4, 12 × 4, 8 × 8, 12 × 8, 24 × 4</td><td>6 × 3</td><td>Hide clean repositories (off)</td></tr>
+<tr><td>Quota</td><td>Claude Code's five-hour and weekly quota as rings</td><td>6 × 8, 8 × 8, 8 × 4, 12 × 4</td><td>6 × 4</td><td>None</td></tr>
+<tr><td>Tokens</td><td>Today's input, output and cache-read totals</td><td>6 × 8, 8 × 8, 6 × 4, 8 × 4</td><td>4 × 4</td><td>None</td></tr>
+<tr><td>Activity</td><td>The day's timeline, one bar per session</td><td>10 × 8, 12 × 8, 16 × 8, 24 × 8, 12 × 4, 16 × 4</td><td>8 × 4</td><td>None</td></tr>
+<tr><td>Shopify</td><td>A connected store's total sales for today, the last seven days or the last thirty, chosen on the widget itself, with the change against the span before; a line of sales against the period before; the top three products; and orders, sessions, conversion and the average order, each with a small line. See <a href="/docs/shopify/">Shopify</a>.</td><td>24 × 8, 12 × 8, 16 × 8, 8 × 8, 6 × 8, 24 × 4, 12 × 4, 8 × 4, 4 × 4</td><td>4 × 4</td><td>Draw the period before (on). Orders (on). Sessions (on). Conversion (on). Average order (on). A small line under each figure (on). Top products (on).</td></tr>
+<tr><td>Figures</td><td>Your own figures for today or the last seven days: what you answered on the panel, what was answered in the terminal or ran out unanswered, the sessions heard from, how long an answer typically took, an estimate of the time the panel saved, and a bar for each of the last fourteen days</td><td>6 × 4, 8 × 4, 12 × 4, 6 × 8, 8 × 8</td><td>4 × 4</td><td>Period: Today or 7 days (Today). Answered on the panel (on). Answered in the terminal (on). Sessions (on). Time saved, an estimate (on). Typical time to answer (on). Show the last 14 days (on).</td></tr>
+<tr><td>Clock</td><td>The time and date</td><td>4 × 4, 6 × 4, 8 × 4, 8 × 8</td><td>3 × 1</td><td>Show seconds (off)</td></tr>
+<tr><td>Panel</td><td>The brightness, with buttons for dimmer, brighter and Blank</td><td>4 × 4, 6 × 4, 8 × 4, 4 × 8, 6 × 8</td><td>4 × 4</td><td>Brightness step: 5, 10 or 20 (10)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two more are built in. The bar itself is in no list. <strong>Ambient</strong>, the clock, the line and the figures of the ambient page, is in the <strong>Widgets</strong> list for that page alone; its choices are set under <strong>Display</strong>, and at Large it is 24 × 8, 16 × 8 or 12 × 8 and no smaller than 10 × 8.</p>
+<p><strong>The Figures widget</strong> counts from the app's own tally of the last fourteen days, which is kept on this Mac and holds counts, times and the ids of the sessions counted, never a command or a project's name. Each figure can be switched off, and a smaller widget shows fewer of them, the first in the list kept longest. Time saved is an estimate and says so, on the widget and under its switch in the settings area: what an answer typically took in the terminal, less what one typically took on the panel, times the answers given on the panel. It is not a measurement. The terminal's time runs until the app learned of the answer: for Claude Code that is the moment you answered, or, if it is only heard of when the command finishes, the finish less the time the command ran; for Codex and any other agent it can run until the command has finished or the turn has ended, so a long build approved at the keyboard counts as a slow answer and the figure errs high. It is shown only once five requests have been answered in the terminal in the period, and only when the panel was the quicker; until then the widget says what is missing. Over seven days a typical time is the average of each day's median, weighted by that day's answers. Setup's test question is in none of it.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/figures.png" width="2560" height="720" loading="lazy" alt="The Figures widget beside four sessions: eleven requests answered on the panel today, six in the terminal, and an estimate of the time saved">
+</div>
+</figure>
+<p>The figures in that picture are made up, like the sessions beside them.</p>
+<p><strong>The Agents widget's settings</strong>, in its panel under <strong>Layout</strong>:</p>
+<ul>
+<li><strong>Columns.</strong> How many cards across. With more sessions than columns the cards go to two shorter rows.</li>
+<li><strong>Fill the width when few.</strong> With fewer sessions than columns, the cards share the whole width, never fewer than three across. With the cards kept in place the width runs as far as the last card, so a gap a session left is still a gap.</li>
+<li><strong>Empty space.</strong> What is shown where the widget has no card: the spare columns beside a few cards, the end of a second row, or the whole widget when no session is open. <strong>Drift</strong>, <strong>Flow</strong> and <strong>Stars</strong> are the slow pictures of the ambient page, drawn quietly; <strong>Off</strong> leaves the space bare. On a page with the Dusk or Glow background, or a theme's own, the lights are drawn over the page's background with no black of their own. On the ambient page the space is always bare where the widgets lie flat, since that page has its picture behind everything. Under Guildhall, Drift is embers from a hearth, and with cards each empty place is a frame the picture is seen through. A card that turns up eases in as the picture gives way under it, and the picture comes back where a session ends. It dims and holds still while any session needs you, is not drawn at all while cards fill the widget or a request or a session is open across it, and is one still frame with <strong>Effects</strong> off in Look or with the Mac set to reduce motion.</li>
+<li><strong>Tap a card to open the session.</strong> A card that is not asking for anything opens across the widget when tapped, with where the session is working, what it last did, and the card's figures with more room: context use as a figure and as a line over time, lines changed and cost. <strong>Back</strong> is at the bottom right, where it is on an opened request, and <strong>End session</strong> is alone at the top. A session in the list of the rest opens the same way from its line. There are three things to do with an opened session:
+<ul>
+<li><strong>Terminal</strong> brings its terminal to the front.</li>
+<li><strong>Hide card</strong> takes the card off the panel. It comes back when the session next does something: takes a prompt, finishes, or asks for something. Use it for a session that is sitting idle and in the way. For six seconds after hiding, a button under the cards names the card and offers <strong>Undo</strong>. While any cards are hidden the bar says how many ("2 hidden") beside its count, and a touch there brings them all back.</li>
+<li><strong>End session</strong> (Claude Code only) stops the session's own process on the Mac, as closing its terminal would. It takes three taps, the second and third each asking again, and says so if the session is still working. If the process cannot be found for certain, nothing is stopped and the panel says to end it in its terminal. A session the Claude desktop app runs is never looked for, and the panel says to end or archive it there. The process is the one in the session's own terminal tab, or failing that the only one in its folder, and it must have been running before the panel first heard from the session: a card can outlast a session that crashed, and a newer session started in the same place is never stopped in its stead. For a card like that, use <strong>Hide card</strong>.</li>
+</ul>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/session.png" width="2560" height="720" loading="lazy" alt="A session opened across the widget: where it is working, what it last did, its context over time, and End session, Terminal, Hide card and Back">
+</div>
+</figure>
+<p>While any request is waiting, a tap on a calm card opens nothing and the card says "Answer the open request first" for a moment. A session with a request open has to be answered first, and the opened session closes by itself if any session starts needing you, so a request is never hidden behind it.</p></li>
+<li><strong>Show which agent.</strong> On by default: each card carries a two-letter mark ahead of the agent's name, CC for Claude Code, CX for Codex, CP for GitHub Copilot, CU for Cursor, and the first two letters of any other agent's name. <strong>Agent mark colour</strong> chooses how it is coloured: each agent's own colour, the panel's accent, or plain grey. A picture of your own can take the place of an agent's letters: see <a href="#your-own-agent-icons">Your own agent icons</a>.</li>
+<li><strong>Keep cards in place.</strong> On by default: every card has a cell of its own, a column and a row, and stays in it whatever its session or any other is doing. Switched off, the cards order themselves and a session that needs you moves to the front, two rows tall when there are two rows.
+<ul>
+<li><strong>A request changes no place.</strong> A session that needs you turns to the accent colour in its own cell, at the size the cell is. In one row that is the full-height card. In two rows it is a shorter one: what is asked and which tool, the project, as many whole lines of the command or question as fit, and one row of buttons, Approve and Deny (or the answers to a question) and Terminal where there is room, none under 64 px on the glass. A command too long to show whole offers <strong>Read all</strong> in place of Approve, as on any card. Where the buttons do not fit (an edit in eight columns at the large text size, a question with long answers) the card has one button, <strong>Answer</strong>, which opens the request across the widget with everything at full size. A tap on such a card anywhere but a button opens it the same way, which is also where Terminal is when the card had no room for it.</li>
+<li><strong>A place left empty stays empty</strong> until a session with no card takes it: a card that ends, goes quiet or is hidden leaves a gap, and no card slides along to fill it. A project that comes back takes its own place again if that is free, otherwise the first free one. Two sessions of one agent in one project are two cards with a place each.</li>
+<li><strong>The grid changes only when it must</strong>, once, and never because of a request: a second row when there are more sessions than columns, another column while few cards share the width, your own change of the Columns setting or of the widget's size (the cards then keep their order along the rows). Rows and columns no longer needed go only once nothing has needed you for eight seconds; a card from the row that goes takes the free place nearest its column, and the top row stays as it is. Approve is deaf for a moment after any such change.</li>
+<li><strong>More sessions than places:</strong> the last cell lists the rest, and the card that was in it joins the list. A listed session that needs you is answered from its line there, which opens the request across the widget; it takes no card's place. When a place comes free a listed session is given it, one that needs you first.</li>
+<li><strong>Arranging them yourself:</strong> press and hold a card for about half a second, then drag it onto another card's place, and the two change places, or onto an empty place. A press that starts on a button is still a press on that button, and letting go at the end of a move never counts as a tap, so moving a card cannot approve anything.</li>
+<li>The places are kept with the layout, by agent and project name, so the cards are where you left them after a restart; they are left out of an exported layout.</li>
+</ul></li>
+<li><strong>Playful words while thinking.</strong> A turn of phrase in place of "Thinking…".</li>
+<li><strong>Approve edits from the card.</strong> On by default: a file edit or a new file can be approved on its file name and the size of the change. Switch it off to make every change be opened and read first.</li>
+<li><strong>Show idle sessions.</strong> Switch it off to hide sessions waiting for a prompt.</li>
+</ul>
+<h2 id="look-display-and-pages">Look, Display and Pages</h2>
+<p>These three sections are three columns: the sections on the left, as everywhere, the thing being changed in the middle, and its controls on the right.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/look-sheet.png" width="2560" height="720" loading="lazy" alt="The Look section: the page as it will look, drawn small, beside the choices">
+</div>
+</figure>
+<p><strong>Look.</strong> The middle column is the page itself, drawn at three fifths of its size with the bar under it or over it: the real widgets, wearing the look as it is being chosen, so a text size, a theme, an accent, a widget style or a background is seen as it will be. It cannot be pressed. The buttons above it choose which page is shown.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Row</th><th scope="col">Choices</th></tr>
+</thead>
+<tbody>
+<tr><td>Theme</td><td>Classic, Midnight or Guildhall. A theme is taken whole: choosing one gives its own accent, background, widget style and lettering. Each of the rows below can then be changed again. The theme belongs to the whole panel.</td></tr>
+<tr><td>Text size</td><td>Large, Standard, Fine. A finer setting gives every widget more room; buttons never go under a size a finger can find.</td></tr>
+<tr><td>Accent</td><td>The theme's own, six colours (amber, cyan, green, violet, rose, white), or your own</td></tr>
+<tr><td>Own colour</td><td>A slider for the hue of your own accent. Moving it chooses it.</td></tr>
+<tr><td>Widget style</td><td>Flat, with rules between widgets, or on Cards</td></tr>
+<tr><td>Background</td><td>The theme's own, Black, Graphite, Dusk, Glow</td></tr>
+<tr><td>Logo</td><td>A small picture of your logo, or "None". <strong>Choose on the Mac…</strong> opens the file chooser on the Mac, and <strong>Remove</strong>, there when a logo is set, takes it away. See <a href="#your-logo">Your logo</a>.</td></tr>
+<tr><td>"wingmirror" on the bar</td><td>A switch: the name spelt out on the bar, beside your logo if you have set one. Off, the bar shows your logo alone, or the mark: the first letter and its block</td></tr>
+<tr><td>Guildhall wording</td><td>A switch, there only while the theme is Guildhall: the theme's own words for states and labels, or the plain ones. With it, <strong>Back to defaults</strong> reads <strong>Defaults</strong> and the switch beside it reads <strong>Name on the bar</strong>, to make room.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Under the picture of the page is <strong>Bar</strong>: along the bottom or along the top. The settings area's own bar moves with it. Beside it is <strong>Effects</strong>, a button that says how the effects stand (the way in force, or "Off") and puts their controls in the right-hand column in place of the look's; <strong>Back to Look</strong> brings those back. The effects belong to the whole panel.</p>
+<p><strong>Effects.</strong> With the switch on, which it is out of the box, answering a request is marked by a short effect, and so is a request arriving. Each is decoration only. Your answer goes to the agent the moment you tap, exactly as with the switch off; the effect is drawn afterwards, and only once the answer has been taken, so a tap on a request that has gone in the meantime shows none. Nothing in an effect can be touched or is in the way of a touch: another card can be answered straight through one. The longest is over in nine tenths of a second on the card and seven tenths across the panel, and nothing runs between them. None play over the lock, the ambient page or the settings area, and none play at all while the Mac's <strong>Reduce motion</strong> setting is on.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">When</th><th scope="col">Classic and Midnight</th><th scope="col">Guildhall</th></tr>
+</thead>
+<tbody>
+<tr><td>A request is approved</td><td>The button fills and shows a tick; a soft ring in the accent spreads from the card</td><td>A sheen crosses the button, a gold seal reading "Granted" is pressed onto the card, and a gold wave with sparks goes out from the card across the whole panel</td></tr>
+<tr><td>A request is denied</td><td>The button shows a cross; a soft grey ring</td><td>A red slash across the card with "Refused", and the rest of the panel darkens for a moment as a dark ring goes out</td></tr>
+<tr><td>A question is answered</td><td>A tick on the answer chosen; a smaller ring</td><td>The answer chosen flares gold while the others go dark; a smaller wave</td></tr>
+<tr><td>An agent starts to need you</td><td>In the way chosen: see below</td><td>The same</td></tr>
+<tr><td>A session's turn ends</td><td>Nothing</td><td>A shimmer crosses its card under a small banner, "Quest complete" (or "Done" with the theme's wording off)</td></tr>
+</tbody>
+</table>
+</div>
+<p>A turn's end is marked only after at least fifteen seconds of work, no more than once a minute for a session, and never while a request is on show.</p>
+<p><strong>When an agent needs you.</strong> A session asking for approval, asking a question or waiting for a reply in its terminal is said once, the moment it starts: not again when anything is redrawn, and not if it was already waiting when the panel opened. It is said whichever page is on show; if the session's card is not on that page, it points at the bar's count instead. There are five ways, each drawn in the theme's own manner, and <strong>Theme's own</strong> leaves the choice to the theme:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-4">
+<thead>
+<tr><th scope="col">Way</th><th scope="col">Classic</th><th scope="col">Midnight</th><th scope="col">Guildhall</th></tr>
+</thead>
+<tbody>
+<tr><td>Quiet</td><td>The card is outlined once and a ring in the accent draws in to it</td><td>The same, in blue</td><td>The same, in gold</td></tr>
+<tr><td>Sweep</td><td>A bright upright line with a tail of the accent behind it crosses the panel and stops on the card, which lights as it arrives. <strong>Classic's own.</strong></td><td>Two slanting bands of soft light, the second a little behind and a little violet</td><td>A slanting band of gold light. <strong>Guildhall's own.</strong></td></tr>
+<tr><td>Beacon</td><td>The edge of the whole panel lights twice, sharply, and the card with it</td><td>The edge swells and sinks twice, wide and soft</td><td>The edge glows gold and ember twice</td></tr>
+<tr><td>Ping</td><td>Three thin rings go out from the card, one after another</td><td>Three sonar rings, each with a glow trailing inside it. <strong>Midnight's own.</strong></td><td>Three gold rings</td></tr>
+<tr><td>Banner</td><td>A strip rises over the bar's count for under three seconds: the project's name and "needs approval", "has a question" or "needs input"</td><td>The same on the cards' blue, with a round light</td><td>The same on a dark plate, in Guildhall's words while its wording is on</td></tr>
+</tbody>
+</table>
+</div>
+<p>The banner is drawn inside the bar and nowhere else, so it is never over a card, its command or its buttons; it starts where the count starts and is as wide as its words, over the page names if it must be, and whatever is under it can still be pressed. It shows the project's name and the kind of thing wanted, never the request. The sweep lasts under a second, the beacon and the ping about a second and a half.</p>
+<p>Choosing a way plays it once on the picture of the page, and <strong>Play it</strong> plays it again. <strong>Remind</strong> says it again while a request is still unanswered, every 30 seconds, minute or two minutes, at half the strength; it is off out of the box. It stops with the last request, and says nothing while the panel is locked, blanked, in the settings area or showing the ambient page. <strong>Effects</strong> at the top switches every effect off, these included.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/look-guildhall.png" width="2560" height="720" loading="lazy" alt="The Guildhall theme on the agents page: six sessions in gold frames, two of them resting and one awaiting your word">
+</div>
+</figure>
+<p><strong>Guildhall</strong> is the one theme that changes more than colours and lettering. It dresses the whole panel as the interface of a fantasy role-playing game, drawn entirely in the panel's own stylesheets:</p>
+<ul>
+<li><strong>Frames and surfaces.</strong> Every card is dark leather with a grain, in a gold frame with a studded plate at each corner. On the agents page each session has a frame of its own. A card that needs you has a brighter frame with a red stone in each corner and a slow glow, and what it asks is on a gold banner. With <strong>Flat</strong> chosen the widgets lie on the page without frames, divided by gold rules; a card that needs you keeps its frame.</li>
+<li><strong>Buttons.</strong> Bevelled, with a gold rim. <strong>Approve</strong> is gold with dark lettering, the others dark; a button being pressed sinks, and one that cannot be pressed is flat and dull.</li>
+<li><strong>Bars and dials.</strong> A session's context is a blue bar with a tick every tenth and a bright cap where it has got to. The two quota rings are dials: a gold bezel, the arc cut into forty, blue until 90% and ember orange from there. Every figure and timer keeps the plain numeral face.</li>
+<li><strong>Agents.</strong> An agent's two letters are on a small shield in its colour, and a session's state is a stone, green while it works. A picture of your own for an agent is shown as it is, without the shield.</li>
+<li><strong>The bar.</strong> A strip trimmed in gold along both edges, the clock on a dark plate, the pages as tabs.</li>
+<li><strong>The ambient page.</strong> <strong>Drift</strong> is drawn as embers rising from a hearth's glow; <strong>Flow</strong> and <strong>Stars</strong> are as they are. The time is in raised gold lettering, and the lines to work by are a set of its own, the sort of thing an old adventurer says to a young one.</li>
+<li><strong>The opening</strong> sets the name in gold over a forge's glow, and <strong>the settings area</strong> wears the same leather, trim and buttons.</li>
+</ul>
+<p>Its wording, while the switch is on:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Plain</th><th scope="col">Guildhall</th></tr>
+</thead>
+<tbody>
+<tr><td>Running, Idle, Done</td><td>On a quest, Resting, Quest complete</td></tr>
+<tr><td>Needs approval, Needs input</td><td>Awaits your word, Seeks counsel</td></tr>
+<tr><td>Context</td><td>Focus</td></tr>
+<tr><td>Thinking…, Working…</td><td>Channelling…, Adventuring…</td></tr>
+<tr><td>Last active 14 min ago, Last active just now</td><td>At rest for 14 min, Newly at rest</td></tr>
+<tr><td>Quiet 4m (a session that has stopped reporting)</td><td>No word for 4m</td></tr>
+<tr><td>Approved, Denied, Answered (what you decided, among a card's tools)</td><td>Granted, Refused, Counselled</td></tr>
+<tr><td>The playful thinking words</td><td>A list of its own: Scrying, Conjuring, Forging and so on</td></tr>
+<tr><td>2 need you · 4 agents (on the bar)</td><td>2 await your word · 4 in the party</td></tr>
+<tr><td>3 agents running · 1 idle (on the bar)</td><td>3 on a quest · 1 resting</td></tr>
+<tr><td>needed you (Activity), Nothing waiting (Approvals), No messages, Agents open (ambient)</td><td>awaited your word, None await your word, No tidings, In the party</td></tr>
+<tr><td>4 approved · 2 denied · 1 answered, Nothing to count yet (Figures)</td><td>4 granted · 2 refused · 1 counselled, No deeds to count yet</td></tr>
+</tbody>
+</table>
+</div>
+<p>Only states and labels are reworded. <strong>Approve</strong>, <strong>Deny</strong>, <strong>Advisory</strong>, tool names, commands, project and model names, percentages and times are never changed, and nor is anything that tells you where to answer a request. Where there is no room for the longer words, with many columns or many pages on the bar, the shorter or the plain ones are used. The frames and trim are always gold; a different accent chosen under Guildhall colours what the accent colours in any theme.</p>
+<p>At the top are <strong>Whole panel</strong> and a button with the page's name followed by "only". With <strong>Whole panel</strong> chosen, the rows change every page that has no look of its own. With the page's button chosen, text size, accent, widget style and background change that page alone, and it keeps them from then on whatever the panel's are; <strong>Same as panel</strong> gives the page's own look up again. The theme, its wording, the bar's place and its name always belong to the whole panel. <strong>Back to defaults</strong> puts every row on this screen back.</p>
+<p>Out of the box the look is Classic, Large, amber, Flat, Black, with the ambient page off, the bar along the bottom, its name shown, effects on, an agent needing you said the theme's own way and no reminder.</p>
+<p><strong>Display.</strong> The Edge's own controls, and what the panel does by itself. See <a href="/docs/panel-control/">Panel control and rules</a> for what each does.</p>
+<ul>
+<li><strong>Brightness</strong> is a bar to press or drag, with a button at each end that moves it by a twentieth. When the dimming rule is on, a mark on the bar shows where it dims to.</li>
+<li><strong>Blank now</strong>, <strong>Show ambient now</strong> and <strong>Reset picture</strong>.</li>
+<li><strong>Dim when calm, brighten when needed</strong> and <strong>Wake when an agent needs you</strong> are switches: the same two rules as the menu's.</li>
+</ul>
+<p>Brightness, Blank, Reset and the two rules take effect at once. They are not part of the layout, so <strong>Undo</strong> and <strong>Cancel</strong> leave them be. If the Edge is not answering they are greyed, and the screen says "Not available: the Edge is not answering". With no Edge attached the brightness bar, <strong>Blank now</strong>, <strong>Reset picture</strong> and the two switches are not shown, and the screen says that they need one; the ambient page and <strong>Show ambient now</strong> are there all the same.</p>
+<p>The rest of the screen is the ambient page, with a picture of it as it is arranged and as it will be, and <strong>Show ambient now</strong> shows the same. What is on the page is arranged under <strong>Layout</strong>, on the <strong>Ambient</strong> entry after the pages. These choices are part of the layout and are saved with <strong>Done</strong>:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Row</th><th scope="col">Choices</th></tr>
+</thead>
+<tbody>
+<tr><td>Ambient after</td><td>Never, 2 min, 5 min, 15 min: how long with no session at work and none needing you before the ambient page takes the panel</td></tr>
+<tr><td>Backdrop</td><td>Drift, Flow, Stars</td></tr>
+<tr><td>Clock</td><td>Large, Small, Off</td></tr>
+<tr><td>Quotes under the clock</td><td>A short line to work by, changing every five minutes</td></tr>
+<tr><td>Agent and quota figures</td><td>How many agents are open, and the five-hour and weekly quota</td></tr>
+<tr><td>Ambient button on the bar</td><td>A button on the bar that shows the ambient page straight away</td></tr>
+<tr><td>Keep the clock still</td><td>Off unless you switch it on. The clock, the date and the line under them stay in one place, under every backdrop; what is behind them still moves.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Clock, the quotes, the figures and keeping still belong to the Ambient widget, and are in its own panel on the board as well: the same choices, not a second set. With that widget taken off the ambient page they are greyed here.</p>
+<p>The clock moves by default for the panel's sake. It wanders a little way across the page, to a new place every minute, so that nothing bright sits on the same pixels for hours. A still clock on a panel left on all day can leave a mark, a faint shape of the digits that shows on other pages. If you keep it still, have the panel blank or sleep when you are away (see <a href="/docs/panel-control/">Panel control and rules</a>).</p>
+<p>The ambient page goes at a touch, which is taken by the page and presses nothing underneath, or the moment a session starts work or needs you. One you asked for, with <strong>Show ambient now</strong> or the bar's button, stays while sessions work and goes only at a touch or when one needs you. It is a page, not a blank: the panel's backlight is as it was.</p>
+<p><strong>Pages.</strong> A card for each page, in the order of their tabs on the bar: a small plan of its widgets, its name, how many widgets it has, and whether it has a look of its own.</p>
+<ul>
+<li>The two arrows move the page left or right among the others.</li>
+<li><strong>Rename</strong> chooses the page. Its name is then in the field on the right with the keyboard under it: type, or tap one of the suggested names, and <strong>Use name</strong>. A name is up to 24 characters; one left empty stays as it was. The page keeps its id whatever it is called.</li>
+<li><strong>Delete</strong>, on the card of the page chosen, removes it, widgets and all, without asking; <strong>Undo</strong> brings it back. The last page cannot be deleted.</li>
+<li><strong>Add a page</strong> adds an empty one, up to six.</li>
+</ul>
+<h2 id="your-logo">Your logo</h2>
+<p>The logo can be changed from two places: the <strong>Logo</strong> row under <strong>Look</strong> in the settings area on the panel, and <strong>Panel</strong> in the menu on the Mac. Either way the file is picked on the Mac, because the panel has no way to browse for one.</p>
+<p>From the panel:</p>
+<ol>
+<li>Open the settings area, tap <strong>Look</strong>, and on the <strong>Logo</strong> row tap <strong>Choose on the Mac…</strong>. The bar says "The file chooser is open on the Mac".</li>
+<li>On the Mac, pick a PNG, JPEG, WebP or SVG of up to 4 MB, ideally wide and on a transparent background.</li>
+<li>Within a few seconds the row shows the logo, and so do the bar and the ambient page. The switch under the row hides or shows "wingmirror" beside it; a logo usually carries a name of its own.</li>
+</ol>
+<p><strong>Remove</strong>, on the same row once a logo is set, takes it away at once. If the name was hidden it is switched back on, so the bar is not left with the mark alone. Choosing and removing happen straight away and are not part of the layout: <strong>Undo</strong> and <strong>Cancel</strong> leave the logo as it is. The switch for the name is part of the layout, and is saved with <strong>Done</strong>.</p>
+<p>From the menu:</p>
+<ol>
+<li>Choose <strong>Choose Logo…</strong>, under <strong>Panel</strong>, and pick the file.</li>
+<li>The app asks <strong>"Hide “wingmirror” beside your logo?"</strong> with <strong>Hide the Name</strong> and <strong>Keep It</strong>. You can change your mind later under <strong>Look</strong>.</li>
+</ol>
+<p><strong>Remove Logo</strong> there asks first, then takes it away and shows the name again. The menu's two change the saved look and reload the panel, so use the row on the panel while the settings area is open with changes not yet saved.</p>
+<p>The picture is copied into the app's folder as <code>logo.png</code> (or <code>.jpg</code>, <code>.jpeg</code>, <code>.svg</code>, <code>.webp</code>), so the original can be moved or deleted. A copy of the app run on a spare port keeps no logo unless it is told where (<code>WINGMIRROR_LOGO_DIR</code>), and its Logo row says so when tapped.</p>
+<h2 id="your-own-agent-icons">Your own agent icons</h2>
+<p>Each session card shows two letters for its agent. You can put a picture of your own in their place, one per agent.</p>
+<p><strong>No logos or icons of any agent come with the app.</strong> The folder starts empty, and nothing is downloaded or installed into it. Any picture you put there is yours to answer for: whether you may use a company's logo or trade mark on your own panel is between you and its owner.</p>
+<ol>
+<li>Choose <strong>Reveal Agent Icons Folder</strong>, under <strong>Widgets</strong> in the menu. It opens <code>~/Library/Application Support/Wingmirror/agent-icons/</code>, making it first if it is not there.</li>
+<li>Put a picture in it named for the agent as the card names it: <code>claude.png</code>, <code>codex.svg</code>, <code>copilot.webp</code>, <code>cursor.png</code>, or for any other agent the name it reports under, such as <code>my-agent.png</code>. Names are lower-case letters, digits and hyphens.</li>
+<li>Within a few seconds every card of that agent shows the picture in place of the letters. Take the file away and the letters come back.</li>
+</ol>
+<p>A picture can be a PNG, JPEG, WebP or SVG of up to 1 MB. It is drawn square, whole, at the height the letters' mark has at every text size, so a square picture on a transparent background works best. One file per agent: if there are two with different endings, one is used. A file that is too large, empty, a link to a file elsewhere, or not a picture is left out and the letters stay. <strong>Show which agent</strong>, in the Agents widget's settings, switches letters and pictures off together; <strong>Agent mark colour</strong> applies to letters only.</p>
+<p>The pictures are served by the app to the panel alone, at <code>/agent-icons/&lt;name&gt;</code>, as pictures and nothing more: an SVG there cannot run a script. Only the built-in widgets are told about them.</p>
+<h2 id="moving-a-layout-to-another-mac">Moving a layout to another Mac</h2>
+<p><strong>Export Layout…</strong> saves the pages and the ambient page, their widgets with their settings, and the look as one JSON file, "Wingmirror Layout.json" unless you name it otherwise. <strong>Import Layout…</strong> reads one back, asks before replacing the layout on the panel, and reloads the panel; the layout already there is kept unless every part of the new one is sound, and the reason is shown if it is not. The layout that was replaced is saved as <code>layout.previous.json</code> in the app's folder, over any earlier one, and <strong>Import Layout…</strong> can put it back. A copy of the app run on a spare port saves no layout and keeps no previous one. The file does not carry your logo, your actions, your own widgets, or the panel rules.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/other-agents/" rel="prev"><span class="label">Previous</span>Other agents</a>
+<a class="next" href="/docs/action-grid/" rel="next"><span class="label">Next</span>The action grid</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

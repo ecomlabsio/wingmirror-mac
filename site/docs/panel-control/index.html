@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel control and rules · Wingmirror docs</title>
+<meta name="description" content="Brightness, blank, sleep and wake, the two rules that dim and wake the panel, and sleeping on a schedule or after idle time.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/panel-control/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/panel-control/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Panel control and rules · Wingmirror docs">
+<meta property="og:description" content="Brightness, blank, sleep and wake, the two rules that dim and wake the panel, and sleeping on a schedule or after idle time.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Panel control and rules</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/" aria-current="page">Panel control and rules</a>
+<ul>
+<li><a href="#sleeping-on-a-schedule-or-after-idle-time">Sleeping on a schedule or after idle time</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/" aria-current="page">Panel control and rules</a>
+<ul>
+<li><a href="#sleeping-on-a-schedule-or-after-idle-time">Sleeping on a schedule or after idle time</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · The panel</p>
+<article class="doc">
+<h1 id="top">Panel control and rules</h1>
+<p>Brightness and sleep go to the Edge through the display cable, and the backlight alone through the USB cable when that fails.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Control</th><th scope="col">Where</th><th scope="col">What it does</th></tr>
+</thead>
+<tbody>
+<tr><td>Brightness</td><td>The slider in the menu; the bar under <strong>Display</strong> in the settings area; dimmer and brighter on the Panel widget</td><td>Sets the backlight, never past what the Edge reports as its most. The Panel widget moves it by the step in its settings.</td></tr>
+<tr><td>Blank</td><td><strong>Blank Panel (tap to wake)</strong> in the menu; <strong>Blank now</strong> under <strong>Display</strong>; <strong>Blank</strong> on the Panel widget</td><td>Backlight to zero behind a black page. The panel glows faintly, and a touch wakes it without pressing anything.</td></tr>
+<tr><td>Sleep</td><td><strong>Sleep Panel (fully dark)</strong> in the menu</td><td>Truly dark. The Edge switches its touch layer off in this state, so a tap cannot wake it.</td></tr>
+<tr><td>Wake</td><td><strong>Wake Panel</strong> in the menu, in place of the two lines above while the panel is dark</td><td>Lights it again.</td></tr>
+<tr><td>Reset Picture</td><td>The menu; <strong>Reset picture</strong> under <strong>Display</strong></td><td>Puts brightness, contrast, colour preset and sharpness back to fixed values.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two rules can be ticked in the menu, or switched under <strong>Display</strong> in the settings area on the panel; the two are the same rules and each shows what the other set:</p>
+<ul>
+<li><strong>Dim When Calm, Brighten When Needed</strong> drops the brightness to 30 while nothing needs you and brings it back up when something does.</li>
+<li><strong>Wake When an Agent Needs You</strong> lights a blanked or sleeping panel when a session asks for approval or input.</li>
+</ul>
+<p>A change made by hand holds the rules off for ten minutes. If the Edge is not answering, the menu shows "Not available: the Edge is not answering" in place of these lines, the Display section greys its controls and says the same, and the Panel widget says "Controls unavailable". With no Edge attached that is not a fault, and the menu and the Display section say instead that these controls need one; see <a href="/docs/install/#without-an-edge">Without an Edge</a>.</p>
+<p>What is done under <strong>Display</strong> to the brightness, the blanking and the two rules happens at once and is not undone by the settings area's <strong>Undo</strong> or <strong>Cancel</strong>.</p>
+<p>Quitting the app lights the panel again if it was dark.</p>
+<h2 id="sleeping-on-a-schedule-or-after-idle-time">Sleeping on a schedule or after idle time</h2>
+<p>The app can also put the panel to sleep between two times of day, or after a number of minutes with no session at work. These are set only by file; there is no control for them in the menu or on the panel. They are read when the app opens from <code>~/Library/Application Support/Wingmirror/display-rules.json</code>, so quit the app, create or edit the file with the keys you want, and open it again:</p>
+<pre tabindex="0"><code class="language-json">{
+  "schedule": { "from": "23:00", "to": "07:00" },
+  "blank_after_idle_minutes": 30,
+  "blank_mode": "standby"
+}</code></pre>
+<p><code>blank_mode</code> is <code>standby</code> (fully dark, cannot be woken by a tap) or <code>blank</code> (wakes at a tap). The app rewrites the file whenever a rule is switched from the menu, keeping these keys. To undo it, quit the app, remove the keys or the file, and open it again.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/shopify/" rel="prev"><span class="label">Previous</span>Shopify</a>
+<a class="next" href="/docs/approving/" rel="next"><span class="label">Next</span>Approving and answering</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

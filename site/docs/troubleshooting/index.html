@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Wingmirror docs</title>
+<meta name="description" content="Touch, sessions that are missing or incomplete, approvals, the Terminal button, the panel, starting and updating, and Shopify.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/troubleshooting/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/troubleshooting/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Troubleshooting · Wingmirror docs">
+<meta property="og:description" content="Touch, sessions that are missing or incomplete, approvals, the Terminal button, the panel, starting and updating, and Shopify.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Troubleshooting</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/" aria-current="page">Troubleshooting</a>
+<ul>
+<li><a href="#touch-problems">Touch problems</a>
+</li>
+<li><a href="#sessions-that-are-missing-or-incomplete">Sessions that are missing or incomplete</a>
+</li>
+<li><a href="#approval-problems">Approval problems</a>
+</li>
+<li><a href="#terminal-button-problems">Terminal button problems</a>
+</li>
+<li><a href="#panel-problems">Panel problems</a>
+</li>
+<li><a href="#starting-and-updating-problems">Starting and updating problems</a>
+</li>
+<li><a href="#shopify-problems">Shopify problems</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/" aria-current="page">Troubleshooting</a>
+<ul>
+<li><a href="#touch-problems">Touch problems</a>
+</li>
+<li><a href="#sessions-that-are-missing-or-incomplete">Sessions that are missing or incomplete</a>
+</li>
+<li><a href="#approval-problems">Approval problems</a>
+</li>
+<li><a href="#terminal-button-problems">Terminal button problems</a>
+</li>
+<li><a href="#panel-problems">Panel problems</a>
+</li>
+<li><a href="#starting-and-updating-problems">Starting and updating problems</a>
+</li>
+<li><a href="#shopify-problems">Shopify problems</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Help and status</p>
+<article class="doc">
+<h1 id="top">Troubleshooting</h1>
+<h2 id="touch-problems">Touch problems</h2>
+<p><strong>Touch does nothing, or moves the Mac's pointer.</strong> The menu says why on its Touch line. If Input Monitoring is not allowed, choose <strong>Open Input Monitoring Settings…</strong>, allow Wingmirror, then quit and reopen it: macOS applies the permission when the app next opens. If the line says it is waiting for the touch controller, check the USB-C cable; over HDMI the USB cable must be in too. If it says the panel is not on the Edge, the panel is in a window or on another display and touch is left with macOS: choose <strong>Automatic</strong> under <strong>Panel ▸ Panel On</strong> to put it back. If it says touch needs a Xeneon Edge, none is attached, and the panel is worked with the mouse.</p>
+<p><strong>Touch stopped after a rebuild.</strong> Check the signature in the build output. If it says <strong>signed ad hoc</strong>, <a href="/docs/install/#permissions-it-asks-for">refresh Input Monitoring</a> for the new copy and reopen it. A <a href="/docs/building/">local development identity</a> can help with repeated builds.</p>
+<p><strong>The panel does not react while the Mac is locked.</strong> That is meant: it is covered and takes no touches until the Mac is unlocked.</p>
+<h2 id="sessions-that-are-missing-or-incomplete">Sessions that are missing or incomplete</h2>
+<p><strong>Weekly usage appears but Session · 5h is missing.</strong> Claude Code can omit either window, including after a reset. <strong>Waiting</strong> means Wingmirror has no current reading. <strong>Reset</strong> means the panel saw the previous window end. Send a message in a connected Claude Code session and check again after the reply. If both rings stay empty, check the status line connection in Setup and whether your plan reports usage. Wingmirror keeps a valid reading through partial updates and shows <strong>0%</strong> only when Claude reports zero. Local token counts cannot tell you how much quota remains.</p>
+<p><strong>Setup says “Installed. Waiting for the first event since launch.”</strong> The connection files are present. Start a new local session and send a prompt. The event time starts fresh when Wingmirror opens, even if cards from an earlier run are visible. A successful <strong>Send Test</strong> checks the panel separately from the agent. If the event time stays empty, follow the instructions for your agent below.</p>
+<p><strong>An agent is missing from Setup.</strong> Launch the agent locally first. The Codex, Copilot and Cursor rows appear when their settings folders exist. For Copilot, check whether the app and your terminal use the same <code>COPILOT_HOME</code>.</p>
+<p><strong>A Claude Code session is not on the panel.</strong> Check the menu says "Claude Code: Connected". A session that was already open when you connected may need restarting. A new session appears with its first status line. A session that has sent nothing for ten minutes is taken off, and comes back with its next report; one in the middle of a turn is kept however quiet it is, until its turn stops or it ends, or until its program is no longer running: a session whose terminal was closed mid-turn goes within a minute or so of the ten.</p>
+<p><strong>The panel was empty, or short of a card, after the app was restarted.</strong> Cards are put back from <code>sessions.json</code>, which is brought up to date within a couple of seconds of a session changing state and every half minute otherwise. A session is not put back if its time had run out by the time the app opened again, and a file the app cannot read is started afresh, so that the panel fills again as each session next reports. The day's timeline always starts again at the restart.</p>
+<p><strong>A session in the Claude desktop app is not on the panel, or its card went.</strong> Only a session that runs on this Mac can show: one in the cloud or in the desktop app's sandbox never reaches the panel. A local one appears with its first prompt after Claude Code was connected, and its card stays between turns for as long as the desktop app lists the session and has not archived it. If its card goes about two minutes after each turn, the desktop app's records were not found or not understood, which an update to the desktop app can cause; the card still shows while a turn runs.</p>
+<p><strong>A Codex task is not on the panel.</strong> In the order they come up:</p>
+<ul>
+<li>The hooks have not been trusted. Codex runs none until you review them: Settings → Hooks in the desktop app, or <code>/hooks</code> in the terminal. Look here again after updating Wingmirror.</li>
+<li>The connection is an old one. If the menu says "Codex: Connected the Old Way" or "Partly Connected", choose <strong>Update Codex Connection…</strong> or <strong>Repair Codex Connection</strong>, then trust the hooks.</li>
+<li>It is a cloud task. Hooks run only for local sessions.</li>
+<li>The session was open before the hooks were added or trusted. It may not report until a new one is started.</li>
+</ul>
+<p><strong>A Codex card has no context figure.</strong> Codex's hooks do not report one.</p>
+<p><strong>A GitHub Copilot session is not on the panel.</strong> The connection has not been tried against a real Copilot install, so the first thing to rule out is that Copilot is not loading or running the hooks:</p>
+<ul>
+<li>Check the menu says "GitHub Copilot: Connected", and start a new session: one that was open before may not have the hooks.</li>
+<li>If Copilot prints "Invalid hook configuration" naming <code>wingmirror.json</code> when it starts, it does not accept the file as this version writes it.</li>
+<li>If <code>COPILOT_HOME</code> is set in your shell, the file may have gone to <code>~/.copilot</code> and not where Copilot looks. Run <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code> from that shell.</li>
+<li>In a sandboxed session the hook may not be allowed to read its script or reach the app.</li>
+</ul>
+<p><strong>A Cursor session is not on the panel.</strong> The connection has not been run under a real Cursor session, so the first thing to rule out is that Cursor is not loading or running the hooks:</p>
+<ul>
+<li>Check the menu says "Cursor: Connected", and start a new chat.</li>
+<li>In Cursor, open <strong>Customize</strong>, then <strong>Hooks</strong>: Wingmirror's entries should be listed. The Hooks output channel shows each hook as it runs, and any error in the file. If the file is reported as invalid, every hook in it is off, not only Wingmirror's: choose <strong>Disconnect Cursor</strong> and report it.</li>
+<li>If the hooks are listed and nothing appears, restart Cursor; its reference says that is sometimes needed for a changed file to load.</li>
+<li>A session from Cursor's command line tool appears at its first tool, not when it starts.</li>
+<li>It is a cloud session. Hooks on this Mac do not run there.</li>
+</ul>
+<p><strong>A card does not show what the session is doing.</strong> The line comes from a hook added in a later version. Check the menu does not say "Partly Connected" (choose <strong>Repair Claude Code Connection</strong> if it does), then restart the session: one that was started before the connection was updated does not send it.</p>
+<p><strong>"Claude Code: Partly Connected".</strong> The status line or some of the hooks are missing, or the permission hook still has the ten-minute timeout an earlier version wrote, most often because a newer version of Wingmirror listens for more events, or waits longer, than the version that connected. Choose <strong>Repair Claude Code Connection</strong>. The app also offers this by itself when it opens.</p>
+<p><strong>To see what is arriving.</strong> Whether the app is listening:</p>
+<pre tabindex="0"><code>curl -s http://127.0.0.1:7317/api/health</code></pre>
+<p>Requests the app refused are in the system log:</p>
+<pre tabindex="0"><code>log show --last 10m --predicate 'subsystem == "app.wingmirror.Wingmirror"'</code></pre>
+<h2 id="approval-problems">Approval problems</h2>
+<p><strong>A Codex approval needed two taps.</strong> Codex asks twice at the same moment for one request, and the second asking used to need a tap of its own. The two now show as one card and one tap answers both. If it still takes two, the app is older than the fix: update it.</p>
+<p><strong>A card is stuck on "Needs approval" with nothing to tap.</strong> The request ran out of time on the panel and is still open in the terminal, or was answered there. It clears when the tool runs, the turn ends, a new prompt is sent, Claude Code reports that the tools called together have been dealt with or that it is waiting for the next prompt, or the session ends. A request refused at the keyboard, or a turn that was interrupted, used to leave the card behind; both now clear it, provided the connection has this version's hooks (if the menu says "Claude Code: Partly Connected", see <a href="/docs/claude-code/#updating-the-claude-code-connection">Updating the Claude Code connection</a>). A Claude Code session left waiting with nothing to tap and silent for six hours is taken off. For another agent's session, the card clears when that agent reports another state. If a card says it needs approval after you have answered, or keeps its buttons, the app's own log says what it heard and when: <code>~/Library/Application Support/Wingmirror/wingmirror.log</code> has a line for each request held, cleared or lapsed, each notice and each turn, with the tool's name and the state but never a command or a path.</p>
+<p><strong>Approve is grey.</strong> The request has not been shown whole. Tap <strong>Read all</strong> or <strong>Read change</strong> and go to the last page. If the reader says the request is too long to show in full, answer it in the terminal.</p>
+<p><strong>Approve did nothing.</strong> A tap in the moment after the cards moved is ignored on purpose. Tap again. If it happens often, switch on <strong>Record Diagnostics</strong>, and after the next time choose <strong>Copy Diagnostics Report</strong>: its "second tries" say what the first tap came to. See <a href="/docs/diagnostics/">Diagnostics</a>.</p>
+<h2 id="terminal-button-problems">Terminal button problems</h2>
+<p><strong>It brings the app forward but not the right window.</strong> Tab and window selection works in Terminal and iTerm only, and not for Codex sessions. Where it should work and does not:</p>
+<ul>
+<li>The permission was refused. Allow Wingmirror to control Terminal or iTerm under System Settings, Privacy &amp; Security, Automation.</li>
+<li>The session has not said which terminal it is in. That comes with the status line; a session that was open before the connection was made or updated may need restarting.</li>
+</ul>
+<h2 id="panel-problems">Panel problems</h2>
+<p><strong>The panel says "Wingmirror on the Mac is not answering".</strong> The page on the panel cannot reach the app's server. The panel is a page the app itself shows, so this is seen while the app is stopping or starting, if its server has stopped while its window has not, or on a copy of the panel left open in a browser after the app has quit. The cover says how long there has been no answer, and the bar's counts go grey and cannot be pressed, since what they say is only what was last heard. Nothing is lost on the agents' side: a request the app was holding is let go when the app goes, and every agent asks in its own terminal until it is back. The page tries again by itself every few seconds and the cover lifts the moment the app answers, with no reload; sessions come back as they next report, so a quiet one can take a little while. If the cover stays for a minute it says to open Wingmirror on the Mac. If the menu bar icon is there and the cover still is, choose <strong>Reload Panel</strong>, under <strong>Panel</strong> in the menu, and if that does not lift it, quit the app and open it again. The sessions, the day's timeline and any cards agents had posted start again from empty when the app does; the layout, the look and the Figures widget's counts are on disk and come back as they were.</p>
+<p><strong>"Not available: the Edge is not answering".</strong> This is said only while an Edge is attached; with none the line reads "Brightness, blanking and sleep need a Xeneon Edge", which is how things are and not a fault. Brightness and sleep go through the display cable, and the backlight alone through the USB cable when that fails: check both are in. The display-cable route uses a private macOS interface, so a macOS update can switch it off until the app catches up. Everything else keeps working.</p>
+<p><strong>The panel covers a display I need, or I cannot find it.</strong> The menu bar icon is always reachable: the panel is above the menu bar only on the Edge. Choose <strong>Panel ▸ Panel On ▸ Automatic</strong> or <strong>In a Window</strong>, or <strong>Hide Panel</strong>. If the display that was chosen has been unplugged, the panel is already where Automatic puts it and the menu's second line says so.</p>
+<p><strong>The panel is small, with bands above and below it.</strong> It is on a display that is not 32:9. The panel keeps its shape and sits in the middle; see <a href="/docs/install/#without-an-edge">Without an Edge</a>.</p>
+<p><strong>The panel went dark and a tap does not wake it.</strong> It is asleep, not blanked. Choose <strong>Wake Panel</strong>, under <strong>Display</strong> in the menu.</p>
+<p><strong>The action grid says "Actions file has a problem".</strong> The reason is beside it, naming the entry and the rule. Fix <code>actions.json</code> and save it; the last good set of buttons stays until then.</p>
+<p><strong>A card posted by an agent is nowhere to be seen.</strong> Cards show in the Messages widget only. Add it to a page.</p>
+<h2 id="starting-and-updating-problems">Starting and updating problems</h2>
+<p><strong>Git says “Repository not found” or asks for credentials.</strong> Check the HTTPS address against <a href="/docs/install/#from-source">the source instructions</a>. Cloning a public repository over HTTPS requires no GitHub sign-in. If Git asks for a password, cancel and check whether your Git configuration rewrites GitHub URLs.</p>
+<p><strong>Git says the destination already exists.</strong> If the existing <code>wingmirror</code> folder is your checkout, open it in Terminal and follow <a href="/docs/files/#updating">Updating</a>. Otherwise choose a different parent folder for the clone.</p>
+<p><strong>The build cannot find Swift, the SDK or a SwiftUI method.</strong> Check <code>swift --version</code> and <code>xcrun --sdk macosx --show-sdk-version</code> in Terminal. If either fails or the selected SDK is old, check the active developer tools with <code>xcode-select --print-path</code> and use a current <a href="/docs/building/">Xcode toolchain</a>.</p>
+<p><strong>The build succeeded but no window opened.</strong> A first build installs the app without launching it. Open it from Terminal with <code>open "$HOME/Applications/Wingmirror.app"</code>. Look for the dotted “w” in the menu bar and choose <strong>Setup…</strong>. If the panel is hidden, choose <strong>Show Panel</strong>.</p>
+<p><strong>The previous build is still running.</strong> A rebuild without <code>--restart</code> leaves an open app running. Finish pending approvals, choose <strong>Quit Wingmirror</strong>, then reopen the installed copy. The menu shows the running version. To check the version on disk, run <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version</code>. Reconnect MCP clients to pick up the replacement too.</p>
+<p><strong>The installer reports a failed replacement.</strong> Keep the build folder named in the error. If the final signature check fails, the installer attempts to put the previous bundle back. A rollback failure can leave the previous bundle in that folder. Inspect the error before retrying.</p>
+<p><strong>"Wingmirror could not start".</strong> It could not listen on 127.0.0.1:7317. Another copy is usually already running: look for its icon in the menu bar. Otherwise another program has the port:</p>
+<pre tabindex="0"><code>lsof -nP -iTCP:7317 -sTCP:LISTEN</code></pre>
+<p><strong>"Could not check for updates".</strong> Wingmirror checks GitHub for published releases. Check the network connection and open the <a href="https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.0">release page</a> in your browser. GitHub can temporarily limit update checks. Follow <a href="/docs/files/#updating">Updating</a> to rebuild from the latest source.</p>
+<h2 id="shopify-problems">Shopify problems</h2>
+<p><strong>The panel stays on “Fetching the figures”.</strong> Look for a macOS Keychain prompt behind other windows. Check that it names the Wingmirror copy you opened before allowing access. Then choose <strong>Check Now</strong> for the store.</p>
+<p>The menu says how each store stands under <strong>Shopify</strong>, and the widget says the same in a sentence. While there is a problem the last figures stay up, with their age.</p>
+<p><strong>The store connected but no sales appeared.</strong> Connecting saves access to the store. Add a Shopify widget to the layout and choose <strong>Done</strong> to start updates. See <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">Agents and Shopify side by side</a> for the split view.</p>
+<p><strong>"No store connected".</strong> Choose <strong>Shopify ▸ Connect a Store…</strong> in the menu.</p>
+<p><strong>"Shopify refused the token."</strong> The token is wrong, or has been withdrawn, or the app it came from has been removed from the store. Connect the store again with a token that works; connecting a store that is already listed replaces what was kept for it.</p>
+<p><strong>"The token may not read reports. It needs the read_reports scope."</strong> Add <code>read_reports</code> to the app in Shopify (for a Dev Dashboard app, release a version with it and approve the change on the store), then <strong>Check Now</strong>.</p>
+<p><strong>"Shopify refused the app's client ID or secret."</strong> Copy both again from the app's <strong>Settings</strong> in the Dev Dashboard and connect again.</p>
+<p><strong>"Shopify will not give this app a token for this store."</strong> The client ID and secret route works only when the app and the store are in the same Shopify organisation. Use an Admin API access token for a store that is not.</p>
+<p><strong>"Shopify says the store is frozen."</strong> or <strong>"Shopify has no store at this address."</strong> The store's plan has lapsed, or the store has been closed or renamed. Put it right in Shopify, or disconnect it.</p>
+<p><strong>"Shopify asked for a pause."</strong> Too much was asked of the store's analytics in a minute, by this app and anything else using the same token. It carries on by itself when Shopify says it may.</p>
+<p><strong>"Shopify cannot be reached."</strong> The Mac is offline, or Shopify is. The widget shows "as of" and the age of what it has, and carries on by itself.</p>
+<p><strong>A figure shows a dash and "not in yet".</strong> Shopify has not given that figure. Sessions and conversion can arrive some minutes after sales, and a new store may have none for the period before.</p>
+<p><strong>"Nothing is kept to sign in to this store with."</strong> The store is on the list and its Keychain item is not: it was deleted in Keychain Access, or the list came from another Mac. Connect the store again.</p>
+<p><strong>macOS asks whether Wingmirror may use the Keychain.</strong> It asks when a copy of the app that is signed differently from the one that kept the item reads it, as a build of your own does after a release. Allow it, or connect the store again from that copy.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/building/" rel="prev"><span class="label">Previous</span>Building from source</a>
+<a class="next" href="/docs/status/" rel="next"><span class="label">Next</span>Status and known limits</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

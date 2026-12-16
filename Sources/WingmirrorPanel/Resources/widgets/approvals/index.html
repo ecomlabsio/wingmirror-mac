@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approvals</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; border: 1px solid var(--wm-line); border-radius: var(--wm-radius); padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  #root.asking { border: 2px solid var(--wm-accent); }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  .count { font-size: 30px; color: var(--wm-muted); }
+  #root.asking .count { color: var(--wm-accent); }
+  .item { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .who { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .project { font-size: 34px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Which agent is asking: two letters on its own colour ahead of the project, or the owner's
+     own picture for it, as on the Agents widget. */
+  .mark { display: inline-block; margin-right: 0.5em; padding: 0.12em 0.4em 0.1em; border-radius: 4px; background: var(--mark, var(--wm-muted)); color: var(--wm-bg);
+          font-size: 0.74em; font-weight: 700; letter-spacing: 0.06em; line-height: 1.2; vertical-align: 0.08em; }
+  .mark.pic { position: relative; box-sizing: content-box; width: 1.2em; padding-left: 0.11em; padding-right: 0.11em; background: none; color: transparent; letter-spacing: 0; white-space: nowrap; }
+  .mark.pic img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+  /* An answer here that the agent may not be bound by says so, in the words the Agents widget uses. */
+  .badge { flex: none; margin-left: auto; padding: 8px 12px 6px; border-radius: 3px; background: var(--wm-accent); color: var(--wm-bg); font-family: var(--wm-font-label); font-weight: 600; font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+  .waiting { font-size: 24px; color: var(--wm-accent); flex: none; }
+  .said { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.25; color: var(--wm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Lines keep their height, so one that has no room shows as overflow and not as half a line. */
+  .item > .said, .item > code, .item > .who, .item > .buttons { flex: none; }
+  /* Where there is no height for a line of its own, it sits between the project and the timer. */
+  .who .said { flex: 1 1 0; min-width: 0; }
+  /* The command is what is being approved, so it is the brightest line of its request. */
+  code { font-family: var(--wm-font-mono); font-size: 26px; line-height: 1.25; color: var(--wm-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .buttons .wm-button { height: 96px; font-size: 34px; }
+  .buttons .wm-button svg { flex: none; }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  /* The widget has an edge of its own in every look. Here it is the frame: on a card the one
+     every card has, and the bright one, with a slow glow, while something waits. */
+  [data-theme="guildhall"][data-surface="cards"] #root { border-color: transparent; }
+  [data-theme="guildhall"][data-surface="flat"] #root { border-image: var(--gh-frame) 30 / calc(30 * var(--gh-px)); }
+  [data-theme="guildhall"] #root.asking { border-image: var(--gh-frame-bright) 30 / calc(30 * var(--gh-px)); background: var(--gh-grain), linear-gradient(180deg, #2E210D 0%, #20160B 40%, #17100A 100%); }
+  :root[data-theme="guildhall"]:has(#root.asking) body::after { content: none; }
+  [data-theme="guildhall"] #root.asking::before { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 calc(40 * var(--gh-px)) rgba(242, 193, 78, 0.34);
+    animation: gh-glow 2.8s ease-in-out infinite alternate; will-change: opacity; }
+  @keyframes gh-glow { from { opacity: 0.25; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { [data-theme="guildhall"] #root.asking::before { animation: none; } }
+  [data-theme="guildhall"] .project { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
+  [data-theme="guildhall"] .mark { padding: 0.16em 0.42em 0.3em; border-radius: 3px 3px 50% 50% / 3px 3px 42% 42%; color: #1A1108;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.3) 100%), var(--mark, var(--wm-muted));
+    box-shadow: inset 0 0 0 1px rgba(11, 8, 5, 0.8), inset 0 0 0 2px rgba(255, 240, 200, 0.4); text-shadow: none; }
+  [data-theme="guildhall"] .mark.pic { width: 1.2em; padding-left: 0.23em; padding-right: 0.23em; border-radius: 0; background: none; box-shadow: none; color: transparent; }
+  [data-theme="guildhall"] .badge { --notch: 8px; border-radius: 0; background: linear-gradient(180deg, #FFF0BC 0%, #F2C14E 45%, #C8922C 100%); color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.55);
+    clip-path: polygon(var(--notch) 0, calc(100% - var(--notch)) 0, 100% 50%, calc(100% - var(--notch)) 100%, var(--notch) 100%, 0 50%); }
+  [data-theme="guildhall"] header > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, theme } = await wm.ready();
+  // A theme may have a turn of phrase of its own: the plain words on the left, the theme's on the right.
+  const WORDS = theme && theme.wording && theme.id === "guildhall" ? { "Nothing waiting": "None await your word" } : {};
+  const say = (words) => WORDS[words] || words;
+  // The widget can be any height from its least up, at any type size, so it goes by the room
+  // it actually has: the full layout from about three and a half rows, the short one below.
+  let rows = size.height >= 520 ? 4 : 2;
+  let sessions = [];
+  const busy = new Set();
+
+  const two = (n) => String(n).padStart(2, "0");
+  function since(iso) {
+    const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+    return `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`;
+  }
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), val);
+      else if (val !== null && val !== undefined && val !== false) node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+
+  // An agent's mark is two letters and a colour of its own, the same as on the Agents widget.
+  // The agents with adapters have theirs set; any other name gets its first two letters and a
+  // colour worked out from the name, so it is the same every time.
+  const MARKS = { claude: ["CC", "#E0895F"], codex: ["CX", "#6FA8FF"], copilot: ["CP", "#B58CF2"], cursor: ["CU", "#5FC9A8"] };
+  function markOf(agent) {
+    if (MARKS[agent]) return MARKS[agent];
+    const name = String(agent || "");
+    const letters = name.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "?";
+    let sum = 0;
+    for (const letter of name) sum = (sum * 31 + letter.charCodeAt(0)) % 360;
+    return [letters, `hsl(${sum}, 62%, 68%)`];
+  }
+  const unusable = new Set();   // pictures that would not draw; their agents keep their letters
+  function mark(s) {
+    const [letters, colour] = markOf(s.agent);
+    const node = el("span", { class: "mark", text: letters, "aria-hidden": "true" });
+    node.style.setProperty("--mark", colour);
+    // Only an address on the bus's own pictures is ever drawn.
+    if (typeof s.icon === "string" && s.icon.startsWith("/agent-icons/") && !unusable.has(s.icon)) {
+      const picture = el("img", { alt: "", draggable: "false" });
+      // A file that will not draw gives the letters their place back.
+      picture.onerror = () => { unusable.add(s.icon); node.classList.remove("pic"); picture.remove(); };
+      picture.src = s.icon;
+      node.classList.add("pic");
+      node.append(picture);
+    }
+    return node;
+  }
+
+  // A request that is not shown whole here is answered where it can be read: its session's
+  // terminal, brought to the front. It takes Approve's place, so like Approve it waits a
+  // moment after the row has moved under the finger.
+  function toTerminal(s, button) {
+    const id = s.pending_action.id;
+    if (busy.has(id)) { if (wm.noting()) wm.why("ignored: busy"); return; }
+    if (settledFor(id) < 600) { if (wm.noting()) wm.why(`ignored: this row moved ${settledFor(id)} ms ago`); return; }
+    if (wm.noting()) wm.why("asked: terminal");
+    button.classList.add("pressed");
+    setTimeout(() => button.classList.remove("pressed"), 300);
+    wm.action("open_terminal", { session_id: s.id }).catch(() => {});
+  }
+  function terminalButton(s) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "30"); svg.setAttribute("height", "30"); svg.setAttribute("viewBox", "0 0 40 40"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<polyline points="6,10 16,20 6,30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"/><line x1="20" y1="31" x2="34" y2="31" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"/>';
+    return el("button", { class: "wm-button terminal", type: "button", "aria-label": "Open terminal", disabled: busy.has(s.pending_action.id), onclick: (e) => toTerminal(s, e.currentTarget) }, svg, el("span", { text: "Terminal" }));
+  }
+
+  // An edit or write can be approved on its path, but the bus must have the whole
+  // change. Anything too long for the bus to keep must be reviewed in the terminal.
+  const canApprove = (action) => action.can_approve !== false && !action.truncated;
+  function shownOf(action) {
+    const detail = typeof action.detail === "string" ? action.detail : action.summary;
+    const end = detail.indexOf("\n");
+    const said = end > 0 && detail.startsWith("# ") && detail !== action.summary && detail.slice(end + 1).startsWith(action.summary);
+    const change = (action.tool === "Edit" || action.tool === "Write") && end > 0 && detail.slice(0, end) === action.summary;
+    return { said: action.truncated ? "Too long · review in terminal" : said ? detail.slice(2, end) : "", whole: canApprove(action) && (change || (said ? detail.slice(end + 1) : detail) === action.summary) };
+  }
+
+  async function decide(action, behavior, button) {
+    if (busy.has(action.id)) { if (wm.noting()) wm.why("ignored: busy"); return; }
+    // Require both the bus decision and a row that fits the request.
+    if (behavior === "allow" && (!canApprove(action) || button.dataset.whole !== "1")) { if (wm.noting()) wm.why("ignored: not shown in full"); return; }
+    // When one request is answered the next moves into its place. A second touch landing just
+    // then was meant for the one that has gone.
+    if (behavior === "allow" && settledFor(action.id) < 600) { if (wm.noting()) wm.why(`ignored: this row moved ${settledFor(action.id)} ms ago`); return; }
+    if (wm.noting()) wm.why(`asked: ${behavior}`);
+    busy.add(action.id);
+    button.classList.add("pressed");
+    // Where the request and the button are now, for the short flourish that follows an answer
+    // the bus takes. The answer itself is sent at once and waits on none of it.
+    let place = null;
+    try { place = wm.lively() ? { card: wm.spot(button.closest(".item") || button), button: wm.spot(button) } : null; } catch (error) { /* no flourish, and the answer goes all the same */ }
+    let taken = false;
+    try { await wm.action("resolve_pending", { id: action.id, behavior, from: place && place.card }); taken = true; } catch (error) { /* the next snapshot shows the truth */ }
+    busy.delete(action.id);
+    if (taken && place) wm.effect(behavior === "allow" ? "granted" : "refused", place.card, { button: place.button, label: behavior === "allow" ? "Granted" : "Refused" });
+    drawn = "";
+    render();
+  }
+
+  // The panel posing an effect for a picture of it: on the first request, held part way.
+  wm.onEffect((asked) => {
+    const { kind, at } = asked;
+    if (kind === "arrival" && typeof at !== "number") {
+      // The panel asking where a session's request is, because it has just arrived or the owner
+      // is being reminded of it. The Agents widget answers first when both are on the page.
+      const mine = Array.from(root.querySelectorAll(".item")).find((node) => node.dataset.session === asked.session);
+      if (!mine) return;
+      const place = wm.spot(mine);
+      setTimeout(() => wm.action("play_effect", { kind: "arrival", rect: place, session: asked.session }).then((did) => { if (did && did.played) wm.effect("arrival", place, { style: did.style, soft: did.soft }); }).catch(() => {}), 60);
+      return;
+    }
+    if (typeof at !== "number") return;
+    const item = root.querySelector(".item");
+    if (!item || (kind !== "granted" && kind !== "refused")) return;
+    const button = item.querySelector(kind === "granted" ? ".approve" : ".wm-button:not(.primary):not(.terminal)");
+    wm.effect(kind, wm.spot(item), { at, button: button ? wm.spot(button) : null, label: kind === "granted" ? "Granted" : "Refused" });
+  });
+
+  let tight = false;   // no room for the agent's description on a line of its own
+  let drawn = "";      // what the last render was made from
+  // Where each request is in the list, and since when: Approve waits a moment only for a
+  // request that has just come to be under the finger, not for every one whenever any changes.
+  const placeOf = new Map(); // request id -> { where, at }
+  const settledFor = (id) => Date.now() - (placeOf.get(id) || { at: 0 }).at;
+
+  // Nothing is redrawn while a finger is down. Another session finishing a tool changes what is
+  // on show several times a second, and replacing a button between the touch and the lift loses
+  // the tap. Whatever arrived meanwhile is drawn as soon as the finger is up.
+  let held = false, owed = false, heldTimer = null;
+  function release() {
+    clearTimeout(heldTimer);
+    if (!held) return;
+    held = false;
+    // After the click that follows the lift has been handled.
+    if (owed) setTimeout(() => { if (!held && owed) { owed = false; render(); } }, 30);
+  }
+  for (const kind of ["pointerdown", "mousedown"]) window.addEventListener(kind, () => {
+    held = true;
+    clearTimeout(heldTimer);
+    // A lift that never arrives must not freeze the widget.
+    heldTimer = setTimeout(release, 1500);
+  }, true);
+  for (const kind of ["pointerup", "pointercancel", "mouseup"]) window.addEventListener(kind, release, true);
+
+  function render() {
+    if (held) { owed = true; return; }
+    // Questions with answers of their own are for the Agents widget; this one approves and denies.
+    const asking = sessions.filter((s) => s.pending_action && !(s.pending_action.choices || []).length).sort((a, b) => Date.parse(a.pending_action.created_at) - Date.parse(b.pending_action.created_at));
+    // Drawn again only when something on it is different: replacing a button between a finger
+    // going down and coming up would lose the tap.
+    const basis = JSON.stringify([rows, tight, Array.from(busy), asking.map((s) => [s.id, s.agent, s.icon, s.project, s.pending_action.advisory === true, s.pending_action.id, s.pending_action.tool, s.pending_action.summary, s.pending_action.detail, s.pending_action.truncated, s.pending_action.can_approve, s.pending_action.created_at])]);
+    if (basis === drawn) return;
+    drawn = basis;
+    const asked = new Set();
+    asking.forEach((s, index) => {
+      const id = s.pending_action.id;
+      asked.add(id);
+      const was = placeOf.get(id);
+      if (!was || was.where !== index) placeOf.set(id, { where: index, at: Date.now() });
+    });
+    for (const id of Array.from(placeOf.keys())) if (!asked.has(id)) placeOf.delete(id);
+    root.className = asking.length ? "asking" : "";
+    const head = el("header", {}, el("span", { class: "wm-label", text: "Approvals" }), el("span", { class: "count wm-mono", text: String(asking.length) }));
+    if (asking.length === 0) {
+      root.replaceChildren(head, el("div", { class: "none" }, el("span", { class: "wm-label", text: say("Nothing waiting") })));
+      return;
+    }
+    // One item fits a two-row widget, two fit a four-row one.
+    const shown = asking.slice(0, Math.max(1, Math.floor((size.height - 60) / 250)));
+    root.replaceChildren(head, ...shown.map((s) => {
+      const about = shownOf(s.pending_action);
+      return el("div", { class: "item", "data-session": s.id },
+        el("div", { class: "who" }, el("span", { class: "project" }, mark(s), s.project || s.id),
+          about.said && tight ? el("span", { class: "said", text: about.said }) : null,
+          s.pending_action.advisory === true ? el("span", { class: "badge", text: "Advisory" }) : null,
+          el("span", { class: "waiting wm-mono", "data-since": s.pending_action.created_at, text: since(s.pending_action.created_at) })),
+        about.said && !tight ? el("p", { class: "said", text: about.said }) : null,
+        el("code", { text: `${s.pending_action.tool}  ${s.pending_action.summary}` }),
+        el("div", { class: "buttons" },
+          el("button", { class: "wm-button primary approve", type: "button", disabled: busy.has(s.pending_action.id) || !about.whole, "data-whole": about.whole ? "1" : null, onclick: (e) => decide(s.pending_action, "allow", e.currentTarget), text: "Approve" }),
+          el("button", { class: "wm-button", type: "button", disabled: busy.has(s.pending_action.id), onclick: (e) => decide(s.pending_action, "deny", e.currentTarget), text: "Deny" })));
+    }));
+    // Whether what is drawn runs past the room inside the widget's padding. The widget's own
+    // scroll height does not say so until the padding too has been used up, by which time the
+    // buttons are against the frame.
+    const spills = () => {
+      // An item gives way where there is no room; its buttons, the last thing in it, do not.
+      const last = root.lastElementChild && (root.lastElementChild.querySelector(".buttons") || root.lastElementChild), box = getComputedStyle(root);
+      return !!last && last.getBoundingClientRect().bottom > root.getBoundingClientRect().bottom - parseFloat(box.paddingBottom) - parseFloat(box.borderBottomWidth) + 1;
+    };
+    // A short widget has no height for the description under the project.
+    if (!tight && spills() && root.querySelector(".said")) {
+      tight = true;
+      drawn = "";
+      return render();
+    }
+    // Show Terminal when the command or path is clipped or the bus withheld approval.
+    const overflowing = spills();
+    for (const [index, item] of Array.from(root.querySelectorAll(".item")).entries()) {
+      const approve = item.querySelector(".approve");
+      const clipped = overflowing || Array.from(item.querySelectorAll("code")).some((node) => node.scrollWidth > node.clientWidth + 1);
+      if (approve.dataset.whole !== "1" || clipped) approve.replaceWith(terminalButton(shown[index]));
+    }
+  }
+
+  // What each control is called in the log, while diagnostics are on: fixed words only. The key
+  // tells one request's buttons from another's and is kept in memory only.
+  wm.naming((element) => {
+    const button = element.closest ? element.closest("button") : null;
+    const item = element.closest ? element.closest(".item") : null;
+    if (button) return { node: button, label: button.classList.contains("approve") ? "Approve" : button.classList.contains("terminal") ? "Terminal" : "Deny", key: item ? item.dataset.session : "" };
+    return item ? { node: item, label: "request", key: item.dataset.session, plain: true } : null;
+  }, (button) => (busy.size ? "busy" : button.classList.contains("approve") ? "not shown in full" : "not to be pressed just now"));
+
+  wm.subscribe("sessions", (value) => { sessions = value || []; render(); });
+  // Whether a request fits is measured in the real typeface, so it is measured again once loaded.
+  document.fonts.ready.then(() => { drawn = ""; render(); });
+  wm.subscribe("clock", () => { for (const node of root.querySelectorAll("[data-since]")) node.textContent = since(node.dataset.since); });
+  wm.onResize((next) => { rows = next.rows; tight = false; drawn = ""; render(); });
+})();
+</script>
+</body>
+</html>

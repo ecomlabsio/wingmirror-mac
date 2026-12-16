@@ -1,0 +1,16 @@
+{
+  "alwaysAllowedReasons": [],
+  "cliSessionId": "11111111-2222-4333-8444-555555555555",
+  "completedTurns": 3,
+  "createdAt": 1795600000000,
+  "cwd": "/Users/example/code/wm-demo",
+  "effort": "medium",
+  "enabledMcpTools": {},
+  "isArchived": false,
+  "lastActivityAt": 1795600900000,
+  "lastTurnEdgeAt": 1795600890000,
+  "model": "claude-fable-5-2",
+  "originCwd": "/Users/example/code/wm-demo",
+  "permissionMode": "auto",
+  "sessionId": "local_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+}

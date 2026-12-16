@@ -1,0 +1,10 @@
+{
+  "id": "rail",
+  "name": "Rail",
+  "version": "1.0.0",
+  "sizes": [[12, 0]],
+  "data": ["sessions", "clock", "pages", "status", "hidden"],
+  "actions": ["show_page", "edit_layout", "show_ambient", "show_hidden"],
+  "network": [],
+  "settings": []
+}

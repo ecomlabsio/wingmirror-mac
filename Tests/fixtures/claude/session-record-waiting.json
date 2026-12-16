@@ -1,0 +1,26 @@
+{
+  "pid": 41234,
+  "sessionId": "11111111-2222-4333-8444-555555555555",
+  "cwd": "/private/tmp/wm-demo",
+  "startedAt": 1796232869000,
+  "procStart": "Wed Dec  2 17:34:29 2026",
+  "version": "2.1.334",
+  "peerProtocol": 1,
+  "peerFeatures": [
+    "notify_idle",
+    "reply_across_default_dirs",
+    "artifact_yield"
+  ],
+  "kind": "interactive",
+  "entrypoint": "cli",
+  "pidDomain": "darwin",
+  "asksForConvertedSkills": null,
+  "messagingSocketPath": "/private/tmp/wm-demo/example.sock",
+  "name": "wm-demo",
+  "nameSource": "derived",
+  "nameSince": 1796232869100,
+  "status": "waiting",
+  "waitingFor": "permission prompt",
+  "updatedAt": 1796232876663,
+  "statusUpdatedAt": 1796232876663
+}

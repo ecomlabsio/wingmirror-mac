@@ -1,0 +1,56 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": {
+    "columns": [
+     {
+      "name": "sessions",
+      "dataType": "INTEGER",
+      "displayName": "Sessions"
+     },
+     {
+      "name": "conversion_rate",
+      "dataType": "PERCENT",
+      "displayName": "Conversion rate"
+     },
+     {
+      "name": "comparison_sessions__previous_period",
+      "dataType": "INTEGER",
+      "displayName": "Sessions (previous_period)"
+     },
+     {
+      "name": "comparison_conversion_rate__previous_period",
+      "dataType": "PERCENT",
+      "displayName": "Conversion rate (previous_period)"
+     }
+    ],
+    "rows": [
+     {
+      "sessions": "88410",
+      "conversion_rate": "0.012012215812690873",
+      "comparison_sessions__previous_period": "84040",
+      "comparison_conversion_rate__previous_period": "0.012886720609233699"
+     }
+    ]
+   },
+   "parseErrors": []
+  }
+ },
+ "extensions": {
+  "shopifyqlCost": {
+   "requestedQueryCost": 6,
+   "maximumAvailable": 1000,
+   "currentlyAvailable": 945,
+   "windowResetAt": "2026-11-27T15:21:00+00:00"
+  },
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

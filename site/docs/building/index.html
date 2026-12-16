@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building from source · Wingmirror docs</title>
+<meta name="description" content="Building and running it, the live port, pictures and checks without a screen, environment variables, the command line, tests, the source layout and making a release.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/building/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/building/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Building from source · Wingmirror docs">
+<meta property="og:description" content="Building and running it, the live port, pictures and checks without a screen, environment variables, the command line, tests, the source layout and making a release.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Building from source</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/" aria-current="page">Building from source</a>
+<ul>
+<li><a href="#port-7317-is-the-live-one">Port 7317 is the live one</a>
+</li>
+<li><a href="#pictures-and-checks-without-a-screen">Pictures and checks without a screen</a>
+</li>
+<li><a href="#environment-variables">Environment variables</a>
+</li>
+<li><a href="#the-command-line">The command line</a>
+</li>
+<li><a href="#tests">Tests</a>
+</li>
+<li><a href="#the-website">The website</a>
+</li>
+<li><a href="#source-layout">Source layout</a>
+</li>
+<li><a href="#making-a-release">Making a release</a>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/" aria-current="page">Building from source</a>
+<ul>
+<li><a href="#port-7317-is-the-live-one">Port 7317 is the live one</a>
+</li>
+<li><a href="#pictures-and-checks-without-a-screen">Pictures and checks without a screen</a>
+</li>
+<li><a href="#environment-variables">Environment variables</a>
+</li>
+<li><a href="#the-command-line">The command line</a>
+</li>
+<li><a href="#tests">Tests</a>
+</li>
+<li><a href="#the-website">The website</a>
+</li>
+<li><a href="#source-layout">Source layout</a>
+</li>
+<li><a href="#making-a-release">Making a release</a>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Going further</p>
+<article class="doc">
+<h1 id="top">Building from source</h1>
+<p>Use an Apple Silicon Mac running macOS 14 or later. Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. To request the tools from Terminal, run <code>xcode-select --install</code>. Wingmirror uses Apple frameworks and has no third-party package dependencies.</p>
+<p>The development Mac uses Xcode 27.0 and Swift 6.4. <code>Package.swift</code> declares Swift tools 5.10 and a macOS 14 deployment target. The tools version describes the package manifest. Older SDKs can still lack SwiftUI APIs used by the app.</p>
+<p>For a first install, use the <a href="/docs/install/#from-source">four commands in Install</a>. To check the toolchain and run the test suite from the root of an existing checkout, use Terminal.</p>
+<pre tabindex="0"><code>swift --version
+xcrun --sdk macosx --show-sdk-version
+swift build
+swift test</code></pre>
+<p>Build the app bundle from that same folder. If the menu app is already running, follow <a href="/docs/files/#updating">Updating</a> instead.</p>
+<pre tabindex="0"><code>tools/make-app.sh
+open "$HOME/Applications/Wingmirror.app"</code></pre>
+<p>The script installs to <code>~/Applications</code> by default. Pass a different destination folder as the last argument if needed. It stages the bundle on the same volume, checks the signature before and after replacement and attempts to restore the old bundle if the final check fails. Without <code>--restart</code>, an open app keeps running its old executable and can load resources from the new bundle. Quit and reopen it before testing.</p>
+<p>The last line beginning with <code>built</code> shows how the bundle was signed. Signing affects <a href="/docs/install/#permissions-it-asks-for">Input Monitoring</a> for Edge touch.</p>
+<ul>
+<li><strong>Ad hoc.</strong> The default if you have no Wingmirror development identity. A new build may need fresh Input Monitoring permission. Set <code>WINGMIRROR_SIGN_IDENTITY=-</code> to force this mode for a packaging test.</li>
+<li><strong>Local development.</strong> For repeated builds on one Mac, the optional <code>tools/make-dev-identity.sh</code> creates a self-signed <strong>Wingmirror Development</strong> identity in your login Keychain. Subsequent builds find it automatically. Review any Keychain prompt from <code>codesign</code>. A stable signature helps keep Input Monitoring permission across rebuilds. This identity is for your own Mac.</li>
+<li><strong>Developer ID.</strong> Set <code>WINGMIRROR_SIGN_IDENTITY</code> to the certificate name or hash to use a Developer ID Application identity. See <a href="#making-a-release">Making a release</a> for distribution checks.</li>
+</ul>
+<p>If you are contributing, read the project conventions and use <a href="#port-7317-is-the-live-one">a spare port</a> for sample sessions. Keep personal settings, credentials and raw session captures out of commits and bug reports.</p>
+<p>The <strong>Checks</strong> workflow validates resources, documentation and the website on Linux for pull requests and pushes to <code>main</code>. Maintainers can start it manually to include the macOS build and tests. Before distributing a build, run the release checks.</p>
+<h2 id="port-7317-is-the-live-one">Port 7317 is the live one</h2>
+<p>The app listens on 127.0.0.1:7317. Once Claude Code is connected, that port receives real permission requests from every open session, and a click on Approve there approves a real command. Develop on a spare port, with made-up sessions:</p>
+<pre tabindex="0"><code>WINGMIRROR_PORT=7399 swift run Wingmirror    # always in a window, so it cannot cover the real panel
+tools/demo-sessions.sh attention             # also: calm, one, many, eight, twelve</code></pre>
+<p>Both sample scripts default to port 7399 and refuse the live port 7317. To choose another spare port, set <code>WINGMIRROR_PORT</code> for both the app and the script.</p>
+<p>A run on a spare port keeps to itself: its layout is not saved, its tally is kept in memory, it reads no transcripts, it has no logo and no actions, the System and Git widgets stay empty, and it leaves the real panel's backlight and touch alone. Supply <code>WINGMIRROR_WIDGETS_DIR</code> to use a test widget folder. A normal launch without <code>WINGMIRROR_PORT</code> uses the live port. Headless and all screenshot modes default to port 7399, refuse port 7317 and real display control, and use temporary or in-memory state unless you supply fixture paths. They do not run action grid commands, activate terminals or connect to a real Shopify store. A malformed port stops startup.</p>
+<p>Other ways to run it:</p>
+<pre tabindex="0"><code>WINGMIRROR_PORT=7399 swift run Wingmirror --headless   # no panel, only the server
+tools/fake-agent.sh allow     # replays a recorded Claude Code session; also deny, timeout, keyboard</code></pre>
+<p><code>--window</code> keeps the live instance in a window even with the Edge attached, whatever is chosen under <strong>Panel On</strong>. A spare-port run is always in a window and offers no choice of display.</p>
+<p><code>--view-size 1920x1080</code>, with <code>--snapshot</code>, draws the picture as a view of that size holds the panel, to check where it sits on a display of another shape. <code>--inject-tap</code> is then measured from that view's top left.</p>
+<p><code>tools/fake-agent.sh</code> answers its own request, which only the panel may do when there is one, so it needs a <code>--headless</code> run.</p>
+<p>To drive a windowed run from a script, choose its secret with <code>WINGMIRROR_PANEL_TOKEN=dev</code> and send it as the header <code>X-Wingmirror-Panel: dev</code>. Port 7317 never takes a secret from outside.</p>
+<h2 id="pictures-and-checks-without-a-screen">Pictures and checks without a screen</h2>
+<p><code>--snapshot</code> draws the panel off screen in the same web view the app uses, prints a line for each widget (its size, whether anything overflows, any button on show under 64 × 64 pixels as the widget is drawn, whether the panel's three faces are loaded there), writes a picture and quits. For a <a href="/docs/menu/#recording-a-demo">demo</a> picture, use the following commands. Choose page 0 for Agents, 1 for Usage, 2 for Store or 3 for Desk.</p>
+<pre tabindex="0"><code>swift build
+.build/debug/Wingmirror --snapshot /tmp/store.png --demo --page 2</code></pre>
+<p>To supply your own example sessions instead, send them to the temporary panel before the picture is taken.</p>
+<pre tabindex="0"><code>swift build
+WINGMIRROR_PORT=7399 .build/debug/Wingmirror --snapshot /tmp/panel.png &amp;
+until curl -sf -o /dev/null http://127.0.0.1:7399/api/health; do sleep 0.1; done
+tools/demo-sessions.sh attention
+wait</code></pre>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Flag</th><th scope="col">What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--demo</code></td><td>Uses a fresh set of fictional sessions and figures. Requires <code>--snapshot</code>.</td></tr>
+<tr><td><code>--page &lt;n&gt;</code></td><td>Shows page <code>n</code> of the layout, counting from 0</td></tr>
+<tr><td><code>--eval '&lt;javascript&gt;'</code></td><td>Runs a line in the panel's page first, for example <code>wingmirror.editLayout()</code> to open the settings area or <code>wingmirror.showAmbient(true)</code> for the ambient page</td></tr>
+<tr><td><code>--inject-tap &lt;x&gt;,&lt;y&gt;</code></td><td>Taps a point, measured from the panel's top left, the way a touch is delivered. Can be given more than once.</td></tr>
+<tr><td><code>--inject-drag &lt;x1&gt;,&lt;y1&gt;,&lt;x2&gt;,&lt;y2&gt;</code></td><td>Holds a finger at the first point, drags it to the second and lifts, the way a touch is delivered. Can be given more than once.</td></tr>
+<tr><td><code>--inject-lost</code></td><td>The injected touches are lost instead of lifted, as when the controller is unplugged under a finger</td></tr>
+<tr><td><code>--tap-approve</code></td><td>Presses the first Approve button</td></tr>
+<tr><td><code>--gate-check</code></td><td>Has every widget try an action and a topic it may not have, and prints what happened</td></tr>
+<tr><td><code>--settle &lt;seconds&gt;</code></td><td>Waits that long before the picture, in place of four seconds, for figures that take longer to arrive</td></tr>
+<tr><td><code>--setup-snapshot &lt;png&gt;</code></td><td>Draws the first-run setup window with sample data, and quits</td></tr>
+<tr><td><code>--shopify-snapshot &lt;png&gt;</code></td><td>Draws the window that connects a Shopify store, as it opens, and quits</td></tr>
+</tbody>
+</table>
+</div>
+<p>The pictures of the panel in the documentation are drawn the same way, by one script:</p>
+<pre tabindex="0"><code>tools/make-pictures.sh</code></pre>
+<p>It redraws every picture in <code>docs/images</code>, at the sizes they are kept at, from made-up sessions and files it writes to a temporary folder. The landing page has pictures of its own for a narrow screen, parts of the panel cut out, and one of the settings area with a widget about to be added; those it draws into <code>site/images</code>. Each picture is then written again by <code>tools/shrink-png.py</code>, which keeps every pixel and packs them into fewer bytes. The setup window is not drawn as it is on this Mac, which would show what is installed here, but from the made-up first run the tests keep, so that one picture runs a test; the window that connects a Shopify store is drawn the same way, and the Shopify widget from the made-up store in <code>Tests/fixtures/shopify</code>, with no network. It uses port 7466 unless <code>WINGMIRROR_PORT</code> says otherwise and refuses 7317. Run it after a change to how the panel looks, and give it a folder to draw into (<code>tools/make-pictures.sh /tmp/pictures</code>) to see the result before replacing the ones here. Names after the folder draw only those pictures (<code>tools/make-pictures.sh /tmp/pictures editor.png</code>).</p>
+<h2 id="environment-variables">Environment variables</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Variable</th><th scope="col">Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>WINGMIRROR_PORT</code></td><td>The port to listen on. Anything but 7317 is a spare-port run.</td></tr>
+<tr><td><code>WINGMIRROR_PANEL_TOKEN</code></td><td>The panel's secret, on a spare port only</td></tr>
+<tr><td><code>WINGMIRROR_REAL_DISPLAY=1</code></td><td>Lets an interactive spare-port run use the Edge and its backlight</td></tr>
+<tr><td><code>WINGMIRROR_NO_EDGE=1</code></td><td>Makes a spare-port run behave as a Mac with no Edge: its brightness and blanking do not answer</td></tr>
+<tr><td><code>WINGMIRROR_WIDGETS_DIR</code></td><td>A folder of widgets to use in place of the one in Application Support. <code>widget new</code> writes there too.</td></tr>
+<tr><td><code>WINGMIRROR_TRANSCRIPTS</code></td><td>A folder of transcripts to read token totals from, for a spare port, which otherwise reads none</td></tr>
+<tr><td><code>WINGMIRROR_LOGO_DIR</code></td><td>A folder holding a logo, for a spare port, which otherwise has none</td></tr>
+<tr><td><code>WINGMIRROR_AGENT_ICONS_DIR</code></td><td>A folder holding your own pictures for agents, for a spare port, which otherwise has none</td></tr>
+<tr><td><code>WINGMIRROR_ACTIONS_DIR</code></td><td>A folder holding an <code>actions.json</code>, for a spare port, which otherwise has no actions</td></tr>
+<tr><td><code>WINGMIRROR_DEMO_DATA=1</code></td><td>Made-up figures for the System and Git widgets, on a spare port</td></tr>
+<tr><td><code>WINGMIRROR_SHOPIFY_FIXTURES</code></td><td>A folder of made-up Shopify answers, one file for each question (<code>Tests/fixtures/shopify</code> is one), on a spare port: the Shopify widget shows a store called Demo Store from them and nothing goes out to the network</td></tr>
+<tr><td><code>WINGMIRROR_SHOPIFY_STORE</code>, <code>WINGMIRROR_SHOPIFY_TOKEN</code></td><td>A real store and an Admin API access token for one interactive run on a spare port. Neither is written anywhere, and the live app ignores both.</td></tr>
+<tr><td><code>WINGMIRROR_TALLY_FILE</code></td><td>A file to keep the Figures widget's tally in, on a spare port, which otherwise keeps it in memory</td></tr>
+<tr><td><code>WINGMIRROR_SESSIONS_FILE</code></td><td>A file to keep the list of sessions in across a restart, on a spare port, which otherwise keeps none</td></tr>
+<tr><td><code>WINGMIRROR_RISKY_FILE</code></td><td>A file of your own risky words and phrases, for a spare port, which otherwise has none</td></tr>
+<tr><td><code>WINGMIRROR_DESKTOP_SESSIONS_DIR</code></td><td>A folder laid out as the Claude desktop app's record of its Claude Code sessions, for a spare port, which otherwise reads none</td></tr>
+<tr><td><code>WINGMIRROR_CLAUDE_SESSIONS_DIR</code></td><td>A folder laid out as Claude Code's records of its running sessions (<code>&lt;pid&gt;.json</code>), for a spare port, which otherwise watches none: it then clears a request answered at the keyboard only when its tool finishes, and shows a session as waiting only by what its hooks said</td></tr>
+<tr><td><code>WINGMIRROR_TEST_PICTURES</code></td><td>For <code>swift test</code>: a folder for the pictures three tests draw for looking at: the menu bar marks, the setup window in states that need a person at the panel, and the window that connects a Shopify store in states that need a store. Without it they draw nothing.</td></tr>
+<tr><td><code>WINGMIRROR_DIAGNOSTICS=1</code></td><td>Records <a href="/docs/diagnostics/">diagnostics</a> for this run whatever the menu's switch says; <code>0</code> keeps them off</td></tr>
+<tr><td><code>WINGMIRROR_LOG_FILE</code></td><td>A file to write the log to as well as the terminal, on a spare port</td></tr>
+<tr><td><code>WINGMIRROR_HOLD_SECONDS</code></td><td>How long a session's own permission request is held, in place of the usual time (twelve hours less ten seconds for Claude Code, 590 seconds for the others), though for Claude Code never past what the settings file in use lets it wait. Helpers use a separate setting. The live app defaults to five minutes and spare ports to 30 seconds.</td></tr>
+<tr><td><code>WINGMIRROR_HELPER_HOLD_SECONDS</code></td><td>How long a helper's request is held, on a spare port, in place of 30 seconds</td></tr>
+<tr><td><code>WINGMIRROR_CAPTURE_DIR</code></td><td>Saves every hook request, headers included, as a JSON file, for making fixtures</td></tr>
+<tr><td><code>WINGMIRROR_SETTINGS</code>, <code>WINGMIRROR_CODEX_HOOKS</code>, <code>WINGMIRROR_CODEX_CONFIG</code>, <code>WINGMIRROR_COPILOT_HOOKS</code>, <code>WINGMIRROR_CURSOR_HOOKS</code>, <code>WINGMIRROR_SUPPORT_DIR</code></td><td>For <code>hooks install</code> and <code>uninstall</code>: a Claude Code settings file, a Codex hooks file, a Codex config, a GitHub Copilot hooks file (in a <code>hooks</code> folder inside a folder that exists), a Cursor hooks file (inside a folder that exists) and a scripts folder other than the real ones. <code>WINGMIRROR_CURSOR_HOOKS</code> is also followed by the app itself, so a spare-port run can be kept off the real file, and so are <code>WINGMIRROR_SETTINGS</code> and <code>WINGMIRROR_SUPPORT_DIR</code> where the app looks to see whether Claude Code is connected, to tell the panel.</td></tr>
+<tr><td><code>WINGMIRROR_AGENT</code></td><td>For <code>Wingmirror mcp</code>: the name the agent has on the panel, in place of the client's own</td></tr>
+</tbody>
+</table>
+</div>
+<p>The six folders and files given as "for a spare port" are followed by a run on 7317 as well, in place of the real ones. <code>WINGMIRROR_PANEL_TOKEN</code>, <code>WINGMIRROR_TALLY_FILE</code>, <code>WINGMIRROR_SESSIONS_FILE</code>, <code>WINGMIRROR_LOG_FILE</code>, <code>WINGMIRROR_DEMO_DATA</code> and the three Shopify variables are ignored on 7317.</p>
+<h2 id="the-command-line">The command line</h2>
+<p>In this reference, <code>Wingmirror</code> stands for <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code> with the default install, or <code>swift run Wingmirror</code> from a checkout. Choose one subcommand at a time.</p>
+<pre tabindex="0"><code>Wingmirror --version                              print the version and exit
+Wingmirror hooks install | uninstall | status       Claude Code
+Wingmirror hooks install codex | uninstall codex    Codex
+Wingmirror hooks install copilot | uninstall copilot    GitHub Copilot
+Wingmirror hooks install cursor | uninstall cursor      Cursor
+Wingmirror widget new &lt;id&gt; [name]
+Wingmirror widget validate &lt;folder&gt;
+Wingmirror widget pack &lt;folder&gt;
+Wingmirror mcp                                       the MCP server, on standard input and output
+Wingmirror diagnostics report &lt;log file&gt;             the diagnostics report made from a log file</code></pre>
+<p><code>hooks install codex</code> adds the hooks and updates <code>notify</code> if the Codex configuration file exists. <a href="/docs/codex/#2-trust-the-hooks-in-codex">Review the hooks in Codex</a> before starting a new session. The five scripts the connections install read <code>WINGMIRROR_PORT</code> and default to 7317.</p>
+<h2 id="tests">Tests</h2>
+<p><code>swift test</code> covers the server's contract, the panel rules, the daily tally, the token scanner, the list of sessions kept across a restart, the reading of the Claude desktop app's records, the watching of Claude Code's own record of a session for a prompt answered at the keyboard, the MCP server driven from the outside, the installers for the four agents, screen placement, the widget kit, the display driver against a stand-in panel, terminal selection, the touch parser, and the diagnostics: what is said of a touch, what the panel may write and how fast, and the report made from a log. <code>WingmirrorAppTests</code> covers the app itself where that can be done without a person: the questions the menu asks before it acts and what each says, the menu bar mark with and without its dot, the count of sessions waiting against a bus started for the test, the setup window's wording and its test question, the words for where the panel is and the choices under <strong>Panel On</strong>, finding a session's process, the window that connects a Shopify store, and what an exported layout leaves out. Every bus a test starts takes a free port, never 7317. Three of its tests draw pictures for looking at and are skipped unless <code>WINGMIRROR_TEST_PICTURES</code> names a folder. The parsers are pinned to payloads captured from real sessions and the real panel, kept in <code>Tests/fixtures/</code> with paths and ids replaced. Those with no capture yet are listed under <a href="/docs/status/">Status and known limits</a>. <code>WingmirrorShopifyTests</code> covers the Shopify client against made-up answers in the shapes a real store gave: the fixed queries, both ways of signing in, every refusal and pause, the figures made from the answers, and the provider's pace. No test touches the network or the Keychain.</p>
+<h2 id="the-website">The website</h2>
+<p>The static website lives in <code>site/</code>. Edit the landing page in <code>site/index.html</code>. For the manual, edit this README, <code>docs/widget-authoring.md</code>, <code>docs/integrations.md</code>, <code>docs/ROADMAP.md</code> or <code>tools/site-docs.css</code>. Register new second-level README headings in the page list in <code>tools/make-site-docs.py</code>. That script uses Python 3 to generate the pages and search index in <code>site/docs/</code> and write <code>site/sitemap.xml</code>.</p>
+<p>Keep the landing page, <a href="/docs/overview/#quick-start">Quick start</a> and <a href="/docs/install/#from-source">From source</a> in sync. Point visitors to the source and build instructions until a signed and notarised download has been tested.</p>
+<p>Run these commands from the repository root and include generated changes with their source files.</p>
+<pre tabindex="0"><code>python3 tools/make-site-docs.py
+python3 tools/make-site-docs.py --check
+python3 tools/check-site.py</code></pre>
+<p>CI runs the last two checks offline. The generator checks for stale output and unsupported Markdown. The site check covers local links, fragments, assets, page metadata, the sitemap and the install instructions. Review external references separately to make sure they still open the intended pages.</p>
+<p>To preview at <code>http://127.0.0.1:8000/</code>, run the following command. Stop the server with Control-C.</p>
+<pre tabindex="0"><code>python3 -m http.server --directory site --bind 127.0.0.1 8000</code></pre>
+<p>Run <code>python3 tools/check-site.py --public-source</code> before deploying the website. This additional network check verifies that GitHub returns the same commit on <code>main</code> to a signed-out visitor as your clean checkout. It also checks that the v1.0.0 release is public and stable.</p>
+<p>After a deployment, <code>python3 tools/check-site.py --live</code> compares the published pages and selected assets on <code>wingmirror.app</code> with the local files and checks the missing-page response. It sends no requests to third-party sites.</p>
+<h2 id="source-layout">Source layout</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Path</th><th scope="col">What</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Sources/WingmirrorBus</code></td><td>The server: sessions and the list of them kept across a restart, held requests, panel rules, the daily tally, static files, the token scanner, the reader of the Claude desktop app's records, the watcher of Claude Code's own session records. No interface of its own.</td></tr>
+<tr><td><code>Sources/WingmirrorPanel</code></td><td>Screen choice, the widget kit, and <code>Resources/</code> with the web app, its SDK and shared backdrop, fonts and built-in widgets</td></tr>
+<tr><td><code>Sources/WingmirrorTouch</code></td><td>The touch controller: seize, parse, track, and what the diagnostics say of each touch</td></tr>
+<tr><td><code>Sources/WingmirrorDiagnostics</code></td><td>The diagnostics report, made from the log</td></tr>
+<tr><td><code>Sources/WingmirrorDisplay</code></td><td>The real panel: DDC/CI, the USB channel, blanking</td></tr>
+<tr><td><code>Sources/WingmirrorHooks</code></td><td>The Claude Code, Codex, GitHub Copilot and Cursor connections, and their five shell scripts</td></tr>
+<tr><td><code>Sources/WingmirrorTerminal</code></td><td>Working out how to bring a session's terminal forward</td></tr>
+<tr><td><code>Sources/WingmirrorShopify</code></td><td>The Shopify client: the fixed queries, the two ways of signing in, reading the answers, the Keychain, and the provider that keeps to Shopify's budget. No interface and no knowledge of the server.</td></tr>
+<tr><td><code>Sources/Wingmirror</code></td><td>The app: menu, windows, setup, touch delivery, the System and Git figures, the Shopify stores and the window that connects one, the owner's actions, the MCP server, the command line</td></tr>
+<tr><td><code>Tests/</code></td><td>One folder of tests for each target, <code>WingmirrorAppTests</code> for the app among them, and <code>fixtures</code>: payloads, reports and readings captured from real sessions and the real panel</td></tr>
+<tr><td><code>tools/</code></td><td>Hardware probes, demo and replay scripts, the scripts that draw the documentation's pictures and the app's icon, the script that makes the website's docs pages and their stylesheet, the app and release builders, and the script that makes a signing identity for local builds</td></tr>
+<tr><td><code>site/</code></td><td>The website: the landing page, the stylesheet every page shares and the landing page's own, fonts and pictures, and the docs pages <code>tools/make-site-docs.py</code> writes</td></tr>
+<tr><td><code>docs/</code></td><td>BUILD_PLAN.md (design notes and the server's contract), hardware-probe.md (what was measured on the Edge), CONVENTIONS.md (working rules), <a href="/docs/widget-authoring/">widget-authoring.md</a>, <a href="/docs/integrations/">integrations.md</a> (connecting more coding agents), <a href="/docs/roadmap/">ROADMAP.md</a> (what is not built yet), and the design mockups</td></tr>
+</tbody>
+</table>
+</div>
+<p>The panel is plain HTML, CSS and JavaScript served by the app, with no build step. The app is one Swift package using Apple frameworks only.</p>
+<h2 id="making-a-release">Making a release</h2>
+<p>This is a packaging step for maintainers. For a local install, use <a href="/docs/install/#from-source">From source</a>. The following example creates <code>dist/Wingmirror-1.0.0.dmg</code> with the app and a link to Applications. It replaces any previous image with that name. The app is built in a temporary folder, leaving your installed copy alone.</p>
+<pre tabindex="0"><code>tools/make-release.sh 1.0.0</code></pre>
+<p>The script accepts these environment variables.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Variable</th><th scope="col">Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>WINGMIRROR_SIGN_IDENTITY</code></td><td>A "Developer ID Application: …" name or its hash. The app uses the hardened runtime and the image is signed too. Set this to <code>-</code> for an ad hoc app signature without a Keychain lookup. Also read by <code>tools/make-app.sh</code>.</td></tr>
+<tr><td><code>WINGMIRROR_NOTARY_PROFILE</code></td><td>A keychain profile saved with <code>xcrun notarytool store-credentials</code>. The image is sent to Apple for notarisation and the ticket is stapled to it. Needs the identity.</td></tr>
+<tr><td><code>WINGMIRROR_BUILD</code></td><td>The build number. The commit count unless given.</td></tr>
+<tr><td><code>WINGMIRROR_VERSION</code></td><td>Set by the release script from its version argument. When you run <code>tools/make-app.sh</code> directly this overrides the default app version.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Without a Developer ID, the image is unsigned and the app uses the local development identity if available, otherwise an ad hoc signature. Keep these builds for local packaging tests. The script prints the image's size and SHA-256 and leaves publication to the maintainer. Developer ID signing, notarisation and first launch on a clean Mac still need <a href="/docs/status/">verification</a>.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/own-widgets/" rel="prev"><span class="label">Previous</span>Writing your own widgets</a>
+<a class="next" href="/docs/troubleshooting/" rel="next"><span class="label">Next</span>Troubleshooting</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

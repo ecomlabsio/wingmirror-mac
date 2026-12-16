@@ -1,0 +1,19 @@
+{
+ "data": {
+  "shopifyqlQuery": null
+ },
+ "errors": [
+  {
+   "message": "Rate limited. Please retry later.",
+   "extensions": {
+    "code": "THROTTLED",
+    "cost": {
+     "requestedQueryCost": 5,
+     "maximumAvailable": 1000,
+     "currentlyAvailable": 0,
+     "windowResetAt": "2026-11-27T15:21:00+00:00"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "system",
+  "name": "System",
+  "description": "Processor, memory and disk",
+  "version": "1.0.0",
+  "sizes": [
+    [3, 2],
+    [4, 2],
+    [3, 4],
+    [4, 4]
+  ],
+  "min_size": [2, 1.5],
+  "data": ["system"],
+  "actions": [],
+  "network": [],
+  "settings": [
+    {
+      "key": "charts",
+      "type": "toggle",
+      "label": "Show the last two minutes",
+      "default": true
+    },
+    {
+      "key": "disk",
+      "type": "toggle",
+      "label": "Show disk space",
+      "default": true
+    },
+    {
+      "key": "battery",
+      "type": "toggle",
+      "label": "Show the battery",
+      "default": true
+    }
+  ]
+}

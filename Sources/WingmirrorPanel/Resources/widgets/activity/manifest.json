@@ -1,0 +1,19 @@
+{
+  "id": "activity",
+  "name": "Activity",
+  "description": "The day, one bar per session",
+  "version": "1.0.0",
+  "sizes": [
+    [5, 4],
+    [6, 4],
+    [8, 4],
+    [12, 4],
+    [6, 2],
+    [8, 2]
+  ],
+  "min_size": [4, 2],
+  "data": ["activity", "clock"],
+  "actions": [],
+  "network": [],
+  "settings": []
+}

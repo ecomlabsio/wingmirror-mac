@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify · Wingmirror docs</title>
+<meta name="description" content="A store&#x27;s sales on the panel: what the widget shows, connecting a store with a token or with an app&#x27;s client ID and secret, what is read and what is not, and how often it asks.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/shopify/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/shopify/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Shopify · Wingmirror docs">
+<meta property="og:description" content="A store&#x27;s sales on the panel: what the widget shows, connecting a store with a token or with an app&#x27;s client ID and secret, what is read and what is not, and how often it asks.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Shopify</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/" aria-current="page">Shopify</a>
+<ul>
+<li><a href="#what-it-shows">What it shows</a>
+</li>
+<li><a href="#connecting-a-store">Connecting a store</a>
+</li>
+<li><a href="#what-is-read-and-what-is-not">What is read, and what is not</a>
+</li>
+<li><a href="#how-often-it-asks">How often it asks</a>
+</li>
+<li><a href="#limits">Limits</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/" aria-current="page">Shopify</a>
+<ul>
+<li><a href="#what-it-shows">What it shows</a>
+</li>
+<li><a href="#connecting-a-store">Connecting a store</a>
+</li>
+<li><a href="#what-is-read-and-what-is-not">What is read, and what is not</a>
+</li>
+<li><a href="#how-often-it-asks">How often it asks</a>
+</li>
+<li><a href="#limits">Limits</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · The panel</p>
+<article class="doc">
+<h1 id="top">Shopify</h1>
+<p>The optional Shopify widget reads a store's analytics and product names. The first request to a store happens when you choose <strong>Check Connection</strong>. After connecting, <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">place the widget on a page</a> to start automatic updates.</p>
+<h2 id="what-it-shows">What it shows</h2>
+<ul>
+<li><strong>Total sales</strong>, as the one large figure, for the period chosen on the widget: <strong>Today</strong>, <strong>This week</strong> or <strong>30 days</strong>. Under it, how that stands against the same span just before, as a rise or a fall in per cent.</li>
+<li><strong>A line of sales</strong> through the period, with the period before as a dashed line behind it. For today it is a running total by the hour that stops at the present, with a dot there, against the whole of yesterday's. For the other two it is one point for each day.</li>
+<li><strong>The top three products</strong> by sales in the period.</li>
+<li><strong>Orders, sessions, conversion and the average order</strong>, each with its change and a small line of its own.</li>
+</ul>
+<p>What each period means:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">On the widget</th><th scope="col">What is asked of Shopify</th><th scope="col">Set against</th></tr>
+</thead>
+<tbody>
+<tr><td>Today</td><td>The store's own day so far, by the hour</td><td>Yesterday up to the same time of day, for sales, orders and sessions. Conversion and the average order, which are not sums, against the whole of yesterday.</td></tr>
+<tr><td>This week</td><td>The last seven days, counting today. Not the calendar week: on a Monday that would be one point.</td><td>The seven days before those</td></tr>
+<tr><td>30 days</td><td>The last thirty days, counting today</td><td>The thirty days before those</td></tr>
+</tbody>
+</table>
+</div>
+<p>Days and hours are the store's, in the timezone the store is set to, whatever the Mac's is. Money is in the store's currency. Today is part of the last two periods and is not over, so early in the day they run a little behind the spans they are set against.</p>
+<p>The three periods are fetched together, so changing between them does not wait, and the line turns from one shape into the other. The choice is kept with the widget's place in the layout. With several stores connected the widget shows the first, and a tap on the store's name goes to the next; that choice is kept too. Each widget on the panel keeps its own, so two can show two stores side by side.</p>
+<p>A figure Shopify has not given yet is shown as a dash with "not in yet", never as a nought: sessions can arrive later than sales. Up and down are told by an arrow and by brightness, not by colour: the panel's one colour means an agent needs you, and a store never does.</p>
+<p>The widget is drawn to fit what it is given. Across the whole panel (24 × 8) it shows everything. As it is made smaller it gives up, in order: the top products; the small line under each figure; the square of four figures, which becomes a row; the chart's scale, title and key; the chart; and last the four figures. Total sales and the three periods are there at every size, down to 4 × 4.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Size</th><th scope="col">What is on it</th></tr>
+</thead>
+<tbody>
+<tr><td>24 × 8</td><td>Everything</td></tr>
+<tr><td>16 × 8</td><td>Sales, the chart beside it, the four figures in a row with their small lines</td></tr>
+<tr><td>12 × 8</td><td>Sales, the chart with its hours or days, the four figures in a row</td></tr>
+<tr><td>8 × 8</td><td>Sales, a small chart, the four figures in a row</td></tr>
+<tr><td>6 × 8</td><td>Sales and the four figures in a square</td></tr>
+<tr><td>24 × 4</td><td>Sales, the chart, the four figures in a row</td></tr>
+<tr><td>12 × 4, 8 × 4</td><td>Sales and the chart</td></tr>
+<tr><td>4 × 4</td><td>Sales</td></tr>
+</tbody>
+</table>
+</div>
+<p>On the ambient page nothing can be pressed, so the widget is drawn there without its three buttons, showing the period it was last left on.</p>
+<h2 id="connecting-a-store">Connecting a store</h2>
+<p>Choose <strong>Shopify ▸ Connect a Store…</strong> in the menu. The window asks what you have to sign in with, the store, and then checks before it keeps anything.</p>
+<figure class="setup-shot">
+<img src="/docs/images/shopify-connect.png" width="640" height="626" alt="The window that connects a store, checked: the store&#x27;s own name and address and today&#x27;s sales, with Connect">
+</figure>
+<p>There are two ways to sign in, and both need one scope, <code>read_reports</code>.</p>
+<p><strong>With an Admin API access token.</strong> This is a token from an app that is already installed on the store.</p>
+<ol>
+<li>In the app's settings in Shopify, make sure it has the <code>read_reports</code> scope.</li>
+<li>In the window choose <strong>I have an Admin API access token</strong>.</li>
+<li>Give the store: the name that comes before <code>.myshopify.com</code>. The store's whole address, or a link into its admin, can be pasted and is brought down to that.</li>
+<li>Paste the token.</li>
+<li>Click <strong>Check Connection</strong>.</li>
+</ol>
+<p><strong>With a Dev Dashboard app's client ID and secret.</strong> This works only for a store in the same Shopify organisation as the app.</p>
+<ol>
+<li>In <a href="https://dev.shopify.com/dashboard/">Shopify's Dev Dashboard</a> (<strong>Open Dev Dashboard</strong> in the window goes there), make an app, give its version the <code>read_reports</code> scope, and install it on the store.</li>
+<li>Copy the <strong>Client ID</strong> and <strong>Client secret</strong> from the app's <strong>Settings</strong>.</li>
+<li>In the window choose <strong>I have a Dev Dashboard app's client ID and secret</strong>, give the store, and paste the two values.</li>
+<li>Click <strong>Check Connection</strong>.</li>
+</ol>
+<p>Wingmirror exchanges the two values for a token at the store's own address. Shopify's tokens of this kind last a day; a new one is asked for a minute before the old one runs out, and nothing needs doing.</p>
+<p><strong>Check Connection</strong> asks the store for its details and today's sales. Confirm the store name and address before clicking <strong>Connect</strong>. You can change the details and repeat the check or choose <strong>Cancel</strong>. The app saves credentials in the Mac's Keychain only when you connect.</p>
+<p>On the panel, choose <strong>Edit → Widgets → Shopify</strong>, add the widget and choose <strong>Done</strong>. If you want the store beside your session cards, follow <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">Agents and Shopify side by side</a>. You can connect additional stores one at a time.</p>
+<p><strong>Shopify ▸ Check Now</strong> requests a refresh while a Shopify widget is on a page. Choose <strong>Disconnect</strong> beside a store's name to remove its local credentials and take it off the panel. To revoke a token or remove the Shopify app itself, use Shopify.</p>
+<h2 id="what-is-read-and-what-is-not">What is read, and what is not</h2>
+<ul>
+<li><strong>Store information and analytics.</strong> Wingmirror reads the store's name, domain, currency and timezone. It requests sales, orders, sessions, conversion, average order value, hourly or daily totals and up to five top product names with their sales. The widget shows up to three products. These queries exclude individual orders, customer records, addresses, payment details and inventory.</li>
+<li><strong>Read-only, by construction.</strong> The part of the app that talks to Shopify can send sixteen fixed queries and no others. It has no way to be given another, and it checks each against that set before it leaves. None of them changes anything. A token that could do more is used for these queries only.</li>
+<li><strong>Straight to the store.</strong> Requests go from the Mac to <code>https://&lt;store&gt;.myshopify.com</code> and nowhere else. A redirect is not followed, so the token is never sent on to another address.</li>
+<li><strong>Where the secret is kept.</strong> The token, or the client ID and secret, is kept in the Mac's Keychain, as an item named "Wingmirror: <em>store</em>" that stays on this Mac. It is not in the layout, the preferences, the log, the diagnostics report or any file, and it never reaches the panel or a widget. The list of connected stores, their addresses and names only, is in the app's preferences.</li>
+<li><strong>Automatic refresh.</strong> Wingmirror checks connected stores while the saved layout includes a Shopify widget, even if another page is visible. Remove the widget from every page to stop automatic checks.</li>
+</ul>
+<h2 id="how-often-it-asks">How often it asks</h2>
+<p>While a Shopify widget is on a page: today's figures every minute, and the other two periods every five. Each period is five queries. Shopify allows each store 1,000 points of its analytics budget a minute, and a period costs about 25, so the busiest minute costs about 75 and ten minutes about 350, in 70 requests.</p>
+<p>When Shopify asks for a pause, the app waits for as long as it says before sending anything more. If a request fails, the last figures stay on the widget with their age and the reason beside them, and the app tries again after half a minute, then one, two, four and five minutes. For something only you can put right (a refused token, a missing scope, a frozen store) it tries again every fifteen minutes, or at once with <strong>Check Now</strong>.</p>
+<p>A failure adds one line to the app's log, with one word for its kind. While <strong>Record Diagnostics</strong> is on, each refresh adds a line too: which periods, and how many requests and points have been spent since the app opened. Neither ever has a figure, a store's name or address, or anything from a request or an answer.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Shopify only.</strong></li>
+<li><strong>One click for any store is not built.</strong> Connecting means having a token, or an app of your own, as above.</li>
+<li><strong>The client ID and secret route has not been run against a real app.</strong> It is built from Shopify's documentation and tested against stand-in answers only. The access token route is the one that has been used with a real store.</li>
+<li><strong>Seen working with one store, on one Mac.</strong></li>
+<li><strong>Today's hours have been seen for one timezone only.</strong> The rows Shopify returns for today are taken to be the hours of the store's own day, in order, and where the line stops comes from the clock in the store's timezone. The one store this was run against keeps a timezone that was level with UTC at the time, so a store hours away from UTC has not been seen, and Shopify's reference does not say how the hours are stamped. If today's line stops at the wrong hour for such a store, that is why.</li>
+<li><strong>The figures are Shopify's analytics</strong>, which can differ a little from the Orders page and can run some minutes behind, sessions most of all.</li>
+</ul>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/pull-requests/" rel="prev"><span class="label">Previous</span>Pull requests in the Git widget</a>
+<a class="next" href="/docs/panel-control/" rel="next"><span class="label">Next</span>Panel control and rules</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

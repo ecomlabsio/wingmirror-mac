@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Action Grid</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; }
+  #root.keys { display: flex; flex-direction: column; }
+  .cells { flex: 1 1 auto; min-height: 0; display: grid; }
+  /* A button is sized by the grid, which never makes one smaller than 96 px on the glass. */
+  .key { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 8px 3px; box-sizing: border-box; overflow: hidden;
+         border: 2px solid var(--wm-border); border-radius: var(--wm-radius-button); background: transparent; color: var(--wm-fg);
+         display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .key svg { flex: none; }
+  .key .letter { flex: none; font-family: var(--wm-font-label); font-weight: 600; line-height: 1; text-transform: uppercase; }
+  .key .name, .key .say { max-width: 100%; font-family: var(--wm-font-label); font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;
+         line-height: 1.12; overflow: hidden; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; }
+  .key .say { text-transform: none; letter-spacing: 0.01em; font-weight: 500; }
+  .key .count { position: absolute; top: 6px; right: 10px; font-size: 22px; color: var(--wm-dim); }
+  .key:active { background: var(--wm-surface); border-color: var(--wm-fg); }
+  .key.accent { border-color: var(--wm-accent); background: var(--wm-accent); color: var(--wm-bg); }
+  .key.accent:active { background: var(--wm-accent-pressed); border-color: var(--wm-accent-pressed); }
+  .key.more { border-color: var(--wm-line); color: var(--wm-muted); }
+  /* Waiting for the second tap: the one moment a button asks for the owner. */
+  .key.armed { border-color: var(--wm-accent); background: transparent; color: var(--wm-accent); }
+  .key.accent.armed { background: var(--wm-accent-pressed); color: var(--wm-bg); box-shadow: inset 0 0 0 4px var(--wm-bg), inset 0 0 0 8px var(--wm-accent); }
+  .key.running, .key.running:active { border-color: var(--wm-line); background: var(--wm-surface); color: var(--wm-dim); }
+  .key.done, .key.done:active { border-color: var(--wm-fg); background: var(--wm-surface); color: var(--wm-fg); }
+  .key.failed, .key.failed:active { border-color: var(--wm-accent); background: var(--wm-accent); color: var(--wm-bg); }
+  .gap { min-width: 0; min-height: 0; }
+  .trouble { flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 14px; white-space: nowrap; overflow: hidden; }
+  .trouble .wm-label { flex: none; color: var(--wm-accent); }
+  .trouble .why { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--wm-muted); }
+  /* Nothing to press: no actions yet, or a file that could not be used and nothing from before it. */
+  #root.note { border: 1px solid var(--wm-line); border-radius: var(--wm-radius); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .note .wm-label { line-height: 1.1; }
+  .note.problem .wm-label { color: var(--wm-accent); }
+  .note p { margin: 0; color: var(--wm-muted); line-height: 1.2; overflow-wrap: anywhere; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  /* Each action is a slot on an action bar: bevelled, rimmed in gold, sinking when pressed. */
+  [data-theme="guildhall"] .key { border-color: #C9A050 #8C6A2A #5E4519 #8C6A2A; background: linear-gradient(180deg, #4B3823 0%, #2F2216 48%, #1F160D 52%, #2B1F13 100%);
+    color: #F6E4B0; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9); box-shadow: inset 0 1px 0 rgba(255, 233, 168, 0.30), inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 22px rgba(0, 0, 0, 0.45); }
+  [data-theme="guildhall"] .key:active { border-color: #5E4519 #8C6A2A #C9A050 #8C6A2A; background: linear-gradient(180deg, #120C07 0%, #2B1F13 100%); box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8); }
+  [data-theme="guildhall"] .key.accent { border-color: #FFF6D2 #E9C766 #94691F #E9C766; color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.6);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--wm-accent-pressed) 78%, #FFFFFF) 0%, var(--wm-accent) 46%, color-mix(in srgb, var(--wm-accent) 80%, #5A3200) 54%, color-mix(in srgb, var(--wm-accent) 62%, #3A1E00) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(90, 50, 0, 0.3); }
+  [data-theme="guildhall"] .key.accent:active { background: linear-gradient(180deg, color-mix(in srgb, var(--wm-accent) 62%, #3A1E00) 0%, var(--wm-accent) 100%); box-shadow: inset 0 4px 10px rgba(60, 30, 0, 0.7); }
+  [data-theme="guildhall"] .key.more { border-color: #6E5326; color: var(--wm-muted); }
+  [data-theme="guildhall"] .key.armed { border-color: var(--wm-accent); background: linear-gradient(180deg, #2B1F13 0%, #150F09 100%); color: var(--wm-accent); box-shadow: inset 0 0 0 2px #0B0805, inset 0 0 18px rgba(242, 193, 78, 0.35); }
+  [data-theme="guildhall"] .key.accent.armed { background: var(--wm-accent-pressed); color: #2A1806; box-shadow: inset 0 0 0 4px #2A1806, inset 0 0 0 8px var(--wm-accent); }
+  [data-theme="guildhall"] .key.running, [data-theme="guildhall"] .key.running:active { border-color: #3D2F1C; background: #1C150D; color: var(--wm-dim); text-shadow: none; box-shadow: none; }
+  [data-theme="guildhall"] .key.done, [data-theme="guildhall"] .key.done:active { border-color: var(--wm-fg); background: linear-gradient(180deg, #3A2C1B 0%, #1F160D 100%); color: var(--wm-fg); }
+  [data-theme="guildhall"] .key.failed, [data-theme="guildhall"] .key.failed:active { border-color: #FFF6D2 #E9C766 #94691F #E9C766; background: var(--wm-accent); color: #2A1806; text-shadow: none; box-shadow: none; }
+  [data-theme="guildhall"][data-surface="cards"] #root.note { border-color: transparent; }
+  [data-theme="guildhall"][data-surface="flat"] #root.note { border-image: var(--gh-frame) 30 / calc(30 * var(--gh-px)); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, settings, theme } = await wm.ready();
+
+  // A finer type size draws this page smaller in the same frame, so a length here is worth less
+  // on the glass. Lettering may follow the type size; what a finger has to hit may not.
+  const scale = theme && Number(theme.scale) > 0 ? Number(theme.scale) : 1;
+  const LEAST = Math.ceil(96 / scale);
+  const GAP = Math.ceil(10 / scale);
+  const W = size.width, H = size.height;
+  const showLabels = settings.labels !== false;
+  const wanted = Math.max(0, Math.min(8, Math.floor(Number(settings.columns)) || 0));   // 0 is "auto"
+
+  // 40 by 40, drawn in the line the rest of the panel uses.
+  const ICONS = new Map(Object.entries({
+    play: '<polygon points="12,7 32,20 12,33"/>',
+    stop: '<rect x="9" y="9" width="22" height="22"/>',
+    terminal: '<polyline points="6,10 16,20 6,30"/><line x1="20" y1="31" x2="34" y2="31"/>',
+    folder: '<path d="M4 32V8h12l4 5h16v19Z"/>',
+    globe: '<circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="6.5" ry="15"/><line x1="5" y1="20" x2="35" y2="20"/>',
+    rocket: '<path d="M20 4c6 5 8 12 8 20H12c0-8 2-15 8-20Z"/><path d="M12 19l-6 8h6M28 19l6 8h-6M16 29l4 7 4-7"/><circle cx="20" cy="14" r="2.5"/>',
+    refresh: '<path d="M32 22A12.5 12.5 0 1 1 28.5 11"/><polyline points="29,3.5 29,11.5 21,11.5"/>',
+    lock: '<rect x="9" y="18" width="22" height="16"/><path d="M13 18v-5a7 7 0 0 1 14 0v5"/>',
+    moon: '<path d="M30 24.5A12.5 12.5 0 0 1 15.5 10 12.5 12.5 0 1 0 30 24.5Z"/>',
+    sun: '<circle cx="20" cy="20" r="7"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l2.8 2.8M29.2 29.2L32 32M8 32l2.8-2.8M29.2 10.8L32 8"/>',
+    speaker: '<path d="M5 15h7l9-7v24l-9-7H5Z"/><path d="M27 14a8.5 8.5 0 0 1 0 12M31.5 9.5a14 14 0 0 1 0 21"/>',
+    mute: '<path d="M5 15h7l9-7v24l-9-7H5Z"/><path d="M27 15l9 10M36 15l-9 10"/>',
+    camera: '<path d="M4 12h8l3-5h10l3 5h8v21H4Z"/><circle cx="20" cy="22" r="6"/>',
+    mail: '<rect x="4" y="8" width="32" height="24"/><polyline points="4,9 20,22 36,9"/>',
+    calendar: '<rect x="5" y="8" width="30" height="27"/><path d="M5 17h30M13 4v7M27 4v7"/>',
+    branch: '<circle cx="11" cy="8" r="4"/><circle cx="11" cy="32" r="4"/><circle cx="29" cy="12" r="4"/><path d="M11 12v16M29 16c0 9-18 4-18 12"/>',
+    hammer: '<path d="M6 6h17l7 6v3H6Z"/><rect x="14" y="15" width="6" height="21"/>',
+    bug: '<ellipse cx="20" cy="24" rx="8" ry="11"/><path d="M14 14a6 6 0 0 1 12 0M15 9l-4-5M25 9l4-5M12 20H5M12 27H4M13 32l-6 4M28 20h7M28 27h8M27 32l6 4"/>',
+    check: '<polyline points="6,21 16,31 34,9"/>',
+    bolt: '<polygon points="22,3 8,23 19,23 17,37 32,16 21,16"/>',
+  }));
+  const MORE = '<polyline points="14,8 26,20 14,32"/>';
+  // Other names people reach for.
+  const ALSO = new Map(Object.entries({ deploy: "rocket", git: "branch", build: "hammer" }));
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else if (key === "style") node.style.cssText = val;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), val);
+      else if (val !== null && val !== undefined && val !== false) node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+
+  /// The picture for a button: one of the built-in icons, or the label's first letter.
+  function picture(name, label, side) {
+    const shape = ICONS.get(ALSO.get(name) || name);
+    if (!shape) return el("span", { class: "letter", style: `font-size:${Math.round(side * 0.95)}px`, text: Array.from(label || "?")[0] || "?", "aria-hidden": "true" });
+    return icon(shape, side);
+  }
+  function icon(shape, side) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", side); svg.setAttribute("height", side); svg.setAttribute("viewBox", "0 0 40 40"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", side >= 64 ? "2.5" : "3");
+    svg.setAttribute("stroke-linecap", "square"); svg.setAttribute("stroke-linejoin", "miter");
+    svg.innerHTML = shape;
+    return svg;
+  }
+
+  // ---- what the bus says, and what this widget has seen happen ----
+  let grid = null;          // the topic: { actions, problem, running, last }
+  let page = 0;
+  let armed = null;         // { id, timer }: a confirm action that has had its first tap
+  let flash = null;         // { id, ok, message, timer }: how the last run ended, for two seconds
+  const sent = new Map();   // id -> timer: tapped and asked for, not yet reported as running
+  let heard = false, lastAt = null;
+
+  const busy = (id) => sent.has(id) || ((grid && grid.running) || []).includes(id);
+  function settle(id) { clearTimeout(sent.get(id)); sent.delete(id); }
+  function disarm() { if (armed) clearTimeout(armed.timer); armed = null; }
+  function show(id, ok, message) {
+    if (flash) clearTimeout(flash.timer);
+    flash = { id, ok, message: message || "", timer: setTimeout(() => { flash = null; render(); }, 2000) };
+  }
+
+  const REFUSED = { unknown_action: "No longer in the actions file", not_permitted: "Not allowed for this widget", bad_id: "Not a usable id" };
+
+  function press(action) {
+    if (busy(action.id)) return;
+    if (action.confirm && !(armed && armed.id === action.id)) {
+      // The first tap only asks. It runs nothing.
+      disarm();
+      armed = { id: action.id, timer: setTimeout(() => { armed = null; render(); }, 3000) };
+      return render();
+    }
+    disarm();
+    if (flash && flash.id === action.id) { clearTimeout(flash.timer); flash = null; }
+    // Busy from the tap itself, so a second tap before the bus has said "running" does nothing.
+    // If the bus never says so, the button comes back.
+    sent.set(action.id, setTimeout(() => { sent.delete(action.id); render(); }, 4000));
+    render();
+    wm.action("run_action", { id: action.id }).catch((error) => {
+      settle(action.id);
+      const why = error && error.message;
+      if (why !== "already_running") show(action.id, false, REFUSED[why] || "Could not be run");
+      render();
+    });
+  }
+
+  // ---- layout ----
+  const mostCols = Math.max(1, Math.floor((W + GAP) / (LEAST + GAP)));
+
+  /// Columns and rows for this many buttons in this much height: the arrangement with the
+  /// squarest buttons that holds them all, or, when none does, as many as fit with pages.
+  function plan(count, height) {
+    const mostRows = Math.max(1, Math.floor((height + GAP) / (LEAST + GAP)));
+    const columns = wanted ? Math.min(wanted, mostCols) : 0;
+    let best = null;
+    for (let rows = 1; rows <= mostRows; rows++) {
+      const cols = columns || Math.ceil(count / rows);
+      if (cols > mostCols || cols * rows < count) continue;
+      const w = (W - GAP * (cols - 1)) / cols, h = (height - GAP * (rows - 1)) / rows;
+      const square = Math.min(w / h, h / w);
+      if (!best || square > best.square + 0.001) best = { cols, rows, square, paged: false };
+      if (columns && cols * rows >= count) break;
+    }
+    return best || { cols: columns || mostCols, rows: mostRows, paged: true };
+  }
+
+  /// How wide a word of a label is at a size, in the label face as the theme has it.
+  const ruler = document.createElement("canvas").getContext("2d");
+  function wordWidth(word, px) {
+    ruler.font = `600 ${px}px ${getComputedStyle(document.documentElement).getPropertyValue("--wm-font-label") || "sans-serif"}`;
+    return ruler.measureText(word.toUpperCase()).width + word.length * px * 0.02;
+  }
+  function key(action, w, h) {
+    const state = busy(action.id) ? "running" : flash && flash.id === action.id ? (flash.ok ? "done" : "failed") : armed && armed.id === action.id ? "armed" : "";
+    const side = Math.min(w, h);
+    const room = h - 20;   // inside the padding and the border
+    const label = state === "running" ? "Running" : state === "done" ? "Done" : action.label;
+    // The lettering goes by the button's size, and then comes down, as far as 22 px, until the
+    // longest word of the label fits across: a word is not broken in two while it can be helped.
+    let type = Math.max(22, Math.min(44, Math.round(side * 0.17)));
+    if (state !== "armed" && state !== "failed") {
+      const widest = Math.max(...label.split(/\s+/).map((word) => wordWidth(word, type)));
+      if (widest > w - 14) type = Math.max(22, Math.floor(type * (w - 14) / widest));
+    }
+    const line = Math.ceil(type * 1.12);
+    const lines = (space) => Math.max(1, Math.floor(space / line));
+    const words = (cls, text, most) => el("span", { class: cls, style: `font-size:${type}px;-webkit-line-clamp:${most}`, text });
+    const button = el("button", { type: "button", class: "key" + (action.colour === "accent" ? " accent" : "") + (state ? " " + state : ""), "aria-label": action.label,
+      onclick: () => press(action) });
+
+    // Asking for the second tap, or saying why it failed, takes the whole button.
+    if (state === "armed") { button.append(words("name", "Tap again to run", lines(room))); return button; }
+    if (state === "failed") {
+      const most = lines(room);
+      button.append(words("name", "Failed", 1));
+      if (flash.message && most > 1) button.append(words("say", flash.message, most - 1));
+      return button;
+    }
+    const named = showLabels || state !== "";
+    const art = named ? Math.max(32, Math.min(120, Math.round(side * 0.36), room - line - 4)) : Math.max(40, Math.min(180, Math.round(side * 0.5)));
+    button.append(state === "done" ? icon(ICONS.get("check"), art) : picture(action.icon, action.label, art));
+    if (named) {
+      const name = words("name", label, Math.min(2, lines(room - art - 4)));
+      name.style.marginTop = "4px";
+      button.append(name);
+    }
+    return button;
+  }
+
+  function note(kind, title, text) {
+    // Lettering as large as the room allows, down to the least that reads on this panel. In
+    // the least room of all the text starts at the top, so what is cut is its end.
+    const big = W >= 520 && H >= 240;
+    root.className = "note" + (kind ? " " + kind : "");
+    root.style.justifyContent = H < 200 ? "flex-start" : "";
+    root.style.padding = big ? "24px 32px" : "6px 12px";
+    root.style.gap = big ? "14px" : "6px";
+    const heading = el("span", { class: "wm-label", text: title });
+    heading.style.fontSize = big ? "30px" : "24px";
+    const body = el("p", { text });
+    body.style.fontSize = big ? "34px" : "22px";
+    body.style.lineHeight = big ? "" : "1.1";
+    root.replaceChildren(heading, body);
+  }
+
+  // ---- render ----
+  // Nothing is redrawn while a finger is down: replacing a button between the touch and the
+  // lift loses the tap. Whatever arrived meanwhile is drawn as soon as the finger is up.
+  let held = false, owed = false, heldTimer = null;
+  function release() {
+    clearTimeout(heldTimer);
+    if (!held) return;
+    held = false;
+    // After the click that follows the lift has been handled.
+    if (owed) setTimeout(() => { if (!held && owed) { owed = false; render(); } }, 30);
+  }
+  for (const kind of ["pointerdown", "mousedown"]) window.addEventListener(kind, () => {
+    held = true;
+    clearTimeout(heldTimer);
+    // A lift that never arrives must not freeze the widget.
+    heldTimer = setTimeout(release, 1500);
+  }, true);
+  for (const kind of ["pointerup", "pointercancel", "mouseup"]) window.addEventListener(kind, release, true);
+
+  let drawn = "";
+  function render() {
+    if (held) { owed = true; return; }
+    const actions = (grid && Array.isArray(grid.actions) ? grid.actions : []).filter((a) => a && typeof a.id === "string");
+    const problem = grid && typeof grid.problem === "string" ? grid.problem : null;
+    // What was armed or flashing may have left the file.
+    if (armed && !actions.some((a) => a.id === armed.id)) disarm();
+
+    // The strip that says the file has a problem takes room from the buttons, so it is only
+    // there when a row of them still fits beneath it.
+    const strip = 40;
+    const withStrip = problem && actions.length > 0 && H - strip - GAP >= LEAST;
+    const height = withStrip ? H - strip - GAP : H;
+    const shape = plan(actions.length, height);
+    const places = shape.cols * shape.rows;
+    // With pages, the last place on each is the button that turns to the next.
+    const each = shape.paged ? Math.max(1, places - 1) : places;
+    const pages = shape.paged && places > 1 ? Math.ceil(actions.length / each) : 1;
+    if (page >= pages) page = 0;
+
+    // The topic is sent again whenever anything is published; only what is drawn from counts.
+    const basis = JSON.stringify([actions, problem, (grid && grid.running) || [], Array.from(sent.keys()), armed && armed.id, flash && [flash.id, flash.ok, flash.message], page]);
+    if (basis === drawn) return;
+    drawn = basis;
+
+    if (actions.length === 0 || (problem && !withStrip)) {
+      const reason = problem ? problem.charAt(0).toUpperCase() + problem.slice(1) + "." : "";
+      if (problem) note("problem", W < 400 ? "File problem" : "Actions file has a problem", W < 400 ? reason : reason + " Fix actions.json and save it.");
+      else note("", W < 400 ? "No actions" : "No actions yet", W < 400 ? "Widgets ▸ Edit Actions… in the menu." : "Choose Widgets ▸ Edit Actions… from the menu bar icon.");
+      return;
+    }
+
+    const w = (W - GAP * (shape.cols - 1)) / shape.cols, h = (height - GAP * (shape.rows - 1)) / shape.rows;
+    const cells = el("div", { class: "cells", style: `grid-template-columns:repeat(${shape.cols},minmax(0,1fr));grid-template-rows:repeat(${shape.rows},minmax(0,1fr));gap:${GAP}px` });
+    const shown = actions.slice(page * each, page * each + each);
+    for (const action of shown) cells.append(key(action, w, h));
+    if (pages > 1) {
+      for (let blank = shown.length; blank < each; blank++) cells.append(el("div", { class: "gap" }));
+      const side = Math.min(w, h), type = Math.max(22, Math.min(44, Math.round(side * 0.17)));
+      const more = el("button", { type: "button", class: "key more", "aria-label": "More actions", onclick: () => { page = (page + 1) % pages; disarm(); render(); } },
+        icon(MORE, Math.max(32, Math.min(120, Math.round(side * 0.36)))),
+        el("span", { class: "name wm-mono", style: `font-size:${type}px;margin-top:4px;-webkit-line-clamp:1`, text: `${page + 1}/${pages}` }));
+      cells.append(more);
+    } else if (shape.paged && actions.length > 1) {
+      // Room for one button only: it is the first, and it says how many it stands in front of.
+      cells.firstChild.append(el("span", { class: "count wm-mono", text: `+${actions.length - 1}` }));
+    }
+
+    root.className = "keys";
+    root.style.justifyContent = "";
+    root.style.padding = "";
+    root.style.gap = GAP + "px";
+    const parts = [cells];
+    if (withStrip) {
+      parts.unshift(el("div", { class: "trouble", style: `height:${strip}px;font-size:24px` },
+        el("span", { class: "wm-label", style: "font-size:inherit", text: W < 700 ? "File problem" : "Actions file has a problem" }), el("span", { class: "why", text: problem })));
+    }
+    root.replaceChildren(...parts);
+  }
+
+  wm.subscribe("grid", (value) => {
+    grid = value && typeof value === "object" ? value : null;
+    for (const id of (grid && grid.running) || []) settle(id);
+    const last = grid && grid.last;
+    if (last && typeof last.id === "string" && last.at !== lastAt) {
+      lastAt = last.at;
+      settle(last.id);
+      // A widget is loaded afresh when its size or a setting changes and is handed the last run
+      // again; that one is only news if it has just happened.
+      if (heard || Date.now() - Date.parse(last.at) < 2000) show(last.id, last.ok === true, typeof last.message === "string" ? last.message : "");
+    }
+    heard = true;
+    render();
+  });
+  render();
+  // A label's words are measured in the label face, so they are measured again once it is in.
+  if (document.fonts) document.fonts.ready.then(() => { drawn = ""; render(); });
+})();
+</script>
+</body>
+</html>

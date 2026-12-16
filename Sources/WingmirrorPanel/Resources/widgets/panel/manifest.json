@@ -1,0 +1,26 @@
+{
+  "id": "panel",
+  "name": "Panel",
+  "description": "Brightness and blanking",
+  "version": "1.0.0",
+  "sizes": [
+    [2, 2],
+    [3, 2],
+    [4, 2],
+    [2, 4],
+    [3, 4]
+  ],
+  "min_size": [2, 2],
+  "data": ["display"],
+  "actions": ["set_display"],
+  "network": [],
+  "settings": [
+    {
+      "key": "step",
+      "type": "select",
+      "label": "Brightness step",
+      "options": [5, 10, 20],
+      "default": 10
+    }
+  ]
+}

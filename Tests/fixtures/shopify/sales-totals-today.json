@@ -1,0 +1,68 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": {
+    "columns": [
+     {
+      "name": "total_sales",
+      "dataType": "MONEY",
+      "displayName": "Total sales"
+     },
+     {
+      "name": "orders",
+      "dataType": "INTEGER",
+      "displayName": "Orders"
+     },
+     {
+      "name": "average_order_value",
+      "dataType": "MONEY",
+      "displayName": "Average order value"
+     },
+     {
+      "name": "comparison_total_sales__previous_period",
+      "dataType": "MONEY",
+      "displayName": "Total sales (previous_period)"
+     },
+     {
+      "name": "comparison_orders__previous_period",
+      "dataType": "INTEGER",
+      "displayName": "Orders (previous_period)"
+     },
+     {
+      "name": "comparison_average_order_value__previous_period",
+      "dataType": "MONEY",
+      "displayName": "Average order value (previous_period)"
+     }
+    ],
+    "rows": [
+     {
+      "total_sales": "4210.4",
+      "orders": "37",
+      "average_order_value": "113.79",
+      "comparison_total_sales__previous_period": "7566.9",
+      "comparison_orders__previous_period": "66",
+      "comparison_average_order_value__previous_period": "114.65"
+     }
+    ]
+   },
+   "parseErrors": []
+  }
+ },
+ "extensions": {
+  "shopifyqlCost": {
+   "requestedQueryCost": 5,
+   "maximumAvailable": 1000,
+   "currentlyAvailable": 995,
+   "windowResetAt": "2026-11-27T15:21:00+00:00"
+  },
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

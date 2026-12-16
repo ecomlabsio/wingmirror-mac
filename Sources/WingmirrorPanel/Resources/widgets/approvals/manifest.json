@@ -1,0 +1,17 @@
+{
+  "id": "approvals",
+  "name": "Approvals",
+  "description": "Requests waiting for you",
+  "version": "1.0.0",
+  "sizes": [
+    [4, 2],
+    [4, 4],
+    [6, 2],
+    [6, 4]
+  ],
+  "min_size": [4, 2],
+  "data": ["sessions", "clock"],
+  "actions": ["resolve_pending", "open_terminal", "play_effect"],
+  "network": [],
+  "settings": []
+}

@@ -1,0 +1,16 @@
+{
+  "background_tasks": [],
+  "cwd": "/private/tmp/wm-demo",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "Stop",
+  "last_assistant_message": "Done.",
+  "permission_mode": "default",
+  "prompt_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "scratchpad_dir": "/private/tmp/claude-501/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555/scratchpad",
+  "session_crons": [],
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "stop_hook_active": false,
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555.jsonl"
+}

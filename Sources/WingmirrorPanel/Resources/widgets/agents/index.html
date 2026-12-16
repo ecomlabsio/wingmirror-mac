@@ -1,0 +1,2334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agents</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  /* Equal columns in every state; how many is the widget's `columns` setting. Sessions fill one
+     tall row until there are more of them than columns, then two rows of shorter cards. A session
+     that needs you turns into an accent card with its buttons, and the others dim. With the
+     cards kept in place every card is put in a cell of its own by column and row, and the grid
+     places nothing by itself. */
+  #root { position: absolute; top: 0; bottom: 0; left: 8px; right: 8px; overflow: hidden; display: grid;
+          grid-template-columns: repeat(var(--columns, 6), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-auto-flow: row dense; }
+
+  /* Where there is no card there is something slow to look at: one picture behind the whole
+     widget, drawn by the shared backdrop and shown only through the places that are empty, so
+     it is never behind a card, a request or anything opened across the widget. Its black is
+     added to the widget's own ground, not laid over it. It dims and holds still while anything
+     needs the owner. */
+  #space { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; transition: opacity 0.4s ease; }
+  /* Where the panel paints the page behind a see-through widget, the picture is the lights
+     alone, with no black of its own, laid over whatever the page has there. */
+  #space.bare { mix-blend-mode: normal; }
+  #space[hidden] { display: none; }
+  /* It fades out towards the widget's own edges, so a light is never cut off square there.
+     Drift's lights are hundreds of pixels across and are given a longer way to fade. */
+  #space.wide { --soft-x: 220px; --soft-y: 150px; }
+  #space canvas { -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--soft-x, 72px), #000 calc(100% - var(--soft-x, 72px)), transparent 100%), linear-gradient(180deg, transparent 0, #000 var(--soft-y, 56px), #000 calc(100% - var(--soft-y, 56px)), transparent 100%); -webkit-mask-composite: source-in;
+                  mask: linear-gradient(90deg, transparent 0, #000 var(--soft-x, 72px), #000 calc(100% - var(--soft-x, 72px)), transparent 100%), linear-gradient(180deg, transparent 0, #000 var(--soft-y, 56px), #000 calc(100% - var(--soft-y, 56px)), transparent 100%); mask-composite: intersect; }
+  #space.dimmed { opacity: 0.3; }
+  #space.plain { transition: none; }
+  /* A session that has just turned up: its card eases in as the picture gives way under it. */
+  @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+  .col.arrive { animation: arrive 0.4s ease-out backwards; }
+  @media (prefers-reduced-motion: reduce) { #space { transition: none; } .col.arrive { animation: none; } }
+
+  /* A card that has just been hidden can be had back for a few seconds: one button over the
+     foot of the cards, saying which card went. It is gone the moment anything needs the owner. */
+  #undo { position: absolute; left: 50%; bottom: 20px; z-index: 6; transform: translateX(-50%); height: 96px; max-width: 80%; padding: 0 36px; gap: 0; font-size: 30px; white-space: nowrap;
+          background: var(--wm-surface, var(--wm-bg)); border-color: var(--wm-fg); box-shadow: 0 10px 36px rgba(0, 0, 0, 0.6); }
+  #undo[hidden] { display: none; }
+  #undo .gone { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--wm-muted); text-transform: none; letter-spacing: 0.02em; }
+  #undo .back { flex: none; }
+
+  /* Each cell draws the rule on its left and top; the ones on the outer edge are clipped away. */
+  .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 28px 36px; box-shadow: -1px 0 0 var(--wm-line), 0 -1px 0 var(--wm-line); }
+  /* A touch gives immediate feedback without changing card geometry while a drag starts. */
+  :root:not([data-theme="guildhall"]) .col[data-key]:not(.ask,.lifted):active {
+    background-color: color-mix(in srgb, var(--wm-fg) 7%, transparent);
+  }
+  .col.ask { padding: 12px; box-shadow: none; }
+  /* With the cards ordering themselves, a card that needs you is always full height: with two
+     rows it spans both, so the whole command and full-size buttons fit without taking a second
+     column. Kept in place it never does: it asks from the cell it has. */
+  #root.dense:not(.kept) .col.ask { grid-row: span 2; }
+  /* Cards kept in place can be moved: the one picked up follows the finger, and the place it
+     would take is outlined. */
+  .col.lifted { position: relative; z-index: 5; pointer-events: none; opacity: 0.92; background: var(--wm-surface, var(--wm-bg));
+                box-shadow: 0 0 0 2px var(--wm-fg), 0 18px 48px rgba(0, 0, 0, 0.6); border-radius: var(--wm-radius); }
+  .col.target { box-shadow: inset 0 0 0 4px var(--wm-accent); border-radius: var(--wm-radius); }
+
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-width: 0; }
+  .state { display: flex; align-items: center; gap: 14px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--wm-fg); box-sizing: border-box; flex: none; }
+  .dot.ring { background: transparent; border: 3px solid var(--wm-fg); }
+  .time { flex: none; font-size: 30px; font-weight: 500; color: var(--wm-muted); line-height: 1; white-space: nowrap; }
+  .project { margin: 30px 0 0; font-size: 60px; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .model { margin: 16px 0 0; font-size: 26px; font-weight: 500; line-height: 1.2; color: var(--wm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Which agent a card belongs to: two letters on its own colour, ahead of its name. The
+     letters are never under 22 px, the smallest lettering the panel has, so the plate is kept
+     close round them and the line it stands in stays the height it was. */
+  .mark { display: inline-block; margin-right: 0.5em; padding: 0.04em 0.34em 0.02em; border-radius: 4px; background: var(--mark, var(--wm-muted)); color: var(--wm-bg);
+          font-size: 22px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.1; vertical-align: 0.04em; }
+  .quiet .mark, .stale .mark { opacity: 0.82; }
+  /* A name too long for its card is set a size smaller, and if that is still too long it is
+     cut in the middle, where the two ends that tell one project from another both stay. */
+  .project.cut, .more .name.cut { text-overflow: clip; }
+  /* The owner's own picture for an agent, in place of the letters: square, as tall as the mark
+     with letters in it would be, the whole picture inside it. The letters stay, unseen, so the
+     mark keeps its height and its name. */
+  .mark.pic { position: relative; box-sizing: content-box; width: 1.2em; padding-left: 0.11em; padding-right: 0.11em; background: none; color: transparent; letter-spacing: 0; white-space: nowrap; }
+  .mark.pic img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+  .spacer { flex: 1 1 auto; min-height: 0; }
+  /* What the session has been doing: its last few tools, the newest at the bottom, as many
+     whole lines as the card has room for. */
+  .recent { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; margin: 16px 0 16px; }
+  .recent .row { flex: none; display: flex; gap: 14px; font-size: 22px; font-weight: 500; line-height: 28px; color: var(--wm-dim); white-space: nowrap; min-width: 0; }
+  .recent .what { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .recent .ago { flex: none; color: var(--wm-dim); }
+  .recent .row:last-child { color: var(--wm-muted); }
+  /* What the owner decided on the panel, in its place among the tools: the word for it in the
+     text face and the foreground, never the accent, since nothing is being asked. A command
+     that was refused is struck through, because it did not run. */
+  .recent .decided .verdict { flex: none; max-width: 78%; overflow: hidden; text-overflow: ellipsis; font-family: var(--wm-font-text); font-weight: 600; color: var(--wm-fg); }
+  .recent .decided .what { flex: 1 1 0; }
+  .recent .decided.denied .verdict { font-weight: 700; }
+  .recent .decided.denied .what { text-decoration: line-through; }
+  .quiet .recent .decided .verdict, .stale .recent .decided .verdict { color: var(--wm-muted); }
+  /* What the session is doing this moment, under what it has done: the tool that is running,
+     or that it is thinking, and for how long. In the accent, with a slow glint while it works. */
+  .doing { flex: none; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; min-width: 0; font-size: 24px; font-weight: 600; line-height: 30px; color: var(--wm-accent); white-space: nowrap; }
+  .doing .beat { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--wm-accent); animation: beat 1.6s ease-in-out infinite; }
+  .doing .what { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    background: linear-gradient(100deg, var(--wm-accent) 42%, var(--wm-accent-pressed) 50%, var(--wm-accent) 58%) 0 0 / 240% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: glint 2.8s linear infinite; }
+  .doing .for { flex: none; margin-left: auto; font-weight: 500; }
+  @keyframes beat { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  @keyframes glint { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  /* While something else needs you, it steps back with the rest of its card and holds still. */
+  .quiet .doing { color: var(--wm-muted); }
+  .quiet .doing .beat { background: currentColor; animation: none; }
+  .quiet .doing .what { background: none; color: inherit; animation: none; }
+  /* A session at rest says when it last did something, in the same place and quietly. */
+  .doing.rested { color: var(--wm-muted); font-weight: 500; }
+  .doing.rested .when { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .quiet .doing.rested, .stale .doing.rested { color: var(--wm-dim); }
+  #root:not(.lively) .doing .beat, #root:not(.lively) .doing .what { animation: none; }
+  #root:not(.lively) .doing .what { background: none; color: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    .doing .beat, .doing .what { animation: none; }
+    .doing .what { background: none; color: inherit; }
+  }
+  /* A calm card tapped while a request waits opens nothing, and says why for a moment: plain
+     words in the same place, never in the accent, and with effects on a small shake of the
+     card. The request keeps the eye. */
+  .doing.told, .quiet .doing.told { color: var(--wm-fg); font-family: var(--wm-font-text); font-weight: 600; }
+  .doing.told .when { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .more .wm-label.told { color: var(--wm-fg); }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .col.shake { animation: shake 0.28s ease-in-out 1; }
+  @media (prefers-reduced-motion: reduce) { .col.shake { animation: none; } }
+  .compact .doing { font-size: 22px; line-height: 28px; margin-bottom: 10px; }
+  .dense .doing { margin-bottom: 6px; }
+  /* Lines changed and money spent, where the agent reports them. */
+  .stats { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-size: 22px; font-weight: 500; line-height: 1; color: var(--wm-dim); white-space: nowrap; }
+  .stats .plus { color: var(--wm-muted); }
+  /* Context use over the session, above the meter. */
+  .spark { display: block; width: 100%; height: 40px; margin: 0 0 10px; }
+  .spark polyline { fill: none; stroke: var(--wm-dim); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .dense .spark, .dense .stats { display: none; }
+  .roomy.dense .stats { display: flex; }
+  .context { display: flex; justify-content: space-between; align-items: baseline; }
+  .pct { font-size: 72px; font-weight: 500; line-height: 1; }
+  .pct small { font-size: 36px; color: var(--wm-muted); }
+  .meter { margin-top: 14px; height: 14px; background: var(--wm-track); }
+  .meter div { height: 100%; background: var(--wm-fg); }
+  /* Distinguish unreported context from a measured zero. */
+  :root:not([data-theme="guildhall"]) .meter.unknown {
+    background: repeating-linear-gradient(90deg, var(--wm-track) 0 18px, transparent 18px 24px);
+  }
+  /* A session that has stopped reporting steps back, but stays easy to read. */
+  .stale { opacity: 0.84; }
+
+  /* While something needs you, everything that does not steps back. */
+  .quiet .project { color: color-mix(in srgb, var(--wm-muted) 60%, var(--wm-fg)); }
+  .quiet .pct { color: var(--wm-muted); }
+  .quiet .dot { background: var(--wm-dim); }
+  .quiet .dot.ring { background: transparent; border-color: var(--wm-dim); }
+  .quiet .meter div { background: var(--wm-dim); }
+  .quiet .wm-label, .quiet .time, .quiet .model { color: var(--wm-muted); }
+
+  /* The card that needs you */
+  .card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; border: 2px solid var(--wm-accent); border-radius: var(--wm-radius); padding: 22px 26px 24px; }
+  .badge { display: inline-block; padding: 10px 14px 8px; border-radius: 3px; background: var(--wm-accent); color: var(--wm-bg); font-family: var(--wm-font-label); font-weight: 600; font-size: 26px; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+  /* The timer keeps its width; the badge gives way before anything leaves the card. */
+  .badge { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .waiting { flex: none; font-size: 28px; font-weight: 500; color: var(--wm-accent); line-height: 1; white-space: nowrap; }
+  /* A request's last minute: beside how long it has waited, how long is left, and a thin bar
+     along the bottom edge of its card that drains with it. The bar takes no room and no
+     touches. With effects on it moves evenly; with them off it steps once a second. */
+  .card { position: relative; }
+  :root:not([data-theme="guildhall"]) .card {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--wm-accent) 6%, transparent), transparent 46%);
+  }
+  .drain { position: absolute; left: 10px; right: 10px; bottom: 0; height: 5px; pointer-events: none; }
+  .drain[hidden] { display: none; }
+  .drain div { height: 100%; background: var(--wm-accent); }
+  .lively .drain div { transition: width 1s linear; }
+  @media (prefers-reduced-motion: reduce) { .lively .drain div { transition: none; } }
+  [data-theme="guildhall"] .drain { left: calc(12 * var(--gh-px)); right: calc(12 * var(--gh-px)); bottom: calc(5 * var(--gh-px)); }
+  .card .project { margin-top: 20px; font-size: 52px; }
+  .card .model { margin-top: 10px; }
+  .tool { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .tool code { font-family: var(--wm-font-mono); font-weight: 500; font-size: 28px; line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  /* What the agent says the command is for, and what sort of change an edit or a write is. */
+  .tool .said, .tool .kind { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.25; color: var(--wm-muted); }
+  .tool .said { overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tool .said[hidden] { display: none; }
+  .tool .kind { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note { margin: 20px 0 0; font-size: 34px; font-weight: 500; line-height: 1.25; }
+  /* The request never shrinks: it is given as many whole lines as the card has room for. */
+  .card > header, .card > .project, .card > .model, .card > .buttons, .card .tool, .card .tool code, .card .tool .said, .card .tool .kind, .card .partial { flex: none; }
+  .buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .buttons .wide { grid-column: 1 / -1; }
+  .buttons .wm-button { height: 100px; font-size: 34px; padding: 0 12px; }
+  .buttons .wm-button.primary { height: 112px; font-size: 40px; }
+  .wm-button svg { flex: none; }
+  /* A request the card does not show in full is not offered for approval: the card offers to
+     open it across the whole widget instead, where there is room to read it. */
+  .buttons [hidden] { display: none; }
+  /* A card with more on it than it has room for: the same things, closer together. */
+  .card.tight { padding-top: 10px; padding-bottom: 12px; }
+  .card.tight .project { margin-top: 6px; font-size: 38px; }
+  .card.tight .model { margin-top: 2px; }
+  .card.tight .tool { margin-top: 6px; gap: 4px; }
+  .card.tight .kind, .card.tight .partial { margin-top: 4px; }
+  .card.tight .buttons { gap: 8px; margin-top: 6px; }
+  .card.tight .buttons .wm-button { height: 96px; font-size: 30px; }
+  .card.tight .buttons .wm-button.primary { height: 96px; font-size: 34px; }
+  /* A question from an agent: what it asks, in the text face, and each answer a button of its
+     own. No answer is made to look like the right one. */
+  .asked { flex: 0 1 auto; min-height: 0; margin: 16px 0 0; font-size: 30px; font-weight: 500; line-height: 1.25; overflow: hidden; }
+  .card.asks .asked { flex: none; }
+  .card.asks.folded .asked { flex: 0 1 auto; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; }
+  .card.asks .buttons .choice[hidden], .card.asks .buttons .open[hidden] { display: none; }
+  /* Opened across the widget. */
+  .sheet.asking { grid-template-columns: minmax(0, 1fr) minmax(420px, 30%); }
+  .sheet.asking .asked { margin-top: 26px; font-size: 44px; line-height: 1.2; flex: 1 1 auto; }
+  .sheet .answers { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 0; }
+  .sheet .answers .wm-button { height: 100px; flex: 0 1 100px; min-height: 96px; font-size: 32px; padding: 0 16px; }
+  .sheet .answers .choice { border-color: var(--wm-accent); text-transform: none; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .sheet .answers .back { font-size: 28px; color: var(--wm-muted); }
+  .compact .asked { margin-top: 10px; font-size: 26px; }
+  .card.asks .buttons .choice { height: 96px; font-size: 30px; letter-spacing: 0.03em; text-transform: none; border-color: var(--wm-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; padding: 0 14px; }
+  .card.asks.tight .asked { font-size: 24px; margin-top: 6px; }
+  .wm-button.read { border-color: var(--wm-accent); color: var(--wm-accent); }
+  .partial { margin: 10px 0 0; font-family: var(--wm-font-label); font-weight: 600; font-size: 24px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wm-accent); line-height: 1.15; }
+  .partial[hidden] { display: none; }
+
+  /* One request, opened to read: it takes the whole widget. The text is on the left, set at a
+     size that reads at arm's length whatever the type size, a page at a time; the buttons are
+     on the right at their real size. */
+  #root.reading { display: block; }
+  /* One session, opened from its card: where it is, what it last did and the card's own
+     figures with room to read them on the left, what can be done with it on the right. Back is
+     at the bottom right, where it is on an opened request; End session is alone at the top,
+     the whole column away from it, so a finger going back never starts ending a session. */
+  .sheet.about { border-color: var(--wm-border); }
+  .sheet.about .time { flex: none; }
+  .sheet.about .where { margin: 18px 0 0; font-size: 24px; color: var(--wm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
+  .sheet.about .body { flex: 1 1 auto; min-height: 0; margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 44px; }
+  .sheet.about .did { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .sheet.about .recent { margin-top: 0; }
+  .sheet.about .did .doing:last-child, .sheet.about .did .recent:last-child { margin-bottom: 0; }
+  .sheet.about .figures { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-left: 44px; box-shadow: -1px 0 0 var(--wm-line); }
+  .sheet.about .figures .spark { flex: 1 1 0; min-height: 0; height: 0; margin: 20px 0 16px; }
+  .sheet.about .figures .rest { flex: 1 1 0; min-height: 0; }
+  .sheet.about .figures .stats { flex: none; margin: 0; font-size: 26px; line-height: 1.25; }
+  .sheet.about .answers { justify-content: flex-start; }
+  .sheet.about .answers .wm-button { flex: none; }
+  .sheet.about .answers .room { flex: 1 1 auto; min-height: 4px; }
+  .sheet.about .answers .pair { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sheet.about .answers .end:not(.primary) { color: var(--wm-muted); }
+  .sheet.about .answers .back { font-size: 32px; color: var(--wm-fg); }
+  .sheet.about .note { margin: 0; font-family: var(--wm-font-label); font-weight: 600; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.25; color: var(--wm-muted); }
+  .sheet.about .note.warn { color: var(--wm-accent); }
+  .sheet { position: absolute; inset: 12px 4px; box-sizing: border-box; border: 2px solid var(--wm-accent); border-radius: var(--wm-radius); padding: 22px 24px 22px 32px;
+           display: grid; grid-template-columns: minmax(0, 1fr) calc(480px * var(--wm-button-zoom, 1)); gap: 36px; }
+  .sheet .request { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .sheet header { flex: none; justify-content: flex-start; gap: 24px; }
+  .sheet .badge { flex: none; font-size: 22px; padding: 8px 12px 6px; }
+  .sheet .who { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 18px; }
+  .sheet .project { margin: 0; font-size: 38px; flex: 0 1 auto; }
+  .sheet .model { margin: 0; flex: 1 1 0; font-size: 24px; }
+  /* The tool, and what the agent says it is for or the file it is about. Nothing here is cut
+     short: it wraps, and anything long goes in with the text instead. */
+  .sheet .lead { flex: none; margin: 16px 0 0; display: flex; align-items: baseline; gap: 18px; min-width: 0; }
+  .sheet .lead .wm-label { flex: none; color: var(--wm-accent); }
+  .sheet .lead .said { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 26px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+  .sheet .lead .said.path { font-family: var(--wm-font-mono); font-size: 24px; }
+  .sheet .lead .kind { flex: none; margin: 0; font-size: 22px; color: var(--wm-muted); white-space: nowrap; }
+  .sheet .text { position: relative; flex: 1 1 auto; min-height: 0; margin-top: 14px; box-sizing: border-box; padding: 14px 20px; background: var(--wm-surface); border-radius: var(--wm-radius-button);
+                 display: flex; gap: 24px; overflow: hidden; font-family: var(--wm-font-mono); font-weight: 500; font-size: var(--read-size, 26px); line-height: var(--read-line, 36px); }
+  .sheet .column { flex: 1 1 0; min-width: 0; overflow: hidden; }
+  .sheet .rule { flex: none; width: 1px; background: var(--wm-line); }
+  .sheet .row { display: flex; min-height: var(--read-line, 36px); }
+  .sheet .gutter { flex: none; box-sizing: border-box; width: var(--read-gutter, 0); padding-right: 16px; text-align: right; white-space: pre; color: var(--wm-mark); }
+  .sheet .line { flex: 1 1 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+  /* An edit: what goes is dim, what comes in is bright and marked. */
+  .sheet .row.out, .sheet .row.out .gutter { color: var(--wm-dim); }
+  .sheet .row.in .gutter { color: var(--wm-accent); }
+  .sheet .row.said, .sheet .row.path { color: var(--wm-muted); }
+  .sheet .probe { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; }
+  .sheet .measure { position: absolute; left: 0; top: 0; visibility: hidden; }
+  /* The right-hand side is laid out in real pixels, like the buttons in it. */
+  .sheet .side { zoom: var(--wm-button-zoom, 1); display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; min-width: 0; min-height: 0; }
+  .sheet .side .wm-button { zoom: 1; padding: 0 10px; }
+  .sheet .pager { margin-bottom: auto; }
+  .sheet .pager[hidden] { display: none; }
+  .sheet .pageno { margin: 4px 0 0; font-family: var(--wm-font-label); font-weight: 600; font-size: 32px; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; }
+  .sheet .hint { margin: 10px 0 14px; font-family: var(--wm-font-label); font-weight: 600; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; color: var(--wm-accent); }
+  .sheet .hint.done { color: var(--wm-muted); }
+  .sheet .turn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  /* Approve across the top, the other three answers under it. */
+  .sheet .answer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sheet .turn[hidden] { display: none; }
+  .sheet .turn .wm-button { height: 96px; font-size: 28px; }
+  .sheet .answer .wm-button { height: 96px; font-size: 30px; }
+  .sheet .answer .approve { grid-column: 1 / -1; height: 112px; font-size: 40px; }
+  .sheet .answer .icon span { display: none; }
+  /* A widget too short for all that: the six buttons in two rows of three, under the page. */
+  .sheet.low { grid-template-columns: minmax(0, 1fr) calc(560px * var(--wm-button-zoom, 1)); }
+  .sheet.low .side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: end; gap: 12px; }
+  .sheet.low .pager, .sheet.low .turn, .sheet.low .answer { display: contents; }
+  .sheet.low .pager[hidden], .sheet.low .turn[hidden] { display: none; }
+  .sheet.low .pageno, .sheet.low .hint { grid-column: 1 / -1; margin: 0; }
+  .sheet.low .answer .icon { order: 1; }
+  .sheet.low .answer .approve { order: 2; grid-column: auto; height: 96px; font-size: 30px; }
+  .sheet.low .answer .deny { order: 3; }
+  .sheet.low .answer .back { order: 4; }
+
+  /* More sessions than columns: the last column lists the rest. Each line of it opens its
+     session as a card would, so each is a target a finger finds: 64 px on the glass whatever
+     the type size, and as many of them as the cell is tall enough for. */
+  .more { gap: 10px; }
+  .more .row { flex: none; display: flex; align-items: center; gap: 14px; min-width: 0; width: 100%; height: calc(64px * var(--wm-unzoom, 1)); box-sizing: border-box;
+               padding: 0; border: 0; border-radius: var(--wm-radius-button); background: none; text-align: left; }
+  .more .row:active { background: var(--wm-surface); }
+  .more .row:active .name { color: var(--wm-fg); }
+  .more .name { flex: 1 1 auto; min-width: 0; font-size: 34px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--wm-muted); }
+  .more .num { font-size: 28px; font-weight: 500; color: var(--wm-muted); }
+  .more .dot { background: var(--wm-dim); }
+  .more .dot.ring { background: transparent; border-color: var(--wm-dim); }
+  .more .dot.asking { background: var(--wm-accent); }
+  .more .asking-label { color: var(--wm-accent); }
+  /* A listed session that needs you: its line is outlined in the accent and says what a tap on
+     it does, which is to open the request across the widget. */
+  .more .row.asks { padding: 0 14px; box-shadow: inset 0 0 0 2px var(--wm-accent); }
+  .more .row.asks .name { color: var(--wm-fg); }
+  .more .row.asks .num { flex: none; font-family: var(--wm-font-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wm-accent); }
+
+  /* Nothing to show: one line that says so, and a quieter one under it for what to do. */
+  .empty { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; box-shadow: none; text-align: center; }
+  .empty .words { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: min(8vh, 70px) min(8vw, 220px); }
+  /* Over the picture the words stand in a soft shade, so a light passing behind them never
+     takes them with it. */
+  .spaced .empty .words { background: radial-gradient(closest-side, color-mix(in srgb, var(--wm-bg) 70%, transparent) 0%, color-mix(in srgb, var(--wm-bg) 50%, transparent) 55%, transparent 100%); }
+  [data-theme="guildhall"][data-surface="cards"] .spaced .empty .words { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0) 100%); }
+  .col.vacant { padding: 0; box-shadow: none; pointer-events: none; }
+  .empty .hint { margin: 0; font-size: 26px; font-weight: 500; line-height: 1.25; color: var(--wm-muted); text-wrap: balance; }
+
+  /* Compact type: used whenever cards are small, either because there are two rows or because
+     there are five or more columns. */
+  .compact .col { padding: 18px 24px 20px; }
+  .compact .col.ask { padding: 8px; }
+  .compact .col .wm-label { font-size: 24px; }
+  .compact .dot { width: 14px; height: 14px; }
+  .compact .time { font-size: 26px; }
+  .compact .project { margin-top: 14px; font-size: 44px; }
+  .compact .model { margin-top: 6px; font-size: 24px; }
+  .compact .recent { margin: 10px 0 12px; }
+  .compact .pct { font-size: 56px; }
+  .compact .pct small { font-size: 30px; }
+  .compact .meter { height: 12px; margin-top: 10px; }
+  .compact .card { padding: 12px 16px 14px; }
+  .compact .badge { font-size: 22px; padding: 8px 12px 6px; }
+  .compact .waiting { font-size: 26px; }
+  .compact .card .project { margin-top: 12px; font-size: 40px; }
+  .compact .card .model { margin-top: 6px; }
+  .compact .tool { margin-top: 12px; gap: 8px; }
+  .compact .tool code { font-size: 24px; line-height: 1.25; -webkit-line-clamp: 5; }
+  .compact .note { margin-top: 12px; font-size: 28px; }
+  .compact .buttons { gap: 10px; }
+  .compact .buttons .wm-button { height: 96px; font-size: 30px; }
+  .compact .buttons .wm-button.primary { height: 104px; font-size: 36px; }
+  .compact .more { gap: 10px; }
+  .compact .more .name { font-size: 28px; }
+  .compact .more .num { font-size: 24px; }
+  /* Six or more columns: the terminal button is its icon. */
+  .slim .buttons .icon span, .narrow .buttons .icon span { display: none; }
+  .slim .badge { letter-spacing: 0.06em; }
+  .slim .project { font-size: 40px; }
+  .slim .card .project { font-size: 36px; }
+
+  /* A request on a card kept in its place among two rows: everything it needs in the half-height
+     cell. The badge and the time, the project with the tool beside it, as many whole lines of
+     the command or the question as there is room for, and one row of buttons, none under 64 px
+     on the glass whatever the type size. What cannot be answered from so small a card is
+     answered from one button that opens it across the widget. */
+  .col.brief .card { padding: 10px 14px 12px; }
+  .col.brief .who { flex: none; display: flex; align-items: center; gap: 12px; margin-top: 10px; min-width: 0; }
+  .col.brief .who .project { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 34px; line-height: 1.15; }
+  .col.brief .who .wm-label { flex: none; font-size: 22px; color: var(--wm-muted); }
+  .col.brief .who .mark { flex: none; margin-right: 0; }
+  .col.brief .tool { margin-top: 8px; gap: 4px; }
+  .col.brief .tool code { -webkit-line-clamp: 6; }
+  .col.brief .partial { display: none; }
+  .col.brief .note { margin-top: 8px; font-size: 26px; }
+  .col.brief .asked, .col.brief .card.asks.tight .asked { margin-top: 8px; font-size: 26px; }
+  .col.brief .buttons { display: flex; gap: 8px; margin-top: 8px; }
+  .col.brief .buttons .wm-button, .col.brief .buttons .wm-button.primary, .col.brief .card.asks .buttons .choice {
+    flex: 1 1 auto; height: calc(72px * var(--wm-unzoom, 1) / var(--wm-button-zoom, 1)); min-width: calc(64px * var(--wm-unzoom, 1) / var(--wm-button-zoom, 1));
+    padding: 0 8px; font-size: 30px; white-space: nowrap; overflow: hidden; }
+  .col.brief .card.asks .buttons .choice { flex-basis: 0; }
+  .col.brief .buttons .icon { flex: 0 0 calc(64px * var(--wm-unzoom, 1) / var(--wm-button-zoom, 1)); }
+  .col.brief .buttons .icon span { display: none; }
+  .col.brief .buttons [hidden] { display: none; }
+  /* Where a card may be put down in an empty place, the place is outlined as a card's is. */
+  .col.landing { padding: 0; pointer-events: none; }
+
+  /* Two rows */
+  #root.dense { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .dense .recent { margin: 8px 0 8px; gap: 2px; }
+  .dense .context { align-items: center; gap: 20px; }
+  .dense .context .wm-label { display: none; }
+  .dense .context .meter { flex: 1 1 auto; margin: 0; }
+  .dense .pct { font-size: 40px; }
+  .dense .pct small { font-size: 26px; }
+
+  /* ---- Guildhall ----
+     The theme that is more than colours. The gold, the frames, the bars and the buttons are in
+     tokens.css; what follows is this widget's own share, and all of it is under the theme. */
+  /* On cards each session has a framed panel of its own, and the page shows between them, so
+     the widget itself has no card and no frame. */
+  :root[data-theme="guildhall"][data-surface="cards"], :root[data-theme="guildhall"][data-surface="cards"] body { background: transparent; }
+  :root[data-theme="guildhall"][data-surface="cards"] body::before, :root[data-theme="guildhall"][data-surface="cards"] body::after { content: none; }
+  [data-theme="guildhall"][data-surface="cards"] #root:not(.reading) { left: calc(8px - 4 * var(--gh-px)); right: calc(8px - 4 * var(--gh-px)); }
+  /* The frame's corners need a little room on the glass. At the large type size the card's own
+     padding is already that much, so nothing moves there; at the finer sizes it is made up. */
+  [data-theme="guildhall"][data-surface="cards"] .col { position: relative; isolation: isolate; box-shadow: none; padding: max(28px, calc(20 * var(--gh-px))) max(36px, calc(25 * var(--gh-px))); }
+  [data-theme="guildhall"][data-surface="cards"] .compact .col { padding: max(18px, calc(18 * var(--gh-px))) max(24px, calc(24 * var(--gh-px))) max(20px, calc(18 * var(--gh-px))); }
+  [data-theme="guildhall"][data-surface="cards"] .col::before { content: ""; position: absolute; inset: calc(4 * var(--gh-px)); z-index: -1; background: var(--gh-grain), var(--gh-leather);
+    box-shadow: inset 0 0 calc(34 * var(--gh-px)) rgba(0, 0, 0, 0.55), 0 0 0 1px #000, 0 3px 10px rgba(0, 0, 0, 0.6); }
+  [data-theme="guildhall"][data-surface="cards"] .col::after { content: ""; position: absolute; inset: calc(4 * var(--gh-px)); box-sizing: border-box; pointer-events: none;
+    border: calc(30 * var(--gh-px)) solid transparent; border-image: var(--gh-frame) 30; }
+  /* With a picture for the empty places, an empty place is a frame with no leather in it: a
+     window the picture is seen through. */
+  [data-theme="guildhall"][data-surface="cards"] .spaced .col.vacant::before, [data-theme="guildhall"][data-surface="cards"] .spaced .col.empty::before { content: none; }
+  /* The card that needs the owner brings a frame of its own. */
+  [data-theme="guildhall"][data-surface="cards"] .col.ask, [data-theme="guildhall"][data-surface="cards"] .compact .col.ask { padding: calc(6 * var(--gh-px)); }
+  [data-theme="guildhall"][data-surface="cards"] .col.ask::before, [data-theme="guildhall"][data-surface="cards"] .col.ask::after { content: none; }
+  [data-theme="guildhall"][data-surface="cards"] .col.target::after { border-image-source: var(--gh-frame-bright); }
+  [data-theme="guildhall"][data-surface="cards"] .col.lifted::before { box-shadow: inset 0 0 calc(34 * var(--gh-px)) rgba(0, 0, 0, 0.55), 0 18px 48px rgba(0, 0, 0, 0.7); }
+  [data-theme="guildhall"] .col.lifted, [data-theme="guildhall"] .col.target { background: transparent; box-shadow: none; }
+  /* Flat on the page: the rules between sessions are gold and fade at their ends. */
+  [data-theme="guildhall"][data-surface="flat"] .col { position: relative; box-shadow: none; }
+  [data-theme="guildhall"][data-surface="flat"] .col:not(.ask)::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: var(--gh-rule-down); }
+  [data-theme="guildhall"][data-surface="flat"] .dense .col:not(.ask)::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--gh-rule); }
+  [data-theme="guildhall"][data-surface="flat"] .col.lifted { background: var(--wm-surface); box-shadow: 0 0 0 2px var(--gh-gold), 0 18px 48px rgba(0, 0, 0, 0.6); }
+  [data-theme="guildhall"][data-surface="flat"] .col.target { box-shadow: inset 0 0 0 4px var(--wm-accent); }
+
+  /* A session's state is a stone: green while it works, dull while it rests. */
+  [data-theme="guildhall"] .dot { background: radial-gradient(circle at 34% 30%, #E6FFD2 0%, #63C853 42%, #1E6A22 100%); box-shadow: 0 0 0 1px #0B0805, 0 0 0 2px var(--gh-gold-lo); }
+  [data-theme="guildhall"] .dot.ring { border: 0; background: radial-gradient(circle at 34% 30%, #A39680 0%, #5A4F3C 45%, #2A2318 100%); }
+  [data-theme="guildhall"] .quiet .dot { background: radial-gradient(circle at 34% 30%, #A39680 0%, #5A4F3C 45%, #2A2318 100%); }
+  [data-theme="guildhall"] .more .dot.asking { background: radial-gradient(circle at 34% 30%, #FFF6D2 0%, var(--wm-accent) 45%, #8F6418 100%); }
+  /* A gold rule under the line that says what a session is doing and for how long. */
+  [data-theme="guildhall"] .col:not(.ask) > header { position: relative; }
+  [data-theme="guildhall"] .col:not(.ask) > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-9 * var(--gh-px)); height: var(--gh-px); background: var(--gh-rule); }
+  [data-theme="guildhall"] .compact .col:not(.ask) > header::after { bottom: calc(-6 * var(--gh-px)); }
+  [data-theme="guildhall"] .project { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
+  /* What a session is doing is one line, however narrow the card. Where eight cards share the
+     width at the large type size nothing but the plain words in the condensed face fits beside the timer. */
+  [data-theme="guildhall"] #root:not(.pinched) .col .state { min-width: 0; }
+  [data-theme="guildhall"] #root:not(.pinched) .col .state .wm-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-theme="guildhall"] .pinched .col .wm-label, [data-theme="guildhall"] .pinched .badge { font-family: "Barlow Semi Condensed", "Barlow", Arial, sans-serif; }
+  /* An agent's mark is a small shield in its colour. */
+  [data-theme="guildhall"] .mark { padding: 0.06em 0.38em 0.2em; border-radius: 3px 3px 50% 50% / 3px 3px 42% 42%; color: #1A1108;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.3) 100%), var(--mark, var(--wm-muted));
+    box-shadow: inset 0 0 0 1px rgba(11, 8, 5, 0.8), inset 0 0 0 2px rgba(255, 240, 200, 0.4); }
+  /* The owner's own picture is shown as it is: no shield behind it, and as tall as the shield. */
+  [data-theme="guildhall"] .mark.pic { width: 1.2em; padding-left: 0.23em; padding-right: 0.23em; border-radius: 0; background: none; box-shadow: none; color: transparent; }
+  /* How much of its context a session has used, as a bar that fills: ticks every tenth, and a
+     bright cap where it has got to. */
+  [data-theme="guildhall"] .meter { position: relative; background: var(--gh-trough); box-shadow: var(--gh-trough-rim); }
+  [data-theme="guildhall"] .meter::after { content: ""; position: absolute; inset: 0; background: var(--gh-ticks); }
+  [data-theme="guildhall"] .meter div { position: relative; overflow: hidden; background: var(--gh-fill-blue); }
+  [data-theme="guildhall"] .meter div::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: calc(3 * var(--gh-px)); background: #EAF4FF; }
+  [data-theme="guildhall"] .quiet .meter div { background: var(--gh-fill-dull); }
+  [data-theme="guildhall"] .quiet .meter div::after { background: #B9A888; }
+  [data-theme="guildhall"] .spark polyline { stroke: var(--gh-gold-lo); }
+
+  /* The card that needs the owner: the bright frame, a warmer ground, and a slow glow from its
+     edge. The glow is drawn once and only its strength changes. */
+  [data-theme="guildhall"] .card, [data-theme="guildhall"] .sheet { position: relative; background: var(--gh-grain), linear-gradient(180deg, #2E210D 0%, #20160B 40%, #17100A 100%);
+    border-image: var(--gh-frame-bright) 30 / calc(30 * var(--gh-px)) / calc(5 * var(--gh-px)); box-shadow: 0 0 calc(22 * var(--gh-px)) rgba(242, 193, 78, 0.22); }
+  [data-theme="guildhall"] .sheet { position: absolute; border-image-outset: 0; }
+  [data-theme="guildhall"] .card::before, [data-theme="guildhall"] .sheet:not(.about)::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 calc(46 * var(--gh-px)) rgba(242, 193, 78, 0.34); animation: gh-glow 2.8s ease-in-out infinite alternate; will-change: opacity; }
+  @keyframes gh-glow { from { opacity: 0.25; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { [data-theme="guildhall"] .card::before, [data-theme="guildhall"] .sheet::before { animation: none; } }
+  /* A session opened from its card is not asking for anything: the plain frame. */
+  [data-theme="guildhall"] .sheet.about { background: var(--gh-grain), var(--gh-leather); border-image-source: var(--gh-frame); box-shadow: 0 0 0 1px #000; }
+  /* What is asked of the owner is said on a banner, dark lettering on gold. */
+  [data-theme="guildhall"] .badge { --notch: 8px; position: relative; border-radius: 0; background: linear-gradient(180deg, #FFF0BC 0%, #F2C14E 45%, #C8922C 100%); color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.55);
+    clip-path: polygon(var(--notch) 0, calc(100% - var(--notch)) 0, 100% 50%, calc(100% - var(--notch)) 100%, var(--notch) 100%, 0 50%); }
+  /* The command itself stands on a dark slip, so it is the first thing read. The slip is drawn
+     around the text and takes no room from it. */
+  [data-theme="guildhall"] .tool code { background: rgba(8, 6, 4, 0.55); box-shadow: 0 0 0 calc(6 * var(--gh-px)) rgba(8, 6, 4, 0.55), 0 0 0 calc(7 * var(--gh-px)) #5A4320; }
+  [data-theme="guildhall"] .sheet .text { background: #0E0A06; box-shadow: inset 0 0 0 1px #5A4320, inset 0 2px 12px rgba(0, 0, 0, 0.8); }
+  [data-theme="guildhall"] .sheet .rule { background: var(--gh-rule-down); }
+</style>
+</head>
+<body>
+<div id="space" aria-hidden="true" hidden></div>
+<div id="root"></div>
+<button id="undo" class="wm-button" type="button" data-diag="Undo hide" hidden></button>
+<script src="/web/sdk/wm.js"></script>
+<script src="/web/sdk/backdrop.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { settings, size, theme } = await wm.ready();
+  // Buttons keep their real size whatever the type setting, so what fits beside one goes by
+  // real pixels: the width as drawn, not the width the smaller type has to lay out in.
+  const drawnScale = (theme && Number(theme.scale)) || 1;
+  const buttonScale = (theme && Number(theme.button)) || 1;   // how large a button is on the glass
+  let sessions = [];
+  let showIdle = settings.show_idle !== false;
+  const busy = new Set();   // action ids with a tap in flight
+  let reading = null;       // id of the request opened across the whole widget, if any
+  const pageAt = new Map(); // request id -> the page of it on show when it is open
+  const seen = new Map();   // request id -> the pages of it that have been on show, and of which paging
+  const cleared = new Set();// request ids whose whole text is, or has been, on show
+  let paged = null;         // the last request laid out in pages, kept while nothing about it changes
+  let drawn = "";           // what the last render was made from
+  let placedAt = 0;         // when the cards were last moved by hand, or a guarded tap was made
+  // Where each request is on show, and since when. A touch landing just after a request came
+  // to be under the finger was meant for what was there before, so Approve waits a moment; but
+  // only for the request that moved. One arriving or leaving elsewhere on the panel does not
+  // make the others deaf, which it did when one time stood for them all.
+  const placeOf = new Map(); // request id -> { where, at }
+  const settledFor = (id) => Date.now() - Math.max(placedAt, (placeOf.get(id) || { at: 0 }).at);
+  // The setting is how many columns the full width gets; a narrower widget gets as many as fit
+  // at a readable width.
+  let width = size.width;
+  let wanted = settings.columns;
+  const columnCount = () => Math.max(1, Math.min(Math.max(3, Math.min(8, Math.round(Number(wanted)) || 6)), Math.floor(width / 300)));
+  let COLUMNS = columnCount();
+  let dense = false;        // two rows of shorter cards, once there are more sessions than columns
+  let fill = settings.fill !== false;   // fewer sessions than columns share the whole width
+  // An edit or a write can be approved from its card, on the file and the size of the change,
+  // with the change itself one tap away. Switched off, it must be read first.
+  let quickEdits = settings.quick_edits !== false;
+  let playful = settings.playful === true;   // a turn of phrase in place of "Thinking"
+  let across = COLUMNS;     // the columns drawn this time
+  let emptyGrid = null;     // the columns and rows the cards were last drawn in, once they have been
+  // Kept in place, a session's card stays in the cell it was given whatever the session, or any
+  // other, is doing, and a card can be moved by holding it and dragging it onto another's place
+  // or an empty one. The places are remembered by agent and project name, so a project comes
+  // back to its place after a restart.
+  let marks = settings.agent_mark !== false;
+  let markColour = settings.mark_colour || "Own";
+  let pinned = settings.pinned !== false;
+  const keyOf = (s) => `${s.agent}:${s.project || s.id}`;
+  // What was remembered before places were: the order the cards stood in. It is read once, to
+  // give each session its first place in that order.
+  const order = Array.isArray(settings.remembered) ? settings.remembered.filter((key) => typeof key === "string").slice(0, 60) : [];
+  const recalled = settings.remembered && !Array.isArray(settings.remembered) && Array.isArray(settings.remembered.places)
+    ? settings.remembered.places.map((key) => (typeof key === "string" ? key : "")).slice(0, 60) : [];
+  // Where every card is: which place each session has, and the columns and rows they are in.
+  let plan = { seats: new Map(), across: 0, rows: 0, memory: recalled };
+  let askedAt = 0;          // when anything last needed the owner
+  const CALM_MS = 8000;     // how long nothing must have needed the owner before the cards may close up
+  let savedPlaces = JSON.stringify(recalled);
+  function savePlaces() {
+    const text = JSON.stringify(plan.memory);
+    if (text === savedPlaces) return;
+    savedPlaces = text;
+    wm.action("remember", { value: { places: plan.memory } }).catch(() => { savedPlaces = ""; });
+  }
+
+  // ---- a place for every card ----
+  // The whole rule for where cards go while they are kept in place, and nothing else: it is
+  // given what was (`was`: each session's place, the columns and rows, and the places
+  // remembered by name) and what is (`now`: the sessions with a card or wanting one, in the
+  // order newcomers are to be seated, the columns the widget has room for, whether it is tall
+  // enough for two rows, whether few cards share the width, and whether this is a calm moment),
+  // and answers with where everything is. A place is a number, counted along the top row and
+  // then the second. It is written to stand alone, so that it can be run without the widget.
+  //
+  // - A session keeps its place for as long as it has a card. Nothing a session does, and
+  //   nothing another session does, is looked at here but whether it is there: a request
+  //   changes no place.
+  // - A place left empty stays empty until a session with no card takes it: a project that is
+  //   remembered its own if that is free, otherwise the first free one. The widget is made
+  //   anew each time its page is shown, and the cards must then be exactly where they were,
+  //   so a remembered place is taken whichever column it is in.
+  // - The grid grows the moment a card needs the room: a second row for more sessions than
+  //   columns, another column while few cards share the width. It closes up again, a row or a
+  //   column fewer, only in a calm moment, and then a card from the row that goes takes the
+  //   free place nearest its column.
+  // - With more sessions than places the last place lists the rest. The card that was there
+  //   joins the list, and a listed session is given the next place that comes free, one that
+  //   needs the owner first.
+  /* places:begin */
+  function settle(was, now) {
+    const columns = now.columns, count = now.sessions.length;
+    const here = new Map(now.sessions.map((s) => [s.id, s]));
+    const seats = new Map();
+    for (const [id, seat] of was.seats || []) if (here.has(id)) seats.set(id, seat);
+    // A change of setting or of room is the owner's own doing: the grid is worked out afresh,
+    // and the cards keep their order along the rows.
+    const afresh = !was.across || was.columns !== columns || was.fill !== now.fill || was.tall !== now.tall;
+    const top = () => Math.max(-1, ...seats.values());
+    let owed = false;
+    const wanted = count > columns && now.tall ? 2 : 1;
+    let rows = afresh ? wanted : was.rows;
+    if (wanted > rows || (wanted < rows && now.calm)) rows = wanted;
+    else if (wanted < rows) owed = true;
+    const all = columns * rows;
+    const room = count > all ? all - 1 : all;
+
+    // Cards whose place is no longer there: each to the free place nearest its column, and to
+    // the list of the rest when there is none.
+    for (const [id, seat] of Array.from(seats).filter((entry) => entry[1] >= room).sort((a, b) => a[1] - b[1])) {
+      seats.delete(id);
+      const used = new Set(seats.values()), column = seat % (was.across || columns);
+      let best = -1;
+      for (let free = 0; free < room; free += 1) {
+        if (!used.has(free) && (best < 0 || Math.abs((free % columns) - column) < Math.abs((best % columns) - column))) best = free;
+      }
+      if (best >= 0) seats.set(id, best);
+    }
+
+    // Sessions with no card yet. When there are more of them than places, the ones that need
+    // the owner are seated first.
+    const memory = Array.isArray(was.memory) ? was.memory.slice() : [];
+    let waiting = now.sessions.filter((s) => !seats.has(s.id));
+    if (waiting.length > room - seats.size) {
+      const first = waiting.filter((s) => s.asking).concat(waiting.filter((s) => !s.asking)).slice(0, Math.max(0, room - seats.size));
+      waiting = waiting.filter((s) => first.includes(s));
+    }
+    const sharing = rows === 1 && now.fill;
+    for (const s of waiting) {
+      const used = new Set(seats.values());
+      const own = memory.findIndex((key, index) => key === s.key && !used.has(index));
+      let seat = own < room ? own : -1;
+      for (let free = 0; free < room; free += 1) {
+        if (used.has(free)) continue;
+        // One remembered in a row that is no longer there: the free place nearest its column.
+        if (seat < 0 || (own >= room && Math.abs((free % columns) - (own % columns)) < Math.abs((seat % columns) - (own % columns)))) seat = free;
+        if (own < room) break;
+      }
+      if (seat >= 0) seats.set(s.id, seat);
+    }
+
+    // Few cards share the width: as many columns as reach the last card, and never fewer than three.
+    let across = columns;
+    if (sharing) {
+      const fits = Math.min(columns, Math.max(3, count, top() + 1));
+      across = afresh || was.rows !== 1 || fits >= was.across || now.calm ? fits : was.across;
+      if (across !== fits) owed = true;
+    }
+
+    // What is remembered: each place by the name of the session in it. A name with a session
+    // on the panel is remembered only where that session is.
+    const sat = new Map(Array.from(seats).map(([id, seat]) => [seat, here.get(id).key]));
+    const live = new Set(now.sessions.map((s) => s.key));
+    for (let place = 0; place < Math.max(memory.length, all); place += 1) memory[place] = sat.has(place) ? sat.get(place) : live.has(memory[place]) ? "" : memory[place] || "";
+    while (memory.length && !memory[memory.length - 1]) memory.pop();
+
+    const rest = now.sessions.filter((s) => !seats.has(s.id)).map((s) => s.id);
+    const moved = !!was.across && (was.across !== across || was.rows !== rows || Array.from(was.seats).some(([id, seat]) => seats.has(id) && seats.get(id) !== seat));
+    return { seats, across, rows, columns, fill: now.fill, tall: now.tall, more: rest.length ? across * rows - 1 : -1, rest, memory: memory.slice(0, 60), owed, moved };
+  }
+  /* places:end */
+
+  const AGENTS = { claude: "claude code", codex: "codex cli", copilot: "github copilot", cursor: "cursor" };
+  // A theme may have a turn of phrase of its own for states and labels. This is the whole of it
+  // for this widget: the plain words on the left, the theme's on the right. Tool names, commands,
+  // projects, models and figures are never reworded, and neither are Approve, Deny or Advisory.
+  // Where a phrase has two forms, the second is for a card too narrow for the first; on the
+  // narrowest cards of all only the plain words fit.
+  const ornate = !!theme && theme.id === "guildhall";
+  const WORDS = ornate && theme.wording ? {
+    "Running": ["On a quest", "Questing"], "Idle": "Resting", "Done": ["Quest complete", "Complete"],
+    "Needs approval": "Awaits your word", "Needs input": ["Seeks counsel", "Needs input"],
+    "Context": "Focus", "Thinking…": "Channelling…", "Working…": "Adventuring…",
+    "helper": "companion", "helpers": "companions", "No agents running": "The hall is quiet",
+    "Last active": "At rest for", "Active": "At rest", "Last active just now": "Newly at rest", "Quiet": ["No word for", "No word"],
+    "Approved": "Granted", "Denied": "Refused", "Answered": "Counselled",
+  } : {};
+  let tight = false;        // the cards on show are narrow ones
+  let pinched = false;      // and these the narrowest
+  const say = (words) => { const own = WORDS[words]; return !own || pinched ? words : Array.isArray(own) ? own[tight ? 1 : 0] : own; };
+  const STATES = { running: "Running", idle: "Idle", completed: "Done", waiting_permission: "Needs approval", needs_input: "Needs input" };
+  const stateOf = (s) => (STATES[s.state] ? say(STATES[s.state]) : s.state);
+  const needsYou = (s) => s.state === "waiting_permission" || s.state === "needs_input";
+  // A session that has stopped reporting is not known to be doing what it last said. Its card
+  // says that it has gone quiet and for how long, in whole minutes, in place of its state.
+  function quietText(since) {
+    const minutes = Math.floor(Math.max(0, Date.now() - Date.parse(since)) / 60000);
+    if (!(minutes >= 0)) return say("Quiet");
+    return `${say("Quiet")} ${minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`}`;
+  }
+  const stateLabel = (s) => (s.stale ? el("span", { class: "wm-label", "data-quiet": s.updated_at || "", text: quietText(s.updated_at) }) : el("span", { class: "wm-label", text: stateOf(s) }));
+
+  // ---- small helpers ----
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), val);
+      else if (val !== null && val !== undefined && val !== false) node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+  const two = (n) => String(n).padStart(2, "0");
+  function since(iso, withHours) {
+    const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+    const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+    // A session open for days is told in days: hundreds of hours are hard to read at a glance.
+    if (withHours) return h >= 24 ? `${Math.floor(h / 24)}d ${two(h % 24)}h` : `${two(h)}:${two(m)}:${two(s)}`;
+    // Minutes and seconds while that is five characters; after that the seconds stop mattering.
+    return h * 60 + m < 100 ? `${two(h * 60 + m)}:${two(s)}` : `${h}h ${two(m)}m`;
+  }
+  // How long a session has been open, in the line at the top of its card. Told to the second
+  // where there is room; in a column too narrow for that beside the state, in hours and
+  // minutes, and in the narrowest in the largest unit alone. The first that fits is kept while
+  // the card stands, so the line never grows back and forth as the seconds turn.
+  function ageForm(iso, form) {
+    if (!form) return since(iso, true);
+    const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+    const d = Math.floor(seconds / 86400), h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60);
+    if (form === 1) return d ? `${d}d ${two(h % 24)}h` : h ? `${h}h ${two(m)}m` : m ? `${m}m ${two(seconds % 60)}s` : `${seconds}s`;
+    return d ? `${d}d` : h ? `${h}h` : m ? `${m}m` : `${seconds}s`;
+  }
+  function fitAge(node) {
+    const line = node.parentNode;
+    for (let form = Number(node.dataset.form) || 0; form < 3; form += 1) {
+      const text = ageForm(node.dataset.since, form);
+      if (node.textContent !== text) node.textContent = text;
+      node.dataset.form = String(form);
+      if (line.scrollWidth <= line.clientWidth + 1) break;
+    }
+  }
+  const modelLine = (s) => [AGENTS[s.agent] || s.agent, (s.model || "").toLowerCase()].filter(Boolean).join(" · ");
+  // An agent's mark is two letters and a colour of its own. The agents with adapters have theirs
+  // set; any other name gets its first two letters and a colour worked out from the name, so it
+  // is the same every time.
+  const MARKS = { claude: ["CC", "#E0895F"], codex: ["CX", "#6FA8FF"], copilot: ["CP", "#B58CF2"], cursor: ["CU", "#5FC9A8"] };
+  function markOf(agent) {
+    if (MARKS[agent]) return MARKS[agent];
+    const name = String(agent || "");
+    const letters = name.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "?";
+    let sum = 0;
+    for (const letter of name) sum = (sum * 31 + letter.charCodeAt(0)) % 360;
+    return [letters, `hsl(${sum}, 62%, 68%)`];
+  }
+  // The owner's own pictures, one element to a card, kept from one drawing to the next: a card
+  // is drawn again many times a minute, and a picture made anew each time would blink.
+  const pictures = new Map();   // session id and address -> { node, round }
+  const unusable = new Set();   // addresses that would not draw; their agents keep their letters
+  let round = 0;                // which drawing is being made
+  function pictureOf(s, mark) {
+    const key = `${s.id} ${s.icon}`;
+    let kept = pictures.get(key);
+    // Twice in one drawing is two places; the second gets a picture of its own.
+    if (!kept || kept.round === round) {
+      const node = el("img", { alt: "", draggable: "false" });
+      node.src = s.icon;
+      kept = { node, round };
+      if (!pictures.has(key)) pictures.set(key, kept);
+    }
+    kept.round = round;
+    // A file that will not draw gives the letters their place back.
+    kept.node.onerror = () => { unusable.add(s.icon); pictures.delete(key); mark.classList.remove("pic"); mark.removeAttribute("role"); mark.removeAttribute("aria-label"); mark.setAttribute("aria-hidden", "true"); kept.node.remove(); };
+    return kept.node;
+  }
+  function markNode(s) {
+    if (!marks) return null;
+    const [letters, colour] = markOf(s.agent);
+    const mark = el("span", { class: "mark", text: letters, "aria-hidden": "true" });
+    if (markColour === "Accent") mark.style.setProperty("--mark", "var(--wm-accent)");
+    else if (markColour !== "Plain") mark.style.setProperty("--mark", colour);
+    // Only an address on the bus's own pictures is ever drawn.
+    if (typeof s.icon === "string" && s.icon.startsWith("/agent-icons/") && !unusable.has(s.icon)) {
+      mark.classList.add("pic");
+      mark.removeAttribute("aria-hidden");
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", letters);
+      mark.append(pictureOf(s, mark));
+    }
+    return mark;
+  }
+  function modelOf(s) {
+    const line = el("p", { class: "model wm-mono" });
+    const mark = markNode(s);
+    if (mark) line.append(mark);
+    line.append(modelLine(s));
+    return line;
+  }
+  const pct = (s) => (typeof s.context_pct === "number" ? Math.max(0, Math.min(100, Math.round(s.context_pct))) : null);
+  const dot = (s) => el("span", { class: "dot" + (s.state === "running" && !s.stale ? "" : " ring"), "aria-hidden": "true" });
+
+  // ---- a session that is getting on with it ----
+  function workingColumn(s, quiet) {
+    const value = pct(s);
+    const told = !!nudge && nudge.key === s.id;
+    // A card is known by its session, never by its project: two sessions in one project are two cards.
+    return el("article", { class: "col" + (quiet ? " quiet" : "") + (s.stale ? " stale" : "") + (told && nudge.fresh && wm.lively() ? " shake" : ""), "data-key": s.id, onclick: () => look(s.id, s.id) },
+      el("header", {},
+        el("div", { class: "state" }, dot(s), stateLabel(s)),
+        // How long a session has been open counts on only while it is known to be open.
+        s.stale ? null : el("time", { class: "time wm-mono", "data-since": s.started_at, "data-hours": "1", text: since(s.started_at, true) })),
+      el("h2", { class: "project", text: s.project || s.id }),
+      modelOf(s),
+      recentList(s), told ? toldLine() : doingLine(s), statsRow(s), sparkline(s),
+      contextRow(value));
+  }
+
+  // ---- a tap that cannot open a session ----
+  // A session is never opened over a request, so while one waits a tap on a calm card would
+  // do nothing at all. The card says why instead, for a few seconds, and then is as it was.
+  const TOLD = ["Answer the open request first", "Answer the request first", "Request first"];
+  let nudge = null;         // the card that is saying so: { key, fresh }, fresh until it has been drawn once
+  let nudgeTimer = null;
+  function look(id, key) {
+    if (!sessions.some(needsYou)) { if (wm.noting()) wm.why("opened the session"); return view(id); }
+    if (wm.noting()) wm.why("ignored: a request is waiting");
+    nudge = { key, fresh: true };
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(() => { nudge = null; drawn = ""; render(); }, 2600);
+    drawn = "";
+    render();
+  }
+  const toldLine = () => el("p", { class: "doing told", "data-told": "1", role: "status" }, el("span", { class: "when", text: TOLD[0] }));
+  // The longest way of saying it that fits the card.
+  function fitTold() {
+    for (const node of root.querySelectorAll("[data-told]")) {
+      const when = node.querySelector(".when");
+      for (const form of TOLD) {
+        when.textContent = form;
+        if (when.scrollWidth <= when.clientWidth + 1) break;
+      }
+    }
+    if (nudge) nudge.fresh = false;
+  }
+
+  // ---- what it is doing now ----
+  const VERBS = { Bash: "Running", Edit: "Editing", MultiEdit: "Editing", NotebookEdit: "Editing", Write: "Writing", Read: "Reading", Grep: "Searching",
+    Glob: "Looking for", WebFetch: "Fetching", WebSearch: "Searching the web", Task: "Handing off", Agent: "Handing off", TodoWrite: "Planning",
+    shell: "Running", exec_command: "Running", local_shell: "Running", apply_patch: "Editing", update_plan: "Planning" };
+  const FILES = ["Edit", "MultiEdit", "NotebookEdit", "Write", "Read"];
+  // For the owner who would like the wait to have some character. One per turn, so it holds
+  // still while the turn lasts.
+  const MUSING = theme && theme.wording && theme.id === "guildhall"
+    ? ["Scrying", "Conjuring", "Forging", "Divining", "Brewing", "Enchanting", "Reading the runes", "Consulting the tomes", "Charting the map", "Whetting the blade",
+      "Tempering", "Weaving", "Kindling", "Transmuting", "Summoning", "Weighing the omens", "Tracking", "Foraging", "Inscribing", "Mustering"]
+    : ["Mulling", "Pondering", "Untangling", "Sketching", "Weighing", "Tinkering", "Brewing", "Mapping", "Puzzling", "Whittling",
+      "Chewing it over", "Joining the dots", "Sharpening", "Reckoning", "Turning it over", "Plotting", "Sifting", "Rummaging", "Composing", "Squinting at it"];
+  // One tool, said as what is being done: "Running npm test", "Editing cart.js".
+  function saying(tool) {
+    const about = tool.summary === tool.tool ? "" : FILES.includes(tool.tool) ? tool.summary.split("/").pop() : tool.summary;
+    return `${VERBS[tool.tool] || tool.tool}${about ? " " + about : ""}`;
+  }
+  function doingText(s) {
+    const tool = s.current_tool;
+    // Work handed to helpers: how many are at it, and what the latest of them is doing. That
+    // says more than the handing off itself.
+    const helpers = s.helpers || [];
+    if (helpers.length && (!tool || tool.tool === "Task" || tool.tool === "Agent")) {
+      return `${helpers.length} ${say(helpers.length === 1 ? "helper" : "helpers")} · ${saying(helpers[helpers.length - 1])}…`;
+    }
+    if (tool) {
+      const about = tool.summary === tool.tool ? "" : FILES.includes(tool.tool) ? tool.summary.split("/").pop() : tool.summary;
+      return `${VERBS[tool.tool] || tool.tool}${about ? " " + about : ""}…`;
+    }
+    // Only the agents that report each tool as it starts are known to be thinking between them.
+    if (s.agent !== "claude" && s.agent !== "codex") return say("Working…");
+    if (!playful) return say("Thinking…");
+    let pick = 0;
+    for (const ch of String(s.state_since || s.id)) pick = (pick * 31 + ch.charCodeAt(0)) >>> 0;
+    return MUSING[pick % MUSING.length] + "…";
+  }
+  function spent(iso) {
+    const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+    return seconds < 60 ? `${seconds}s` : seconds < 3600 ? `${Math.floor(seconds / 60)}m ${two(seconds % 60)}s` : `${Math.floor(seconds / 3600)}h ${two(Math.floor((seconds % 3600) / 60))}m`;
+  }
+  // How long ago, for a card: minutes up to an hour, hours up to two days, then days.
+  function longAgo(iso) {
+    const minutes = Math.floor(Math.max(0, Date.now() - Date.parse(iso)) / 60000);
+    return minutes < 1 ? null : minutes < 60 ? `${minutes} min` : minutes < 2880 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 1440)} d`;
+  }
+  // The words for it, longest first; the first that fits its card is the one shown.
+  function restedForms(iso) {
+    const span = longAgo(iso);
+    if (!span) return [say("Last active just now"), "Just now"];
+    // The theme's own way of saying it counts the rest, not the time since the work.
+    return WORDS["Last active"] && !pinched ? [`${say("Last active")} ${span}`, `${say("Active")} ${span}`, `${span} ago`] : [`Last active ${span} ago`, `Active ${span} ago`, `${span} ago`];
+  }
+  function fitRested(node) {
+    const when = node.querySelector(".when");
+    const forms = node.dataset.forms ? node.dataset.forms.split("|") : restedForms(node.dataset.rested);
+    node.setAttribute("aria-label", forms[0]);
+    for (const form of forms) {
+      if (when.textContent !== form) when.textContent = form;
+      if (when.scrollWidth <= when.clientWidth + 1) break;
+    }
+  }
+  // A session that is idle or done has nothing in hand, so its card says when it last had.
+  function restedLine(s) {
+    if (s.state !== "idle" && s.state !== "completed") return null;
+    // Left at work, or asking, when the app last stopped, and not heard from since: what it is
+    // doing now is not known, so the card says only what was.
+    const left = ["Was working when Wingmirror restarted", "Was working at the restart", "Was working"];
+    if (s.interrupted) return el("p", { class: "doing rested wm-mono", "data-rested": "", "data-forms": left.join("|") }, el("span", { class: "when", text: left[0] }));
+    if (!s.last_active) return null;
+    return el("p", { class: "doing rested wm-mono", "data-rested": s.last_active }, el("span", { class: "when", text: restedForms(s.last_active)[0] }));
+  }
+  function doingLine(s) {
+    if (s.state !== "running" || s.stale) return restedLine(s);
+    const from = s.current_tool ? s.current_tool.since : s.state_since;
+    return el("p", { class: "doing wm-mono", "aria-label": doingText(s) },
+      el("span", { class: "beat", "aria-hidden": "true" }), el("span", { class: "what", text: doingText(s) }),
+      from ? el("span", { class: "for", "data-spent": from, text: spent(from) }) : null);
+  }
+
+  const toolLine = (t) => `› ${t.tool}  ${t.summary === t.tool ? "" : t.summary}`;
+  function ago(iso) {
+    const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+    return seconds < 60 ? `${seconds}s` : seconds < 3600 ? `${Math.floor(seconds / 60)}m` : `${Math.floor(seconds / 3600)}h`;
+  }
+  // ---- what the owner decided ----
+  // The bus puts a decision made on the panel among the tools the session finished. It is
+  // drawn as a line of its own kind: "Approved", "Denied", or "Answered" and the answer, then
+  // what was asked. An approval followed at once by the tool it let through is one line, not
+  // two. The latest decision is the line the owner looks for after tapping, so for two minutes
+  // it is kept on the card whatever else the session gets through meanwhile: when newer lines
+  // would push it out, the older ones go first, and it stays even after the bus's own list of
+  // eight has let it go.
+  const DECIDED = { approved: "Approved", denied: "Denied", answered: "Answered" };
+  const HELD_MS = 120000;
+  const decided = new Map();   // session id -> its latest decision, while that is under two minutes old
+  function historyOf(s) {
+    const given = s.recent_tools && s.recent_tools.length ? s.recent_tools : s.last_tool ? [s.last_tool] : [];
+    const same = (a, b) => a.tool === b.tool && a.summary === b.summary;
+    let lines = [];
+    for (let at = 0; at < given.length; at += 1) {
+      const line = given[at];
+      if (line.kind !== "decision") { lines.push(line); continue; }
+      const next = given[at + 1];
+      const ran = line.outcome === "approved" && !!next && next.kind !== "decision" && same(line, next);
+      lines.push(Object.assign({}, line, { ran }));
+      if (ran) at += 1;
+    }
+    const latest = lines.filter((line) => line.kind === "decision").pop();
+    if (latest) decided.set(s.id, latest);
+    const kept = decided.get(s.id);
+    if (!kept || !(Date.now() - Date.parse(kept.at) < HELD_MS)) { decided.delete(s.id); return lines; }
+    if (!lines.some((line) => line.kind === "decision" && line.at === kept.at)) {
+      // Let go by the bus: back at the head of the list, in place of the tool line it stood for.
+      if (kept.ran) { const twin = lines.findIndex((line) => line.kind !== "decision" && same(line, kept)); if (twin >= 0) lines.splice(twin, 1); }
+      lines = [kept].concat(lines);
+    }
+    return lines.map((line) => (line.kind === "decision" && line.at === kept.at ? Object.assign({}, line, { held: true }) : line));
+  }
+  function decisionRow(t) {
+    const word = say(DECIDED[t.outcome] || "Decided") + (t.outcome === "answered" && t.answer ? `: ${t.answer}` : "");
+    const about = t.outcome === "answered" ? String(t.summary || "") : `${t.tool}  ${t.summary === t.tool ? "" : t.summary}`;
+    return el("div", { class: `row decided ${DECIDED[t.outcome] ? t.outcome : ""}`, "data-held": t.held ? "1" : null },
+      el("span", { class: "verdict", text: word }), el("span", { class: "what", text: about }),
+      t.at ? el("span", { class: "ago", "data-ago": t.at, text: ago(t.at) }) : null);
+  }
+  function recentList(s) {
+    return el("div", { class: "recent wm-mono" }, ...historyOf(s).map((t) => (t.kind === "decision" ? decisionRow(t) : el("div", { class: "row" },
+      el("span", { class: "what", text: toolLine(t) }), t.at ? el("span", { class: "ago", "data-ago": t.at, text: ago(t.at) }) : null))));
+  }
+  function statsRow(s) {
+    const lines = typeof s.lines_added === "number" || typeof s.lines_removed === "number";
+    const cost = typeof s.cost_usd === "number" && s.cost_usd > 0;
+    if (!lines && !cost) return null;
+    return el("p", { class: "stats wm-mono" },
+      lines ? el("span", {}, el("span", { class: "plus", text: `+${(s.lines_added || 0).toLocaleString("en-GB")}` }), ` −${(s.lines_removed || 0).toLocaleString("en-GB")}`) : el("span", {}),
+      cost ? el("span", { text: `$${s.cost_usd.toFixed(2)}` }) : null);
+  }
+  function sparkline(s) {
+    const points = s.context_history || [];
+    if (points.length < 3) return null;
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "spark"); svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
+    const line = document.createElementNS(NS, "polyline");
+    line.setAttribute("points", points.map((v, i) => `${((i / (points.length - 1)) * 100).toFixed(1)},${(98 - Math.max(0, Math.min(100, v)) * 0.96).toFixed(1)}`).join(" "));
+    svg.append(line);
+    return svg;
+  }
+  // A project's name on one line of its card. One that does not fit is set a size smaller, in
+  // a line of the height it had, so nothing under it moves; one still too long keeps its two
+  // ends and loses its middle. It goes by the name and the card's width alone, so a card is the
+  // same every time it is drawn.
+  function fitNames() {
+    // On a brief card the project shares its line with the tool's name, and comes first: where
+    // the two do not fit, the tool's name gives way, since the command under it says as much.
+    for (const line of root.querySelectorAll(".col.brief .who")) {
+      const name = line.querySelector(".project"), tool = line.querySelector(".wm-label");
+      if (tool && name.scrollWidth > name.clientWidth + 1) tool.hidden = true;
+    }
+    for (const node of root.querySelectorAll(".project, .more .name")) {
+      const fits = () => node.scrollWidth <= node.clientWidth + 1;
+      if (fits()) continue;
+      const whole = Array.from(node.textContent);
+      node.setAttribute("title", whole.join(""));
+      if (node.classList.contains("project")) {
+        const box = getComputedStyle(node);
+        node.style.lineHeight = `${parseFloat(box.lineHeight) || node.offsetHeight}px`;
+        node.style.fontSize = `${Math.max(22, Math.round(parseFloat(box.fontSize) * 0.8))}px`;
+        if (fits()) continue;
+      }
+      node.classList.add("cut");
+      let low = 2, high = whole.length - 1, best = "…";
+      while (low <= high) {
+        const keep = (low + high) >> 1, head = Math.ceil(keep / 2);
+        const text = whole.slice(0, head).join("") + "…" + whole.slice(whole.length - (keep - head)).join("");
+        node.textContent = text;
+        if (fits()) { best = text; low = keep + 1; } else high = keep - 1;
+      }
+      node.textContent = best;
+    }
+  }
+  // The list of the rest holds as many whole lines as its cell is tall enough for, and says
+  // so when that is not all of them.
+  function trimMore() {
+    for (const cell of root.querySelectorAll(".col.more")) {
+      const label = cell.querySelector(".wm-label");
+      const words = label.textContent;
+      // Twice, since saying so can take a line of its own on a narrow cell.
+      for (let pass = 0; pass < 2; pass += 1) {
+        while (cell.querySelectorAll(".row").length > 1 && cell.scrollHeight > cell.clientHeight + 1) cell.lastElementChild.remove();
+        const left = cell.querySelectorAll(".row").length;
+        if (left < Number(cell.dataset.rest) && !label.classList.contains("asking-label") && !label.classList.contains("told")) label.textContent = `${words} · ${left} listed`;
+      }
+    }
+  }
+  // Whole lines only: the oldest go first when there is no room.
+  function trimRecent() {
+    for (const list of root.querySelectorAll(".recent")) {
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      // The oldest go first, but for the decision that is being kept in sight.
+      while (list.firstElementChild && list.children.length * (list.firstElementChild.offsetHeight + gap) - gap > list.clientHeight + 1) (Array.from(list.children).find((row) => !row.dataset.held) || list.firstElementChild).remove();
+    }
+  }
+
+  // One row: label left, number right, meter underneath. Two rows: meter and number side by side.
+  function contextRow(value) {
+    const number = el("span", { class: "pct wm-mono" }, value === null ? "–" : String(value), value === null ? null : el("small", { text: "%" }));
+    const meter = el("div", { class: value === null ? "meter unknown" : "meter", role: "img", "aria-label": value === null ? "Context window unknown" : `Context window ${value}% used` }, el("div", { style: `width:${value || 0}%` }));
+    if (dense) return el("div", { class: "context" }, meter, number);
+    const fragment = document.createDocumentFragment();
+    fragment.append(el("div", { class: "context" }, el("span", { class: "wm-label", text: say("Context") }), number), meter);
+    return fragment;
+  }
+
+  // ---- flourishes ----
+  // A short effect over a card when its request is answered, when a request arrives and when a
+  // turn ends. They are decoration: each is drawn by the SDK in a layer of its own over the
+  // widget, after the fact, and nothing waits on one. With effects switched off in Look, or
+  // "reduce motion" on, `wm.lively()` is false and none of this does anything.
+  /// Where a pressed button, its card and the buttons beside it are, or null with effects off.
+  /// Finding them must never be why an answer is not sent, so anything going wrong is no place.
+  function flourish(button) {
+    try {
+      if (!wm.lively()) return null;
+      const card = button.closest(".card, .sheet") || button;
+      const others = button.classList.contains("choice") ? Array.from(card.querySelectorAll(".choice")).filter((other) => other !== button && !other.hidden).map(wm.spot) : [];
+      return { card: wm.spot(card), button: wm.spot(button), others };
+    } catch (error) {
+      return null;
+    }
+  }
+  // What each session was last seen doing, so that a turn is marked once, when it ends, and
+  // not for one that had ended before the widget was first drawn. A session starting to need
+  // the owner is the panel's to notice, whichever page is on show; it asks where the card is.
+  const met = new Map();    // session id -> { state, since, marked }
+  let primed = false;
+  function news(list) {
+    const finished = [];
+    const now = Date.now();
+    for (const s of list) {
+      const was = met.get(s.id);
+      let marked = was ? was.marked : 0;
+      // A turn that ends after at least a quarter of a minute's work, and no more than one a
+      // minute for a session: they end often.
+      if (primed && was && was.state === "running" && (s.state === "idle" || s.state === "completed")
+          && Date.parse(s.state_since) - Date.parse(was.since) >= 15000 && now - marked >= 60000) { finished.push(s); marked = now; }
+      met.set(s.id, { state: s.state, since: s.state_since, marked });
+    }
+    const here = new Set(list.map((s) => s.id));
+    for (const id of Array.from(met.keys())) if (!here.has(id)) met.delete(id);
+    for (const id of Array.from(decided.keys())) if (!here.has(id)) decided.delete(id);
+    primed = true;
+    return { finished };
+  }
+  const cardOf = (s) => { const column = root.querySelector(`.col[data-key="${CSS.escape(s.id)}"]`); return column ? column.querySelector(".card") || column : null; };
+  /// Once the cards are drawn: the shimmer for a turn that has just ended. A turn is never
+  /// marked while a request is on show.
+  function greet(fresh, anyAsking) {
+    if (!wm.lively() || anyAsking) return;
+    for (const s of fresh.finished) {
+      const card = cardOf(s);
+      if (card) wm.effect("finish", wm.spot(card), { label: say("Done") });
+    }
+  }
+  // The panel asking where a session's card is, because the session has started to need the
+  // owner (or needs them still, and the owner is being reminded). The answer is the card's
+  // place; the panel then draws its part and says how, and the card's own part is drawn to
+  // match. Nothing is said back if the card is not on show.
+  function point(asked) {
+    const s = sessions.find((entry) => entry.id === asked.session);
+    let card = s ? cardOf(s) : null;
+    if (!card && s && reading && s.pending_action && s.pending_action.id === reading) card = root.querySelector(".sheet");
+    // One in the list of the rest is pointed at where its line is.
+    if (!card && s && needsYou(s)) card = root.querySelector(".col.more");
+    // The settings area trying a style out will take any card there is.
+    if (!card && asked.any) card = root.querySelector(".card, .sheet, .col:not(.more):not(.empty)");
+    if (!card) return;
+    const place = wm.spot(card);
+    wm.action("play_effect", { kind: "arrival", rect: place, session: asked.session }).then((did) => { if (did && did.played) wm.effect("arrival", place, { style: did.style, soft: did.soft }); }).catch(() => {});
+  }
+  // And the panel posing an effect for a picture of it: on the card asked for, held part way.
+  wm.onEffect((asked) => {
+    const { kind, at, card } = asked;
+    if (kind === "arrival" && typeof at !== "number") return point(asked);
+    if (typeof at !== "number") return;
+    const finish = kind === "finish";
+    const cards = Array.from(root.querySelectorAll(finish ? ".col:not(.ask):not(.more):not(.empty)" : ".card, .sheet"));
+    const on = cards[Math.min(Number(card) || 0, cards.length - 1)];
+    if (!on) return;
+    const button = on.querySelector(kind === "refused" ? ".wm-button:not(.primary):not(.read):not(.icon)" : kind === "answered" ? ".choice" : ".approve");
+    const place = wm.spot(on);
+    const others = kind === "answered" && button ? Array.from(on.querySelectorAll(".choice")).filter((other) => other !== button && !other.hidden).map(wm.spot) : [];
+    wm.effect(kind, place, { at, style: asked.style, soft: asked.soft, ms: asked.ms, button: button && !button.hidden && !finish && kind !== "arrival" ? wm.spot(button) : null, others,
+      label: kind === "granted" ? "Granted" : kind === "refused" ? "Refused" : finish ? say("Done") : null });
+    if (!finish) wm.action("play_effect", { kind, rect: place }).catch(() => {});
+  });
+
+  // ---- how long a request has waited, and how long it has left ----
+  // The line counts up from when the request was made. A request is held for only so long (a
+  // helper's for five minutes, unless the owner chose otherwise), and when the hold runs out it can no longer be answered here,
+  // so for its last minute the line also says how long is left and a bar along the card's edge
+  // drains. For an advisory request the time is the bus's own hold on it, which ends the same
+  // way. All of it goes by the clock, on the card as it stands: nothing is drawn again.
+  function waitingOf(action, from) {
+    const until = action ? action.lapses_at || action.expires_at : null;
+    return el("span", { class: "waiting wm-mono", "data-since": from, "data-until": until || null, "data-made": action ? action.created_at : null, text: since(from, false) });
+  }
+  function showWaiting(node) {
+    const waited = since(node.dataset.since, false);
+    const until = Date.parse(node.dataset.until);
+    const holder = node.closest(".card, .sheet");
+    let drain = holder ? holder.querySelector(":scope > .drain") : null;
+    // Never less than nothing: a request whose time is up reads 0:00 until the bus takes it away.
+    const left = Number.isFinite(until) ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : null;
+    if (left === null || left > 60) {
+      if (node.textContent !== waited) node.textContent = waited;
+      if (drain) drain.hidden = true;
+      return;
+    }
+    const clock = `${Math.floor(left / 60)}:${two(left % 60)}`;
+    node.setAttribute("aria-label", `Waited ${waited}, ${clock} left to answer`);
+    // As much as the line has room for beside the badge, and never more again once less has
+    // been settled on, so the line does not change shape as the seconds go.
+    const forms = [`${waited} · ${clock} left`, `${clock} left`, `${left}s left`, `${left}s`];
+    const line = node.parentNode, badge = line.querySelector(".badge");
+    for (let form = Number(node.dataset.form) || 0; form < forms.length; form += 1) {
+      if (node.textContent !== forms[form]) node.textContent = forms[form];
+      node.dataset.form = String(form);
+      if (line.scrollWidth <= line.clientWidth + 1 && (!badge || badge.scrollWidth <= badge.clientWidth + 1)) break;
+    }
+    if (!holder) return;
+    if (!drain) { drain = el("div", { class: "drain", "aria-hidden": "true" }, el("div", {})); holder.append(drain); }
+    // The whole bar is a minute, or the whole hold where that is shorter.
+    const whole = Math.max(1, Math.min(60, (until - Date.parse(node.dataset.made)) / 1000 || 60));
+    drain.hidden = false;
+    drain.firstChild.style.width = `${Math.max(0, Math.min(100, (left / whole) * 100)).toFixed(1)}%`;
+  }
+  function showWaitings() {
+    root.classList.toggle("lively", wm.lively());
+    for (const node of root.querySelectorAll(".waiting")) showWaiting(node);
+  }
+
+  // ---- a session that needs you ----
+  // What a request is called, on its card and again once it is opened to read: the two must
+  // never differ, since "advisory" says the agent may not wait for the answer. The short form
+  // is for a card with no room for the long one.
+  const badgeOf = (action, short) => (action && action.advisory ? (short ? "Advisory" : "Advisory approval") : short ? "Approval" : say("Needs approval"));
+  // The bus has the final say. A page can additionally require the reader or the terminal.
+  const canApprove = (action) => action.can_approve !== false && !action.truncated;
+  async function decide(action, behavior, button) {
+    if (busy.has(action.id)) { if (wm.noting()) wm.why("ignored: busy"); return; }
+    // The card or reader must also have cleared the request for this layout.
+    if (behavior === "allow" && (!canApprove(action) || !cleared.has(action.id))) { if (wm.noting()) wm.why("ignored: not shown in full"); return; }
+    // When one request is answered the next moves into its place, and turning a page moves what
+    // is under a finger. A second touch landing just then was meant for what was there before.
+    if (behavior === "allow" && settledFor(action.id) < 600) { if (wm.noting()) wm.why(`ignored: this card moved ${settledFor(action.id)} ms ago`); return; }
+    if (wm.noting()) wm.why(`asked: ${behavior}`);
+    busy.add(action.id);
+    button.classList.add("pressed");
+    // Where the card and the button are now, for the flourish that follows an answer the bus
+    // takes. The answer itself is sent at once and waits on none of it.
+    const place = flourish(button);
+    let taken = false;
+    try { await wm.action("resolve_pending", { id: action.id, behavior, from: place && place.card }); taken = true; } catch (error) { /* the next snapshot shows the truth */ }
+    busy.delete(action.id);
+    if (taken && place) wm.effect(behavior === "allow" ? "granted" : "refused", place.card, { button: place.button, label: behavior === "allow" ? "Granted" : "Refused" });
+    drawn = "";
+    render();
+  }
+
+  function read(id) {
+    if (id) dropUndo();
+    reading = id;
+    render();
+  }
+
+  // ---- one session, opened from its card ----
+  let viewing = null;       // id of the session opened across the widget, if any
+  let ending = 0;           // how many of the three taps End session takes have been made
+  let viewNote = "";        // what the last tap on that sheet came to, when it needs saying
+  let viewTimer = null;
+  function view(id) {
+    clearTimeout(viewTimer);
+    viewing = id;
+    ending = 0;
+    viewNote = "";
+    // Left open and untouched, it gives the widget back to the cards.
+    if (id) viewTimer = setTimeout(() => view(null), 30000);
+    // The offer to have a hidden card back belongs to the cards, not to whatever is opened over them.
+    if (id) dropUndo();
+    drawn = "";
+    render();
+  }
+  async function hide(s) {
+    try { await wm.action("hide_session", { session_id: s.id }); view(null); offerUndo(s); }
+    catch (error) { viewNote = "Could not hide it"; drawn = ""; render(); }
+  }
+  // A card that was hidden has gone without a trace, and came back only when its session next
+  // did something. For six seconds after hiding there is a way back, under the cards.
+  const undo = document.getElementById("undo");
+  let undoTimer = null;
+  function dropUndo() { clearTimeout(undoTimer); undo.hidden = true; undo.onclick = null; }
+  function offerUndo(s) {
+    dropUndo();
+    undo.replaceChildren(el("span", { class: "gone", text: `${s.project || s.id} hidden` }), el("span", { class: "back", text: "\u00A0· Undo" }));
+    undo.setAttribute("aria-label", `Bring back ${s.project || s.id}`);
+    undo.onclick = () => { if (wm.noting()) wm.why("asked: show the hidden card"); dropUndo(); wm.action("show_hidden", { session_id: s.id }).catch(() => {}); };
+    undo.hidden = false;
+    undoTimer = setTimeout(dropUndo, 6000);
+  }
+  async function end(s) {
+    if (ending < 2) {
+      // Ending takes three taps: the first asks, the second asks again, the third does it. A
+      // moment has to pass between them, so a double tap is never two of the three.
+      if (ending && Date.now() - placedAt < 600) { if (wm.noting()) wm.why(`ignored: too soon after the last tap, ${Date.now() - placedAt} ms`); return; }
+      ending += 1;
+      placedAt = Date.now();
+      clearTimeout(viewTimer);
+      viewTimer = setTimeout(() => view(null), 8000);
+      drawn = "";
+      return render();
+    }
+    if (Date.now() - placedAt < 600) { if (wm.noting()) wm.why(`ignored: too soon after the last tap, ${Date.now() - placedAt} ms`); return; }
+    try { await wm.action("end_session", { session_id: s.id }); view(null); }
+    catch (error) {
+      ending = 0;
+      const why = String(error.message || error);
+      viewNote = why === "not_found" ? "Its process was not found. End it in its terminal."
+        : why === "in_desktop_app" ? "It runs in the Claude desktop app. End or archive it there." : "Could not end it";
+      drawn = "";
+      render();
+    }
+  }
+  function sessionSheet(s) {
+    const mine = s.agent === "claude" && !s.generic;
+    const value = pct(s);
+    // What a tap came to, or what the next tap on End session will do, is said beside that
+    // button; otherwise the line is about hiding, beside Hide card.
+    const warn = !!viewNote || ending > 0;
+    const note = el("p", { class: "note" + (warn ? " warn" : ""), text: viewNote || (ending === 2 ? "Last check. One more tap stops it for good." : ending ? (s.state === "running" ? "It is still working. Tap again to go on." : "This stops the session on the Mac. Tap again to go on.")
+      : "Hidden cards come back when the session next does something.") });
+    return el("article", { class: "sheet asking about", "aria-label": `${s.project || s.id}` },
+      el("div", { class: "request" },
+        el("header", {}, el("div", { class: "state" }, dot(s), stateLabel(s)),
+          el("div", { class: "who" }, el("h2", { class: "project", text: s.project || s.id }), modelOf(s)),
+          s.stale ? null : el("time", { class: "time wm-mono", "data-since": s.started_at, "data-hours": "1", text: since(s.started_at, true) })),
+        s.cwd ? el("p", { class: "where wm-mono", text: "\u200E" + s.cwd }) : null,
+        el("div", { class: "body" },
+          el("div", { class: "did" }, recentList(s), doingLine(s)),
+          // The card's figures: how full the context is, how it got there, lines and cost.
+          el("div", { class: "figures" },
+            el("div", { class: "context" }, el("span", { class: "wm-label", text: say("Context") }),
+              el("span", { class: "pct wm-mono" }, value === null ? "–" : String(value), value === null ? null : el("small", { text: "%" }))),
+            el("div", { class: "meter", role: "img", "aria-label": value === null ? "Context window unknown" : `Context window ${value}% used` }, el("div", { style: `width:${value || 0}%` })),
+            sparkline(s) || el("div", { class: "rest" }),
+            statsRow(s)))),
+      el("div", { class: "answers" },
+        mine ? el("button", { class: "wm-button end" + (ending === 2 ? " primary" : ""), type: "button", "data-diag": "End session", onclick: () => end(s), text: ending === 2 ? "Yes, end it" : ending ? "End it?" : "End session" }) : null,
+        warn ? note : null,
+        el("div", { class: "room" }),
+        terminalButton(s, true),
+        // What hiding does is said beside Hide card.
+        warn ? null : note,
+        el("div", { class: "pair" },
+          el("button", { class: "wm-button", type: "button", "data-diag": "Hide card", onclick: () => hide(s), text: "Hide card" }),
+          el("button", { class: "wm-button back", type: "button", onclick: () => view(null), text: "Back" }))));
+  }
+
+  function turn(id, to) {
+    pageAt.set(id, to);
+    render();
+  }
+
+  // A request taken apart for showing. `detail` is everything there is to read: for Bash the
+  // command, under a first line "# " and what the agent says it is for; for Edit the path, then
+  // lines out ("- ") and lines in ("+ "); for Write the path, then the content; for anything
+  // else the tool's name, then its input. `exact` says the parts still add up to the whole.
+  function parts(action) {
+    const detail = typeof action.detail === "string" ? action.detail : String(action.summary || "");
+    const all = detail.split("\n");
+    const plain = (texts) => texts.map((text) => ({ kind: "code", text, raw: text }));
+    const out = { detail, said: "", path: "", kind: "", marks: false, numbered: false, lines: [] };
+    let head = [];
+    const count = (n) => `${n.toLocaleString("en-GB")}${action.truncated ? "+" : ""} ${n === 1 ? "line" : "lines"}`;
+    // A command line with what the agent says it is for above it, under whatever name the
+    // agent gives the tool that runs it.
+    if (detail !== action.summary && all.length > 1 && all[0].startsWith("# ") && detail.slice(all[0].length + 1).startsWith(action.summary)) {
+      out.said = all[0].slice(2);
+      head = [all[0]];
+      out.lines = plain(all.slice(1));
+      out.numbered = out.lines.length >= 4;
+    } else if (action.tool === "Edit" && all.length > 1 && all[0] === action.summary) {
+      out.path = all[0];
+      const every = all[1] === "every occurrence";
+      head = all.slice(0, every ? 2 : 1);
+      out.lines = all.slice(head.length).map((raw) => (raw.startsWith("- ") ? { kind: "out", text: raw.slice(2), raw } : raw.startsWith("+ ") ? { kind: "in", text: raw.slice(2), raw } : { kind: "code", text: raw, raw }));
+      out.marks = true;
+      const gone = out.lines.filter((line) => line.kind === "out").length, come = out.lines.filter((line) => line.kind === "in").length;
+      out.kind = [every ? "every occurrence" : "", `${count(gone)} out, ${come.toLocaleString("en-GB")}${action.truncated ? "+" : ""} in`].filter(Boolean).join(" · ");
+    } else if (action.tool === "Write" && all.length > 1 && all[0] === action.summary) {
+      out.path = all[0];
+      head = [all[0]];
+      out.lines = plain(all.slice(1));
+      out.numbered = out.lines.length >= 4;
+      // A last line that only ends the file is not one more line.
+      out.kind = count(out.lines.length - (out.lines.length > 1 && out.lines[out.lines.length - 1].text === "" ? 1 : 0));
+    } else if (all.length > 1 && all[0] === action.tool) {
+      head = [all[0]];
+      out.lines = plain(all.slice(1));
+    } else {
+      out.lines = plain(all);
+      out.numbered = out.lines.length >= 4;
+    }
+    out.exact = head.concat(out.lines.map((line) => line.raw)).join("\n") === detail;
+    return out;
+  }
+
+  // A file is known by its name, so on the card the name comes first and the folder under it;
+  // when there is room for only one line it is the name that stays. The opened request has
+  // the path as it was given.
+  function nearEnd(path) {
+    const pieces = path.split("/");
+    const name = pieces.pop() || path;
+    if (pieces.length === 0) return name;
+    const folder = pieces.join("/");
+    return `${name}\n${folder.length <= 40 ? folder : "…/" + pieces.slice(-2).join("/")}`;
+  }
+
+  function terminalButton(s, wide) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "34"); svg.setAttribute("height", "34"); svg.setAttribute("viewBox", "0 0 40 40"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<polyline points="6,10 16,20 6,30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"/><line x1="20" y1="31" x2="34" y2="31" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"/>';
+    return el("button", { class: "wm-button" + (wide ? " wide full" : " icon"), type: "button", "aria-label": "Open terminal", onclick: () => wm.action("open_terminal", { session_id: s.id }).catch(() => {}) }, svg, el("span", { text: "Terminal" }));
+  }
+
+  // ---- an agent's own question: its words, and its answers as buttons ----
+  async function answer(action, index, button) {
+    if (busy.has(action.id)) { if (wm.noting()) wm.why("ignored: busy"); return; }
+    // The same care as Approve: a touch that lands as the cards move was meant for what was there.
+    if (settledFor(action.id) < 600) { if (wm.noting()) wm.why(`ignored: this card moved ${settledFor(action.id)} ms ago`); return; }
+    if (wm.noting()) wm.why(`asked: answer ${index + 1}`);
+    busy.add(action.id);
+    button.classList.add("pressed");
+    const place = flourish(button);
+    let taken = false;
+    try { await wm.action("answer_pending", { id: action.id, index, from: place && place.card }); taken = true; } catch (error) { /* the next snapshot shows the truth */ }
+    busy.delete(action.id);
+    if (taken && place) wm.effect("answered", place.card, { button: place.button, others: place.others });
+    drawn = "";
+    render();
+  }
+
+  // On a brief card the project has one line to itself and what it shares it with: the agent's
+  // mark before it and the tool's name after it.
+  const whoLine = (s, tool) => el("div", { class: "who" }, markNode(s), el("h2", { class: "project", text: s.project || s.id }), tool ? el("span", { class: "wm-label", text: tool }) : null);
+
+  // A brief card is small for what it holds, so a tap on it anywhere but a button opens its
+  // request across the widget, where there is the whole of it and every button, Terminal included.
+  function openFrom(event, action) {
+    if (event.target.closest && event.target.closest("button")) return;
+    if (wm.noting()) wm.why("opened the request from its card");
+    read(action.id);
+  }
+
+  function questionColumn(s, brief) {
+    const action = s.pending_action;
+    return el("article", { class: "col ask" + (brief ? " brief" : ""), "data-key": s.id, "aria-label": `${s.project || s.id} asks a question`, onclick: brief ? (event) => openFrom(event, action) : null },
+      el("div", { class: "card asks" },
+        el("header", {}, el("span", { class: "badge", text: "Question" }),
+          waitingOf(action, action.created_at)),
+        brief ? whoLine(s, null) : el("h2", { class: "project", text: s.project || s.id }),
+        brief ? null : modelOf(s),
+        el("p", { class: "asked", text: action.summary }),
+        el("div", { class: "spacer" }),
+        el("div", { class: "buttons" },
+          ...action.choices.map((choice, index) => el("button", { class: "wm-button wide choice", type: "button", disabled: busy.has(action.id), onclick: (e) => answer(action, index, e.currentTarget), text: choice })),
+          // For a card with no room for the question and its answers together.
+          el("button", { class: "wm-button primary wide open", type: "button", hidden: "", onclick: () => read(action.id), text: "Answer" }))));
+  }
+
+  // The question across the whole widget: its words large on the left, its answers on the right.
+  function questionSheet(s) {
+    const action = s.pending_action;
+    return el("article", { class: "sheet asking", "aria-label": `${s.project || s.id} asks a question` },
+      el("div", { class: "request" },
+        el("header", {}, el("span", { class: "badge", text: "Question" }),
+          el("div", { class: "who" }, el("h2", { class: "project", text: s.project || s.id }), modelOf(s)),
+          waitingOf(action, action.created_at)),
+        el("p", { class: "asked", text: action.summary })),
+      el("div", { class: "answers" },
+        ...action.choices.map((choice, index) => el("button", { class: "wm-button choice", type: "button", disabled: busy.has(action.id), onclick: (e) => answer(action, index, e.currentTarget), text: choice })),
+        el("button", { class: "wm-button back", type: "button", onclick: () => read(null), text: "Back" })));
+  }
+
+  // `brief` is the card for a half-height cell kept in its place: the same request and the
+  // same rules for when Approve is offered, in one row of buttons.
+  // A listed session that waits for a reply in its terminal has no request to open, so what is
+  // opened across the widget says so and offers the terminal.
+  const inputOf = (s) => `input:${s.id}`;
+  function inputSheet(s) {
+    return el("article", { class: "sheet asking", "aria-label": `${s.project || s.id} needs input` },
+      el("div", { class: "request" },
+        el("header", {}, el("span", { class: "badge", text: say("Needs input") }),
+          el("div", { class: "who" }, el("h2", { class: "project", text: s.project || s.id }), modelOf(s)),
+          waitingOf(null, s.state_since)),
+        el("p", { class: "asked", text: s.state === "needs_input" ? "Waiting for your reply in the terminal." : "Answer this one in the terminal." })),
+      el("div", { class: "answers" },
+        terminalButton(s, true),
+        el("button", { class: "wm-button back", type: "button", onclick: () => read(null), text: "Back" })));
+  }
+
+  function askingColumn(s, brief) {
+    const action = s.pending_action;
+    if (action && (action.choices || []).length) return questionColumn(s, brief);
+    const question = s.state === "needs_input";
+    const waitingFrom = action ? action.created_at : s.state_since;
+    // The card shows the command, with what the agent says it is for; for an edit or a write,
+    // the file and what sort of change it is. Only the opened request shows the change itself.
+    const shown = action ? parts(action) : null;
+    const quick = action && canApprove(action) && !!shown.path && quickEdits;
+    const opens = action && !quick && (!canApprove(action) || !shown.exact || !!shown.path);
+    const body = action
+      ? el("div", { class: "tool" }, brief ? null : el("span", { class: "wm-label", text: action.tool }),
+          shown.said && !brief ? el("p", { class: "said", text: shown.said }) : null,
+          el("code", { text: shown.path ? nearEnd(shown.path) : shown.lines.map((line) => line.text).join("\n") }),
+          shown.path ? el("p", { class: "kind", text: action.truncated ? "Too long · review in terminal" : `${action.tool} · ${shown.kind}` }) : null,
+          el("p", { class: "partial", hidden: "", text: action.truncated ? "Too long · review in terminal" : "Not all shown" }))
+      : el("p", { class: "note", text: brief ? "Reply in the terminal." : question ? "Waiting for your reply in the terminal." : "Answer this one in the terminal." });
+    const buttons = action
+      ? el("div", { class: "buttons" },
+          el("button", { class: "wm-button primary wide approve", type: "button", disabled: busy.has(action.id) || opens, "data-id": action.id, "data-opens": opens ? "1" : null, "data-change": shown.path ? "1" : null, "data-quick": quick ? "1" : null, onclick: (e) => decide(action, "allow", e.currentTarget), text: "Approve" }),
+          el("button", { class: "wm-button wide read", type: "button", hidden: "", onclick: () => read(action.id), text: action.truncated ? "Preview" : brief ? (shown.path ? "Read" : "Read all") : shown.path ? "Read change" : "Read all" }),
+          el("button", { class: "wm-button deny", type: "button", "data-diag": "Deny", disabled: busy.has(action.id), onclick: (e) => decide(action, "deny", e.currentTarget), text: "Deny" }),
+          terminalButton(s, false),
+          // For a brief card too narrow for its buttons: one, which opens the request across the widget.
+          brief ? el("button", { class: "wm-button primary open", type: "button", hidden: "", onclick: () => read(action.id), text: "Answer" }) : null)
+      : el("div", { class: "buttons" }, terminalButton(s, true));
+    const advised = !!action && action.advisory === true;
+    return el("article", { class: "col ask" + (brief ? " brief" : ""), "data-key": s.id, "aria-label": `${s.project || s.id} ${question ? "needs input" : advised ? "asks for advisory approval" : "needs approval"}`, onclick: brief && action ? (event) => openFrom(event, action) : null },
+      el("div", { class: "card" },
+        el("header", {}, el("span", { class: "badge", text: question ? say("Needs input") : badgeOf(action, across >= 6 || (width * drawnScale) / across < (action && action.advisory ? 560 : 460)) }),
+          waitingOf(action, waitingFrom)),
+        brief ? whoLine(s, action ? action.tool : null) : el("h2", { class: "project", text: s.project || s.id }),
+        brief ? null : modelOf(s),
+        body, el("div", { class: "spacer" }), buttons));
+  }
+
+  // ---- one request, opened to read ----
+  function readingSheet(s) {
+    const action = s.pending_action;
+    const shown = parts(action);
+    // A long description or path is read with the text, where it can run over pages.
+    const first = shown.said || shown.path;
+    const lead = first.length <= 160 ? first : "";
+    return el("article", { class: "sheet card-open" + (size.height * drawnScale < 520 ? " low" : ""), "aria-label": `${s.project || s.id} ${action.advisory ? "asks for advisory approval" : "needs approval"}` },
+      el("div", { class: "request" },
+        el("header", {}, el("span", { class: "badge", text: badgeOf(action, false) }),
+          el("div", { class: "who" }, el("h2", { class: "project", text: s.project || s.id }), modelOf(s)),
+          waitingOf(action, action.created_at)),
+        el("div", { class: "lead" }, el("span", { class: "wm-label", text: action.tool }),
+          el("p", { class: "said" + (shown.path ? " path" : ""), text: lead }),
+          shown.kind ? el("p", { class: "kind wm-mono", text: shown.kind }) : null),
+        el("div", { class: "text" })),
+      el("div", { class: "side" },
+        el("div", { class: "pager" },
+          el("p", { class: "pageno" }), el("p", { class: "hint" }),
+          el("div", { class: "turn" },
+            el("button", { class: "wm-button previous", type: "button", text: "Previous" }),
+            el("button", { class: "wm-button next", type: "button", text: "Next" }))),
+        el("div", { class: "answer" },
+          el("button", { class: "wm-button primary approve", type: "button", disabled: "", onclick: (e) => decide(action, "allow", e.currentTarget), text: "Approve" }),
+          el("button", { class: "wm-button deny", type: "button", disabled: busy.has(action.id), onclick: (e) => decide(action, "deny", e.currentTarget), text: "Deny" }),
+          terminalButton(s, false),
+          el("button", { class: "wm-button back", type: "button", onclick: () => read(null), text: "Back" }))));
+  }
+
+  // One line of the request cut into pieces that each fit across a column, at a space where
+  // there is one near the end. Nothing is dropped: the pieces joined are the line.
+  function pieces(text, most) {
+    const out = [];
+    let at = 0;
+    while (text.length - at > most) {
+      let end = at + most;
+      const space = text.lastIndexOf(" ", end - 1);
+      if (space >= at + Math.floor(most * 0.5)) end = space + 1;
+      // Never between the two halves of one character.
+      const code = text.charCodeAt(end);
+      if (code >= 0xDC00 && code <= 0xDFFF) end -= 1;
+      out.push(text.slice(at, end));
+      at = end;
+    }
+    out.push(text.slice(at));
+    return out;
+  }
+
+  const rowOf = (row) => el("div", { class: "row " + row.kind }, row.gutter ? el("span", { class: "gutter", text: row.mark }) : null, el("span", { class: "line", text: row.text }));
+
+  // The opened request in pages: as many as it needs at a size that reads at arm's length, each
+  // of one column, or two when the text is many short lines. Pages break on whole lines.
+  function paginate(sheet, action, shown) {
+    const block = sheet.querySelector(".text");
+    const box = getComputedStyle(block);
+    const innerWidth = block.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+    const innerHeight = block.clientHeight - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom);
+    const lineHeight = parseFloat(box.lineHeight);
+    const key = JSON.stringify([action.id, shown.detail.length, innerWidth, innerHeight, lineHeight, document.fonts.status]);
+    if (paged && paged.key === key) return paged;
+
+    const probe = el("span", { class: "probe", text: "0".repeat(200) });
+    block.append(probe);
+    const glyph = probe.offsetWidth / 200;
+    probe.remove();
+    // Line numbers for a script or a file; marks for an edit; nothing beside a single command.
+    const gutter = shown.marks ? Math.ceil(glyph * 1) + 16 : shown.numbered ? Math.ceil(glyph * String(shown.lines.length).length) + 16 : 0;
+    const between = 49;   // two gaps and the rule
+    const perColumn = Math.max(1, Math.floor(innerHeight / lineHeight));
+    const widthOf = (columns) => (innerWidth - (columns - 1) * between) / columns;
+    const mostOf = (columns) => Math.max(8, Math.floor((widthOf(columns) - gutter - 1) / glyph));
+
+    const lines = shown.lines.slice();
+    const first = shown.said || shown.path;
+    if (first.length > 160) lines.unshift({ kind: shown.path ? "path" : "said", text: first, quiet: true });
+    const build = (most) => {
+      const rows = [];
+      let number = 0;
+      for (const line of lines) {
+        if (!line.quiet) number += 1;
+        const mark = line.quiet ? "" : line.kind === "out" ? "−" : line.kind === "in" ? "+" : shown.numbered ? String(number) : "";
+        pieces(line.text, most).forEach((text, index) => rows.push({ kind: line.kind, gutter: gutter > 0, mark: index === 0 ? mark : "", text }));
+      }
+      return rows;
+    };
+    let columns = 1;
+    let rows = build(mostOf(1));
+    const long = lines.filter((line) => line.text.length > mostOf(2)).length;
+    if (rows.length > perColumn && lines.length > 6 && mostOf(2) >= 36 && long <= lines.length * 0.15) {
+      columns = 2;
+      rows = build(mostOf(2));
+    }
+
+    // Each row's real height, in case one wrapped after all.
+    const measure = el("div", { class: "measure", style: `width:${widthOf(columns)}px` }, ...rows.map(rowOf));
+    block.append(measure);
+    Array.from(measure.children).forEach((node, index) => { rows[index].height = node.offsetHeight; });
+    measure.remove();
+
+    const height = perColumn * lineHeight;
+    const pages = [];
+    for (let at = 0; at < rows.length;) {
+      const page = [];
+      for (let column = 0; column < columns && at < rows.length; column += 1) {
+        const taken = [];
+        let used = 0;
+        while (at < rows.length && (taken.length === 0 || used + rows[at].height <= height + 0.5)) {
+          used += rows[at].height;
+          taken.push(rows[at]);
+          at += 1;
+        }
+        page.push(taken);
+      }
+      pages.push(page);
+    }
+    // Every character of every line is in some row.
+    const complete = rows.map((row) => row.text).join("") === lines.map((line) => line.text).join("");
+    paged = { key, pages, columns, height, gutter, complete };
+    return paged;
+  }
+
+  // Draws the page on show and says where Approve stands. It is live only once every page has
+  // been on show, the request was not cut by the bus, and nothing drawn runs out of its box.
+  function fillSheet(s) {
+    const sheet = root.querySelector(".sheet");
+    if (!sheet) return;
+    const action = s.pending_action;
+    const shown = parts(action);
+    // About 26 px on the glass at the large type size, and never under 18 at the finest.
+    const type = Math.max(26, Math.ceil(18 / drawnScale));
+    sheet.style.setProperty("--read-size", type + "px");
+    sheet.style.setProperty("--read-line", Math.round(type * 1.4) + "px");
+    const layout = paginate(sheet, action, shown);
+    const count = layout.pages.length;
+    const page = Math.max(0, Math.min(count - 1, pageAt.get(action.id) || 0));
+    pageAt.set(action.id, page);
+
+    sheet.style.setProperty("--read-gutter", layout.gutter + "px");
+    const block = sheet.querySelector(".text");
+    const columns = [];
+    for (let column = 0; column < layout.columns; column += 1) {
+      if (column) columns.push(el("div", { class: "rule" }));
+      columns.push(el("div", { class: "column", style: `height:${layout.height}px` }, ...(layout.pages[page][column] || []).map(rowOf)));
+    }
+    block.replaceChildren(...columns);
+    const lead = sheet.querySelector(".lead"), request = sheet.querySelector(".request");
+    const inside = Array.from(block.querySelectorAll(".column")).every((node) => node.scrollHeight <= node.clientHeight + 1)
+      && Array.from(block.querySelectorAll(".line")).every((node) => node.scrollWidth <= node.clientWidth + 1)
+      && block.scrollHeight <= block.clientHeight + 1 && lead.scrollWidth <= lead.clientWidth + 1 && request.scrollHeight <= request.clientHeight + 1;
+    const whole = shown.exact && layout.complete && inside;
+
+    // The pages that have been on show, for this request as it is paged now.
+    let record = seen.get(action.id);
+    if (!record || record.key !== layout.key) { record = { key: layout.key, pages: new Set() }; seen.set(action.id, record); }
+    if (inside) record.pages.add(page);
+    const all = record.pages.size >= count;
+    if (whole && all && canApprove(action)) cleared.add(action.id); else cleared.delete(action.id);
+
+    sheet.querySelector(".approve").hidden = !canApprove(action);
+    sheet.querySelector(".approve").disabled = busy.has(action.id) || !cleared.has(action.id);
+    sheet.querySelector(".pager").hidden = count === 1 && whole && canApprove(action);
+    sheet.querySelector(".pageno").textContent = `Page ${page + 1} of ${count}`;
+    const hint = sheet.querySelector(".hint");
+    hint.textContent = action.truncated ? "Too long to show in full · answer it in the terminal"
+      : !whole || !canApprove(action) ? "Cannot be shown in full here · answer it in the terminal"
+      : all ? "All pages shown" : "Approve after the last page";
+    hint.classList.toggle("done", whole && all && canApprove(action));
+    const previous = sheet.querySelector(".previous"), next = sheet.querySelector(".next");
+    sheet.querySelector(".turn").hidden = count === 1;
+    previous.disabled = page === 0;
+    next.disabled = page === count - 1;
+    previous.addEventListener("click", () => turn(action.id, page - 1));
+    next.addEventListener("click", () => turn(action.id, page + 1));
+  }
+
+  // ---- everything that did not get a column ----
+  function moreColumn(rest) {
+    const asking = rest.filter(needsYou).length;
+    // Any that are waiting come first, so they are among the ones there is room to list.
+    const listed = rest.filter(needsYou).concat(rest.filter((s) => !needsYou(s)));
+    const told = !!nudge && nudge.key === "+more";
+    return el("div", { class: "col more" + (told && nudge.fresh && wm.lively() ? " shake" : ""), "data-rest": String(rest.length) },
+      told ? el("span", { class: "wm-label told", role: "status", text: TOLD[1] })
+        : el("span", { class: "wm-label" + (asking ? " asking-label" : ""), text: asking ? `+${rest.length} more · ${asking} waiting` : `+${rest.length} more` }),
+      // A listed session that needs the owner is answered from here: its line opens the request
+      // across the widget, where every button is full size. No card gives up its place for it.
+      ...listed.slice(0, 12).map((s) => (needsYou(s)
+        ? el("button", { class: "row asks", type: "button", "data-diag": "Listed request", "aria-label": `Answer ${s.project || s.id}`,
+            onclick: () => { if (wm.noting()) wm.why("opened the listed request"); read(s.pending_action ? s.pending_action.id : inputOf(s)); } },
+          el("span", { class: "dot asking", "aria-hidden": "true" }),
+          el("span", { class: "name", text: s.project || s.id }),
+          el("span", { class: "num", text: "Answer" }))
+        : el("button", { class: "row" + (s.stale ? " stale" : ""), type: "button", "data-diag": "Listed session", "aria-label": `Open ${s.project || s.id}`,
+            onclick: () => look(s.id, "+more") },
+          el("span", { class: "dot" + (s.state === "running" && !s.stale ? "" : " ring"), "aria-hidden": "true" }),
+          el("span", { class: "name", text: s.project || s.id }),
+          el("span", { class: "num wm-mono", text: pct(s) === null ? "" : `${pct(s)}%` })))));
+  }
+
+  // ---- render ----
+  // Nothing is redrawn while a finger is down. Another session finishing a tool changes what is
+  // on show several times a second, and replacing a button between the touch and the lift loses
+  // the tap. Whatever arrived meanwhile is drawn as soon as the finger is up.
+  let held = false, owed = false, heldTimer = null;
+  function release() {
+    clearTimeout(heldTimer);
+    if (!held) return;
+    held = false;
+    // After the click that follows the lift has been handled.
+    if (owed) setTimeout(() => { if (!held && owed) { owed = false; render(); } }, 30);
+  }
+  for (const kind of ["pointerdown", "mousedown"]) window.addEventListener(kind, () => {
+    held = true;
+    clearTimeout(heldTimer);
+    // A lift that never arrives must not freeze the widget.
+    heldTimer = setTimeout(() => { if (wm.noting() && held) wm.why("held over 1500 ms, so the cards may be drawn again under the finger"); release(); }, 1500);
+  }, true);
+  for (const kind of ["pointerup", "pointercancel", "mouseup"]) window.addEventListener(kind, release, true);
+
+  // ---- moving a card ----
+  // A finger held still on a card for half a second picks it up. It never starts on a button, so
+  // a slow press on Approve is still a press on Approve, and the lift that ends a move is never
+  // a tap on whatever it ends over.
+  let lift = null;          // a press that may become a move: { node, key, x, y, timer }
+  let moving = null;        // the card in the air: { node, key, x, y, over, free, landing, timer }
+  let swallow = 0;          // until when a click is the tail of a move, not a tap
+  const unzoom = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--wm-unzoom")) || 1;
+  function dropLift() {
+    if (lift) clearTimeout(lift.timer);
+    lift = null;
+  }
+  // The empty place under a point, if there is one a card may be put down in.
+  function freeUnder(x, y) {
+    const box = root.getBoundingClientRect();
+    if (!plan.across || x < box.left || x >= box.right || y < box.top || y >= box.bottom) return -1;
+    const seat = Math.floor((y - box.top) / (box.height / plan.rows)) * plan.across + Math.floor((x - box.left) / (box.width / plan.across));
+    return seat === plan.more || Array.from(plan.seats.values()).includes(seat) ? -1 : seat;
+  }
+  function land(free) {
+    if (!moving || moving.free === free) return;
+    if (moving.landing) moving.landing.remove();
+    moving.free = free;
+    moving.landing = free < 0 ? null : put(el("div", { class: "col target landing", "aria-hidden": "true" }), free);
+    if (moving.landing) root.append(moving.landing);
+  }
+  function endMove(place) {
+    if (!moving) return;
+    land(-1);
+    const { node, key, over, timer } = moving;
+    const free = place && !over ? moving.wanted : -1;
+    clearTimeout(timer);
+    moving = null;
+    node.classList.remove("lifted");
+    node.style.transform = "";
+    if (over) over.classList.remove("target");
+    swallow = Date.now() + 400;
+    // Two cards change places, or one goes to an empty place. No other card moves for it.
+    const mine = plan.seats.get(key), theirs = over && over.dataset.key !== key ? plan.seats.get(over.dataset.key) : undefined;
+    if (wm.noting()) wm.why(place && theirs !== undefined ? "put down in another card's place" : free >= 0 ? "put down in an empty place" : "put back where it was");
+    if (place && mine !== undefined && theirs !== undefined) {
+      plan.seats.set(key, theirs);
+      plan.seats.set(over.dataset.key, mine);
+    } else if (mine !== undefined && free >= 0) {
+      plan.seats.set(key, free);
+    }
+    // Buttons have moved under the finger, so nothing is approved for a moment.
+    placedAt = Date.now();
+    drawn = "";
+    held = false;
+    owed = false;
+    render();
+  }
+  window.addEventListener("pointerdown", (event) => {
+    dropLift();
+    if (!pinned || reading || moving || !event.target.closest || event.target.closest("button")) return;
+    const node = event.target.closest(".col[data-key]");
+    if (!node) return;
+    lift = { node, key: node.dataset.key, x: event.clientX, y: event.clientY };
+    lift.timer = setTimeout(() => {
+      if (!lift || !lift.node.isConnected) return dropLift();
+      moving = { node: lift.node, key: lift.key, x: lift.x, y: lift.y, over: null };
+      lift = null;
+      // The widget stays as it is until the card is put down.
+      clearTimeout(heldTimer);
+      held = true;
+      moving.node.classList.add("lifted");
+      if (wm.noting()) wm.why("held still for 450 ms, so the card was picked up to move");
+      // A lift that never arrives puts the card back.
+      moving.timer = setTimeout(() => endMove(false), 20000);
+    }, 450);
+  }, true);
+  window.addEventListener("pointermove", (event) => {
+    if (lift && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) > 14) dropLift();
+    if (!moving) return;
+    const k = unzoom();
+    moving.node.style.transform = `translate(${(event.clientX - moving.x) * k}px, ${(event.clientY - moving.y) * k}px)`;
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    const over = under && under.closest ? under.closest(".col[data-key]") : null;
+    land(over ? -1 : freeUnder(event.clientX, event.clientY));
+    if (over === moving.over) return;
+    if (moving.over) moving.over.classList.remove("target");
+    moving.over = over;
+    if (over) over.classList.add("target");
+  }, true);
+  window.addEventListener("pointerup", (event) => {
+    dropLift();
+    if (!moving) return;
+    // Put down where the finger left the glass; a touch that was lost ends nowhere.
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    if (!under || !under.closest || under.closest(".col[data-key]") !== moving.over) { if (moving.over) moving.over.classList.remove("target"); moving.over = null; }
+    moving.wanted = moving.over ? -1 : freeUnder(event.clientX, event.clientY);
+    endMove(true);
+  }, true);
+  window.addEventListener("pointercancel", () => { dropLift(); endMove(false); }, true);
+  window.addEventListener("click", (event) => {
+    if (Date.now() < swallow || moving) { if (wm.noting()) wm.why("ignored: tail of a move"); event.stopPropagation(); event.preventDefault(); }
+  }, true);
+
+  // ---- diagnostics ----
+  // What each control is called in the log, while diagnostics are on. The words are fixed ones,
+  // with the tool's name beside a request's buttons: never a project, a command or an answer's
+  // own words. The key tells one card's Approve from another's and is kept in memory only.
+  const BUTTONS = [["approve", "Approve"], ["read", "Read"], ["open", "Answer"], ["back", "Back"], ["previous", "Previous"], ["next", "Next"], ["deny", "Deny"], ["icon", "Terminal"], ["full", "Terminal"]];
+  wm.naming((element) => {
+    if (!element.closest) return null;
+    const holder = element.closest(".col, .sheet");
+    const key = holder ? holder.dataset.key || reading || viewing || "" : "";
+    const tool = holder && holder.querySelector(".tool .wm-label, .who .wm-label, .lead .wm-label");
+    const about = tool ? ` (${tool.textContent.replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 24)})` : "";
+    const button = element.closest("button");
+    if (button) {
+      let label = button.dataset.diag || (BUTTONS.find(([cls]) => button.classList.contains(cls)) || [])[1] || "button";
+      if (button.classList.contains("choice")) label = `choice ${Array.from(button.parentNode.querySelectorAll(".choice")).indexOf(button) + 1}`;
+      return { node: button, label: label + about, key };
+    }
+    if (!holder) return { node: root, label: "background", key: "", plain: true };
+    if (holder.classList.contains("sheet")) return { node: holder, label: "open sheet", key, plain: true };
+    if (holder.classList.contains("more")) return { node: holder, label: "list of the rest", key: "", plain: true };
+    if (holder.classList.contains("empty")) return { node: holder, label: "empty", key: "", plain: true };
+    return holder.classList.contains("ask") ? { node: holder, label: "request card" + about, key, plain: true } : { node: holder, label: "card", key };
+  }, (button) => {
+    if (button.classList.contains("previous") || button.classList.contains("next")) return "no page that way";
+    const open = reading ? sessions.find((s) => s.pending_action && s.pending_action.id === reading) : null;
+    if (open && busy.has(reading)) return "busy";
+    if (button.classList.contains("approve") && open) return open.pending_action.truncated ? "too long to show in full" : "not read to the end";
+    return busy.size ? "busy" : "not shown in full";
+  });
+
+  // ---- something to look at where there are no cards ----
+  // One slow picture from the shared backdrop, behind the whole widget, let through only where
+  // the grid has no card: the spare columns beside a few cards, the end of a second row, or all
+  // of it when there are no sessions. It is the owner's choice of picture, or none.
+  const SPACES = { Drift: ["drift", 0.5], Flow: ["flow", 0.3], Stars: ["stars", 0.7] };
+  // The picture has a black ground of its own. On the widget's own ground that black adds
+  // nothing, and inside a frame it is a window; but where the panel paints the page itself
+  // behind a see-through widget (Dusk, Glow, a theme's own background) it would be a black
+  // slab over the owner's page, so there the lights are drawn alone, with no ground. On the
+  // ambient page the space is left bare: that page has its own picture behind everything.
+  const framed = ornate && document.documentElement.dataset.surface === "cards";
+  const seeThrough = getComputedStyle(document.documentElement).getPropertyValue("--wm-page").trim() === "transparent";
+  const bare = seeThrough && !framed;
+  const space = bare && theme && theme.ambient === true ? null : SPACES[settings.empty_space === undefined ? "Stars" : settings.empty_space] || null;
+  const spaceHost = document.getElementById("space");
+  spaceHost.classList.toggle("bare", bare);
+  root.classList.toggle("spaced", !!space);
+  spaceHost.classList.toggle("wide", !!space && space[0] === "drift" && !ornate);
+  const SPACE_MS = 400;
+  let backdrop = null;      // the picture, made the first time there is somewhere to show it
+  let spaceStill = false;   // whether it was last told to hold still
+  let spaceDimmed = false;  // whether a request open over the cards has it dimmed
+  let spaceGrid = "";       // the columns, rows and size the places below were worked out for
+  let spaceCells = new Map();   // place -> { x, y, w, h, l, r, alpha, from, to, start }: how much of the picture shows there
+  let spaceFrame = 0;
+  let lastKeys = null;      // the cards on show at the last drawing, or null before the first
+  const arrived = new Map();    // card -> when it turned up, while it is still easing in
+
+  /// The picture's mask: one patch for each empty place, as see-through as the place is part
+  /// way through coming or going. Towards a card beside it a patch thins away to nothing, so
+  /// the picture seems to go behind the card and is not cut off square at its edge.
+  function spaceMask() {
+    const patches = Array.from(spaceCells.values()).filter((cell) => cell.alpha > 0.004);
+    const ink = (cell, share) => `rgba(0, 0, 0, ${(cell.alpha * share).toFixed(3)})`;
+    const all = patches.map((cell) => `linear-gradient(90deg, ${ink(cell, cell.l ? 0 : 1)} 0, ${ink(cell, 1)} ${cell.l}px, ${ink(cell, 1)} ${cell.w - cell.r}px, ${ink(cell, cell.r ? 0 : 1)} ${cell.w}px) ${cell.x}px ${cell.y}px / ${cell.w}px ${cell.h}px no-repeat`).join(", ") || "linear-gradient(transparent, transparent)";
+    spaceHost.style.webkitMask = all;
+    spaceHost.style.mask = all;
+  }
+  function spaceStep(now) {
+    spaceFrame = 0;
+    let moving = false;
+    for (const [place, cell] of Array.from(spaceCells)) {
+      const t = Math.max(0, Math.min(1, (now - cell.start) / SPACE_MS));
+      cell.alpha = cell.from + (cell.to - cell.from) * (t * (2 - t));
+      if (t < 1) moving = true; else if (cell.to === 0) spaceCells.delete(place);
+    }
+    spaceMask();
+    if (moving) spaceFrame = requestAnimationFrame(spaceStep);
+    else if (!spaceCells.size) spaceRest();
+  }
+  /// A card or a place part way through easing is never left there. Whatever the page's own
+  /// clock for animations is doing, a moment after the easing should have ended every card
+  /// is whole and every place is as it was going to be.
+  let spaceSettle = null;
+  function spaceSettleSoon() {
+    clearTimeout(spaceSettle);
+    spaceSettle = setTimeout(() => {
+      for (const node of root.querySelectorAll(".col.arrive")) { node.classList.remove("arrive"); node.style.animationDelay = ""; }
+      arrived.clear();
+      if (spaceCells.size && Array.from(spaceCells.values()).some((cell) => cell.alpha !== cell.to)) { cancelAnimationFrame(spaceFrame); spaceStep(performance.now() + SPACE_MS); }
+    }, SPACE_MS + 150);
+  }
+  /// The picture moves only while there is something of it to see: not taken out of the page,
+  /// not dimmed behind a request that is open, and not while the panel has the widget covered.
+  function spaceRun() {
+    if (!backdrop) return;
+    if (spaceHost.hidden || spaceDimmed || !wm.seen()) backdrop.stop(); else backdrop.start();
+  }
+  wm.onSeen(spaceRun);
+  /// Nothing of the picture is on show: it stops drawing and is taken out of the page.
+  function spaceRest() {
+    cancelAnimationFrame(spaceFrame);
+    spaceFrame = 0;
+    spaceCells = new Map();
+    if (backdrop) backdrop.stop();
+    spaceHost.hidden = true;
+  }
+  /// Shows the picture through `places`, each { place, x, y, w, h, l, r } in the widget's own
+  /// pixels, laid out on `grid`. A place that is new fades in and one that has gone fades out, unless the
+  /// grid itself has changed, effects are off, or this is the first drawing.
+  function spaceShow(places, grid, dimmed) {
+    if (!space) return;
+    const lively = wm.lively();
+    const eased = lively && spaceGrid === grid && lastKeys !== null;
+    spaceGrid = grid;
+    const now = performance.now();
+    const next = new Map(places.map((cell) => [cell.place, cell]));
+    for (const [place, cell] of Array.from(spaceCells)) {
+      if (next.has(place)) { Object.assign(cell, next.get(place)); if (cell.to !== 1) Object.assign(cell, { from: cell.alpha, to: 1, start: now }); }
+      else if (!eased) spaceCells.delete(place);
+      else if (cell.to !== 0) Object.assign(cell, { from: cell.alpha, to: 0, start: now });
+    }
+    for (const [place, cell] of next) if (!spaceCells.has(place)) spaceCells.set(place, Object.assign({}, cell, eased ? { alpha: 0, from: 0, to: 1, start: now } : { alpha: 1, from: 1, to: 1, start: now - SPACE_MS }));
+    if (!spaceCells.size) return spaceRest();
+    spaceHost.hidden = false;
+    spaceHost.classList.toggle("plain", !lively);
+    spaceHost.classList.toggle("dimmed", dimmed);
+    spaceDimmed = dimmed;
+    // With effects off it is one still frame.
+    if (!backdrop) {
+      spaceStill = !lively;
+      // Drift is not told of the sessions. It would then have a light for each, and with a
+      // few sessions the few lights are as likely to be behind the cards as beside them; left
+      // alone it has five of its own across the whole widget.
+      backdrop = wmBackdrop(spaceHost, space[0], theme, { intensity: ornate && space[0] === "drift" ? 0.5 : space[1], still: spaceStill, ground: !bare });
+    } else if (spaceStill !== !lively) {
+      spaceStill = !lively;
+      backdrop.update({ still: spaceStill });
+    }
+    spaceRun();
+    spaceMask();
+    if (!spaceFrame && Array.from(spaceCells.values()).some((cell) => cell.alpha !== cell.to)) { spaceFrame = requestAnimationFrame(spaceStep); spaceSettleSoon(); }
+  }
+  /// The places in the grid that no card is in, from where the cards drawn really are. With no
+  /// cards at all it is every place. `l` and `r` are how far in from its left and right the
+  /// picture thins away, which it does beside a card and not beside another empty place.
+  function spacePlaces(columns, rows) {
+    const all = document.body.getBoundingClientRect(), box = root.getBoundingClientRect();
+    // Under a finer type setting the page is drawn smaller; the mask is given in its own pixels.
+    const k = document.body.offsetWidth / all.width || 1;
+    const wide = box.width / columns, high = box.height / rows;
+    const taken = new Set();
+    for (const node of root.children) {
+      const at = node.getBoundingClientRect();
+      if (!at.width || !at.height || node.classList.contains("empty") || node.classList.contains("vacant")) continue;
+      for (let row = Math.round((at.top - box.top) / high); row < Math.round((at.bottom - box.top) / high); row += 1)
+        for (let column = Math.round((at.left - box.left) / wide); column < Math.round((at.right - box.left) / wide); column += 1) taken.add(`${column} ${row}`);
+    }
+    // Where every card and every empty place has a frame of its own, the frame is the edge.
+    const places = [];
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column < columns; column += 1) {
+        if (taken.has(`${column} ${row}`)) continue;
+        // A place at the widget's edge runs to the edge, over the margin the cards keep.
+        const left = column === 0 ? 0 : Math.round((box.left - all.left + column * wide) * k), right = column === columns - 1 ? Math.round(all.width * k) : Math.round((box.left - all.left + (column + 1) * wide) * k);
+        const top = row === 0 ? 0 : Math.round((box.top - all.top + row * high) * k), bottom = row === rows - 1 ? Math.round(all.height * k) : Math.round((box.top - all.top + (row + 1) * high) * k);
+        const soft = framed ? 0 : Math.round(Math.min(96, (right - left) / 3));
+        places.push({ place: `${column} ${row}`, x: left, y: top, w: right - left, h: bottom - top, l: taken.has(`${column - 1} ${row}`) ? soft : 0, r: taken.has(`${column + 1} ${row}`) ? soft : 0 });
+      }
+    }
+    return places;
+  }
+  /// Once the cards are drawn: the picture through the empty places, and the cards that were
+  /// not there a moment ago easing in. A card drawn again while it eases goes on from where it was.
+  function spaceAfterCards(columns, rows, anyAsking) {
+    const now = performance.now();
+    const keys = new Set(Array.from(root.querySelectorAll(".col[data-key]")).map((node) => node.dataset.key));
+    // Nothing eases in on a page nobody can see, where an animation may never be run to its end.
+    if (lastKeys !== null && wm.lively() && !document.hidden) for (const key of keys) if (!lastKeys.has(key) && !arrived.has(key)) arrived.set(key, now);
+    for (const key of Array.from(arrived.keys())) if (!keys.has(key) || now - arrived.get(key) >= SPACE_MS) arrived.delete(key);
+    for (const node of root.querySelectorAll(".col[data-key]")) {
+      // A card that needs the owner is there at once, whole.
+      if (!arrived.has(node.dataset.key) || node.classList.contains("ask")) continue;
+      node.classList.add("arrive");
+      node.style.animationDelay = `-${Math.round(now - arrived.get(node.dataset.key))}ms`;
+    }
+    spaceSettleSoon();
+    spaceShow(spacePlaces(columns, rows), `${columns} ${rows} ${root.clientWidth} ${root.clientHeight}`, anyAsking);
+    lastKeys = keys;
+  }
+
+  // ---- whether any agent is connected ----
+  // What the app knows of each agent's connection: whether its hooks are in place (true, false,
+  // or null where nobody can say) and whether anything has been heard from it. The empty widget
+  // says where to connect one only when that is known to be what is missing: at least one agent
+  // is known not to be connected, none is known to be, and none has been heard from. Not
+  // knowing is never taken for not connected.
+  let connections = null;
+  function nobodyConnected() {
+    const known = connections && typeof connections === "object" ? Object.values(connections).filter((entry) => entry && typeof entry === "object") : [];
+    return known.some((entry) => entry.installed === false) && !known.some((entry) => entry.installed === true || entry.seen === true);
+  }
+
+  // Drawing must never stop for good. If it fails part way, what was drawn is forgotten, so the
+  // next word from the bus draws everything again, and the failure is said where it can be read.
+  function render() {
+    try {
+      draw();
+    } catch (error) {
+      drawn = "";
+      console.error("agents widget could not draw:", error);
+      if (wm.noting()) wm.note("error", `could not draw: ${window.wingmirrorFault ? window.wingmirrorFault({ error }) : "an error"}`);
+    }
+  }
+
+  function draw() {
+    if (held || moving) { owed = true; return; }
+    const age = (a, b) => Date.parse(a.started_at) - Date.parse(b.started_at) || (a.id < b.id ? -1 : 1);
+    // What can be answered with a tap comes first, then other questions by how long they have
+    // waited, then sessions at work, then the idle ones.
+    const rank = (s) => (s.pending_action ? 0 : needsYou(s) ? 1 : s.state === "running" ? 2 : 3);
+    const waited = (s) => Date.parse((s.pending_action || {}).created_at || s.state_since);
+    const list = sessions.filter((s) => needsYou(s) || showIdle || s.state === "running")
+      .sort((a, b) => rank(a) - rank(b) || (needsYou(a) && needsYou(b) ? waited(a) - waited(b) : age(a, b)));
+    if (pinned) {
+      // Kept in place: every session keeps the place it has, and one with no place yet is
+      // given one, in the order last remembered and then oldest first. What any of them is
+      // doing changes nothing here.
+      const known = (s) => { const at = order.indexOf(keyOf(s)); return at < 0 ? order.length : at; };
+      list.sort((a, b) => known(a) - known(b) || age(a, b));
+      const asking = list.some(needsYou);
+      if (asking) askedAt = Date.now();
+      const next = settle(plan, { sessions: list.map((s) => ({ id: s.id, key: keyOf(s), asking: needsYou(s) })), columns: COLUMNS, fill, tall: size.height >= 560, calm: !asking && Date.now() - askedAt >= CALM_MS });
+      // Buttons have moved under the finger, so nothing is approved for a moment.
+      if (next.moved) placedAt = Date.now();
+      plan = next;
+      savePlaces();
+      const seat = (s) => (plan.seats.has(s.id) ? plan.seats.get(s.id) : Infinity);
+      list.sort((a, b) => seat(a) - seat(b) || plan.rest.indexOf(a.id) - plan.rest.indexOf(b.id));
+    }
+
+    // What has arrived or ended since the last look, noted whether or not the cards are on show.
+    const fresh = news(list);
+
+    // A request stays open only while it can still be answered.
+    const open = reading ? list.find((s) => (s.pending_action ? s.pending_action.id === reading : needsYou(s) && inputOf(s) === reading)) : null;
+    if (!open) reading = null;
+    // What is remembered about a request goes when the request does.
+    const waiting = new Set(list.filter((s) => s.pending_action).map((s) => s.pending_action.id));
+    for (const kept of [pageAt, seen, cleared]) for (const id of Array.from(kept.keys())) if (!waiting.has(id)) kept.delete(id);
+    const page = open ? pageAt.get(reading) || 0 : 0;
+
+    // Sessions report in every few seconds whether or not anything changed. Drawing again for
+    // nothing would replace a button between a finger going down and coming up, and the tap
+    // would be lost, so the card is only redrawn when something on it is different.
+    // An open request is all there is on show, so only what it is made from counts.
+    // A session is open only while nothing needs the owner: a request is never left behind it.
+    const about = !open && viewing && !list.some(needsYou) ? list.find((s) => s.id === viewing) : null;
+    if (!about && viewing) { viewing = null; clearTimeout(viewTimer); }
+    const basis = JSON.stringify([root.clientWidth, root.clientHeight, viewing, ending, viewNote, nudge && nudge.key, sessions.length, nobodyConnected(), marks, markColour, pinned, pinned && [plan.across, plan.rows, Array.from(plan.seats)], COLUMNS, fill, width, reading, page, document.fonts.status, Array.from(busy), (open ? [open] : list).map((s) => [s.id, s.agent, s.icon, s.project, s.model, s.state, s.state_since, s.last_active, s.stale, s.interrupted,
+      s.started_at, pct(s), s.last_tool && [s.last_tool.tool, s.last_tool.summary], (s.recent_tools || []).map((t) => t.at), (s.context_history || []).length,
+      s.current_tool && [s.current_tool.tool, s.current_tool.summary, s.current_tool.since], playful, (s.helpers || []).map((h) => [h.tool, h.summary]),
+      s.lines_added, s.lines_removed, typeof s.cost_usd === "number" ? s.cost_usd.toFixed(2) : null, s.pending_action && [(s.pending_action.choices || []).join("|"), s.pending_action.id, s.pending_action.tool, s.pending_action.summary, s.pending_action.detail, s.pending_action.truncated, s.pending_action.can_approve, s.pending_action.advisory, s.pending_action.created_at]])]);
+    if (basis === drawn) return;
+    drawn = basis;
+    round += 1;
+    // Pictures of sessions and files that have gone are let go.
+    const wantedNow = new Set(list.filter((s) => s.icon).map((s) => `${s.id} ${s.icon}`));
+    for (const key of Array.from(pictures.keys())) if (!wantedNow.has(key)) pictures.delete(key);
+    // Each request's place: which card it is on, and for the one opened to read, which page.
+    const asked = new Set();
+    list.forEach((s, index) => {
+      if (!s.pending_action) return;
+      const id = s.pending_action.id;
+      asked.add(id);
+      // Kept in place, a request's place is its card's, which does not change as others come and go.
+      const where = `${pinned ? (plan.seats.has(s.id) ? plan.seats.get(s.id) : "listed") : index}${reading === id ? ` open ${page}` : reading ? " behind" : ""}`;
+      const was = placeOf.get(id);
+      if (!was || was.where !== where) placeOf.set(id, { where, at: Date.now() });
+    });
+    for (const id of Array.from(placeOf.keys())) if (!asked.has(id)) placeOf.delete(id);
+
+    root.classList.toggle("reading", !!open);
+    tight = pinched = false;
+    if (ornate) root.classList.remove("pinched");
+    if (open) {
+      root.classList.remove("dense", "compact", "slim");
+      if (!open.pending_action) {
+        root.replaceChildren(inputSheet(open));
+        fitNames();
+        showWaitings();
+      } else if ((open.pending_action.choices || []).length) {
+        root.replaceChildren(questionSheet(open));
+        fitNames();
+        showWaitings();
+      } else {
+        root.replaceChildren(readingSheet(open));
+        fitNames();
+        showWaitings();
+        fillSheet(open);
+      }
+      // Covered by what is open: nothing of the picture shows, so none of it is drawn.
+      spaceRest();
+      return;
+    }
+
+    if (about) {
+      root.classList.remove("dense", "compact", "slim");
+      root.classList.add("reading");
+      root.replaceChildren(sessionSheet(about));
+      for (const node of root.querySelectorAll('[data-hours="1"]')) fitAge(node);
+      trimRecent();
+      fitNames();
+      for (const node of root.querySelectorAll("[data-rested]")) fitRested(node);
+      spaceRest();
+      return;
+    }
+
+    if (list.length === 0) {
+      root.classList.remove("dense", "compact", "slim", "reading");
+      // Sessions there are but that are not shown can only be idle ones the owner has hidden.
+      const unseen = sessions.length;
+      root.replaceChildren(el("div", { class: "col empty" }, el("div", { class: "words" }, el("span", { class: "wm-label", text: say("No agents running") }),
+        el("p", { class: "hint", text: unseen ? `${unseen} idle ${unseen === 1 ? "session is" : "sessions are"} hidden · Show idle sessions is off`
+          : nobodyConnected() ? "Connect an agent from the menu bar icon ▸ Setup…" : "A card appears here when a session starts" }))));
+      // The picture has the whole widget, in the places the grid last had so that it comes
+      // back place by place as the last cards go.
+      // Before there have been any cards, the places are the ones the first card will be drawn among.
+      const grid = emptyGrid || [fill ? Math.min(COLUMNS, 3) : COLUMNS, 1];
+      spaceShow(spacePlaces(grid[0], grid[1]), `${grid[0]} ${grid[1]} ${root.clientWidth} ${root.clientHeight}`, false);
+      lastKeys = new Set();
+      return;
+    }
+    const anyAsking = list.some(needsYou);
+    // Nothing is offered over a request.
+    if (anyAsking) dropUndo();
+    let shown = list, places = 0;
+    // With the cards ordering themselves, a card that needs you is two cells tall in two rows.
+    const weight = (s) => (!pinned && dense && needsYou(s) ? 2 : 1);
+    if (pinned) {
+      // Every card is where its place says, in the grid the places were worked out for.
+      dense = plan.rows === 2;
+      across = plan.across;
+      shown = list.filter((s) => plan.seats.has(s.id));
+    } else {
+      // Two rows of cards need the height for them.
+      dense = list.length > COLUMNS && size.height >= 560;
+      // With fewer sessions than columns the cards take the whole width between them, down to three.
+      across = fill ? Math.min(COLUMNS, Math.max(3, list.length)) : COLUMNS;
+    }
+    places = dense ? across * 2 : across;
+    root.style.setProperty("--columns", String(across));
+    root.classList.toggle("dense", dense);
+    root.classList.toggle("kept", pinned);
+    // A finer look leaves room for more on a short card.
+    root.classList.toggle("roomy", size.height >= 800);
+    root.classList.toggle("compact", dense || across >= 5);
+    root.classList.toggle("slim", across >= 6);
+    // A column too narrow, as drawn, for a word beside the terminal mark shows the mark alone.
+    // The ornate theme's lettering is wider, so its word needs a wider column.
+    root.classList.toggle("narrow", (width * drawnScale) / across < (ornate ? 600 : 500) * buttonScale);
+    // Under the ornate theme the lettering is wider: narrow cards get the shorter phrases, and
+    // the narrowest the condensed face.
+    tight = ornate && width / across < 440;
+    pinched = ornate && width / across < 360;
+    if (ornate) root.classList.toggle("pinched", pinched);
+    if (!pinned && list.reduce((sum, s) => sum + weight(s), 0) > places) {
+      // Keep one place for the list of everything that did not fit.
+      shown = [];
+      let used = 0;
+      for (const s of list) {
+        if (used + weight(s) > places - 1) break;
+        shown.push(s);
+        used += weight(s);
+      }
+    }
+    // Kept in place among two rows, a request is answered from a card the size of its cell.
+    const columns = shown.map((s) => (needsYou(s) ? askingColumn(s, pinned && dense) : workingColumn(s, anyAsking)));
+    const rest = list.filter((s) => !shown.includes(s));
+    if (rest.length) columns.push(moreColumn(rest));
+    if (pinned) {
+      // Each card in its own cell, by column and row, and the list of the rest in the last.
+      shown.forEach((s, index) => put(columns[index], plan.seats.get(s.id)));
+      if (rest.length) put(columns[columns.length - 1], plan.more);
+    }
+    // Where each card has a frame of its own, each empty place has one too, with nothing in it.
+    if (space && framed) {
+      if (pinned) {
+        const taken = new Set(plan.seats.values());
+        for (let seat = 0; seat < places; seat += 1) if (!taken.has(seat) && seat !== plan.more) columns.push(put(el("div", { class: "col vacant", "aria-hidden": "true" }), seat));
+      } else {
+        const spare = places - shown.reduce((sum, s) => sum + weight(s), 0) - (rest.length ? 1 : 0);
+        for (let n = 0; n < spare; n += 1) columns.push(el("div", { class: "col vacant", "aria-hidden": "true" }));
+      }
+    }
+    root.replaceChildren(...columns);
+    guardPartial();
+    trimRecent();
+    trimMore();
+    for (const node of root.querySelectorAll('[data-hours="1"]')) fitAge(node);
+    fitNames();
+    fitTold();
+    showWaitings();
+    for (const node of root.querySelectorAll("[data-rested]")) fitRested(node);
+    greet(fresh, anyAsking);
+    emptyGrid = [across, dense ? 2 : 1];
+    spaceAfterCards(across, dense ? 2 : 1, anyAsking);
+  }
+
+  // A card's cell, set on the card itself: the column and row its place stands for.
+  function put(node, seat) {
+    node.style.gridColumn = String((seat % plan.across) + 1);
+    node.style.gridRow = String(Math.floor(seat / plan.across) + 1);
+    return node;
+  }
+
+  const clips = (code) => code.scrollHeight > code.clientHeight + 1 || code.scrollWidth > code.clientWidth + 1;
+
+  // A complete edit with quick approvals enabled can be answered on its path.
+  // Other requests that cannot be shown in full on the card open in the reader.
+  function guardPartial() {
+    for (const card of root.querySelectorAll(".card")) {
+      const code = card.querySelector(".tool code");
+      const approve = card.querySelector(".approve");
+      if (card.classList.contains("asks")) {
+        // The answers are on the card only when the whole question is there to answer. If the
+        // two do not fit together, the card keeps the question and one button that opens both
+        // across the widget.
+        const asked = card.querySelector(".asked");
+        const brief = !!card.closest(".brief");
+        // On a brief card the answers stand in one row, and are there only if each can be read whole.
+        const fits = () => card.scrollHeight <= card.clientHeight + 1 && asked.scrollHeight <= asked.clientHeight + 1 && (!brief || inRow(card));
+        card.classList.remove("tight", "folded");
+        if (!fits()) card.classList.add("tight");
+        if (!fits()) {
+          card.classList.remove("tight");
+          card.classList.add("folded");
+          card.querySelectorAll(".choice").forEach((button) => { button.hidden = true; });
+          card.querySelector(".open").hidden = false;
+          // As many whole lines of the question as are left beside the one button.
+          if (brief) asked.style.webkitLineClamp = String(Math.max(1, Math.floor((asked.clientHeight + 1) / (parseFloat(getComputedStyle(asked).lineHeight) || 32))));
+        }
+        continue;
+      }
+      if (!code || !approve) continue;
+      const said = card.querySelector(".said");
+      const quick = approve.dataset.quick === "1";
+      // What the agent says a command is for is a help, not part of what runs: a line that
+      // does not fit is cut short or left out, and Approve does not wait on it.
+      let clipped = !quick && (approve.dataset.opens === "1" || clips(code));
+      // An edit or a write always offers its change to read, beside Approve when that is there.
+      // Shown before anything is measured, since it takes room of its own.
+      const read = card.querySelector(".read");
+      const partial = card.querySelector(".partial");
+      let lines = Number(getComputedStyle(code).webkitLineClamp) || 3;
+      card.classList.remove("tight");
+      // The line that says not all is shown takes room of its own, so it is on the card before
+      // the card is measured. Giving a line back can be what cuts the command short, and then
+      // the line appears and the card is measured once more with it there.
+      for (let pass = 0; pass < 2; pass += 1) {
+        // An edit or a write says what it is under its path instead.
+        partial.hidden = !clipped || approve.dataset.change === "1";
+        read.hidden = !clipped && approve.dataset.change !== "1";
+        approve.hidden = clipped;
+        // Whole lines only: give lines back until everything on the card is inside it.
+        while (lines > 1 && card.scrollHeight > card.clientHeight + 1) {
+          lines -= 1;
+          code.style.webkitLineClamp = String(lines);
+        }
+        // Still too full: the description goes.
+        if (said && card.scrollHeight > card.clientHeight + 1) said.hidden = true;
+        // And if four buttons are still more than the card holds, it is set a size tighter, so
+        // Deny and Terminal are never pushed off the bottom.
+        if (card.scrollHeight > card.clientHeight + 1) card.classList.add("tight");
+        const now = !quick && (clipped || clips(code));
+        if (now === clipped) break;
+        clipped = now;
+      }
+      partial.hidden = !clipped || approve.dataset.change === "1";
+      read.hidden = !clipped && approve.dataset.change !== "1";
+      approve.hidden = clipped;
+      approve.disabled = clipped || busy.has(approve.dataset.id);
+      if (clipped) cleared.delete(approve.dataset.id); else cleared.add(approve.dataset.id);
+      // A brief card has one row for its buttons. Where they do not all fit at a size a finger
+      // finds, the terminal goes first, since the opened request has it; and where the answers
+      // themselves do not fit, one button opens the request, with everything at full size.
+      const open = card.querySelector(".open");
+      if (!open) continue;
+      const icon = card.querySelector(".icon");
+      if (!inRow(card)) icon.hidden = true;
+      if (!inRow(card)) {
+        for (const button of card.querySelectorAll(".buttons .wm-button")) button.hidden = button !== open;
+        approve.disabled = true;
+      }
+    }
+  }
+  // Whether a card's row of buttons is all inside the card, with every word on them whole.
+  function inRow(card) {
+    const row = card.querySelector(".buttons");
+    return row.scrollWidth <= row.clientWidth + 1 && card.scrollWidth <= card.clientWidth + 1
+      && Array.from(row.querySelectorAll(".wm-button")).every((button) => button.hidden || button.scrollWidth <= button.clientWidth + 1);
+  }
+
+  function tick() {
+    // Rows or columns that are no longer needed go once nothing has needed the owner for a while.
+    if (pinned && plan.owed && Date.now() - askedAt >= CALM_MS) render();
+    for (const node of root.querySelectorAll("[data-since]")) { if (node.dataset.hours === "1") fitAge(node); else if (node.classList.contains("waiting")) showWaiting(node); else node.textContent = since(node.dataset.since, false); }
+    for (const node of root.querySelectorAll("[data-ago]")) node.textContent = ago(node.dataset.ago);
+    for (const node of root.querySelectorAll("[data-spent]")) node.textContent = spent(node.dataset.spent);
+    for (const node of root.querySelectorAll("[data-rested]")) fitRested(node);
+    for (const node of root.querySelectorAll("[data-quiet]")) { const text = quietText(node.dataset.quiet); if (node.textContent !== text) node.textContent = text; }
+  }
+
+  wm.subscribe("sessions", (value) => { sessions = value || []; render(); });
+  wm.subscribe("connections", (value) => { connections = value || null; render(); });
+  wm.subscribe("clock", tick);
+  // Whether a request fits is measured in the real typeface, so it is measured again once that
+  // has loaded.
+  document.fonts.ready.then(() => { drawn = ""; render(); });
+  // A face that arrives later than the rest changes what fits as well.
+  document.fonts.addEventListener("loadingdone", () => { drawn = ""; render(); });
+  // And so is the room itself. Every card is cut to the widget's width as it is drawn, so a
+  // drawing made before the frame had its size, which can happen as the panel loads, is made
+  // again as soon as it has one. The room is part of what a drawing is made from, so this
+  // draws nothing again while the room stays as it is.
+  new ResizeObserver(() => render()).observe(root);
+  wm.onSettings((next) => { marks = next.agent_mark !== false; markColour = next.mark_colour || "Own";
+    // Places are worked out afresh when the cards are next kept in place.
+    if (pinned !== (next.pinned !== false)) plan = { seats: new Map(), across: 0, rows: 0, memory: plan.memory };
+    pinned = next.pinned !== false; showIdle = next.show_idle !== false; fill = next.fill !== false; quickEdits = next.quick_edits !== false; playful = next.playful === true; wanted = next.columns; COLUMNS = columnCount(); drawn = ""; render(); });
+  wm.onResize((next) => { width = next.width; COLUMNS = columnCount(); drawn = ""; render(); });
+})();
+</script>
+</body>
+</html>

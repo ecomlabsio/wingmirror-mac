@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=2560, user-scalable=no">
+<title>Wingmirror</title>
+<!-- No picture for a browser's tab: without this a browser asks the app for one it has not got. -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/tokens.css">
+<link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+<!-- The panel is drawn at its native 2560 x 720 and scaled to fit whatever window holds it. -->
+<div id="panel">
+  <main id="grid" aria-label="Widgets"></main>
+  <div id="rail"></div>
+  <!-- Shown over the widgets while the app on the Mac cannot be reached: what has happened,
+       that the panel is trying again and for how long it has been, and what agents do meanwhile. -->
+  <div id="offline" role="status" hidden>
+    <h1>Wingmirror on the Mac is not answering</h1>
+    <p id="offline-for">Trying again</p>
+    <p>Until it is back, agents ask for permission in their own terminals.</p>
+    <p id="offline-open" hidden>Open Wingmirror on the Mac to bring the panel back.</p>
+  </div>
+  <!-- Where a short flourish is drawn across the panel when a request is answered or arrives.
+       It is above the widgets and takes no touches; it is empty except while one plays. -->
+  <div id="effects" aria-hidden="true"></div>
+  <!-- The ambient page: a widget over the whole panel while nothing is going on. -->
+  <div id="ambient" hidden></div>
+  <!-- Each letter (each column on the short mark) lights up just behind the cursor.
+       The same paths form the still mark when motion is reduced. -->
+  <div id="opening" aria-hidden="true">
+    <svg class="word" viewBox="0 -700 6585 900">
+      <g class="letters">
+        <path style="--strike:340ms" d="M5 -495h90v90h-90zM405 -495h90v90h-90zM5 -395h90v90h-90zM405 -395h90v90h-90zM5 -295h90v90h-90zM205 -295h90v90h-90zM405 -295h90v90h-90zM5 -195h90v90h-90zM205 -195h90v90h-90zM405 -195h90v90h-90zM105 -95h90v90h-90zM305 -95h90v90h-90z"></path>
+        <path style="--strike:420ms" d="M805 -695h90v90h-90zM705 -495h90v90h-90zM805 -495h90v90h-90zM805 -395h90v90h-90zM805 -295h90v90h-90zM805 -195h90v90h-90zM705 -95h90v90h-90zM805 -95h90v90h-90zM905 -95h90v90h-90z"></path>
+        <path style="--strike:480ms" d="M1205 -495h90v90h-90zM1405 -495h90v90h-90zM1505 -495h90v90h-90zM1205 -395h90v90h-90zM1305 -395h90v90h-90zM1605 -395h90v90h-90zM1205 -295h90v90h-90zM1605 -295h90v90h-90zM1205 -195h90v90h-90zM1605 -195h90v90h-90zM1205 -95h90v90h-90zM1605 -95h90v90h-90z"></path>
+        <path style="--strike:530ms" d="M1905 -495h90v90h-90zM2005 -495h90v90h-90zM2105 -495h90v90h-90zM2205 -495h90v90h-90zM1805 -395h90v90h-90zM2205 -395h90v90h-90zM1805 -295h90v90h-90zM2205 -295h90v90h-90zM1905 -195h90v90h-90zM2005 -195h90v90h-90zM2105 -195h90v90h-90zM2205 -195h90v90h-90zM2205 -95h90v90h-90zM1805 5h90v90h-90zM2205 5h90v90h-90zM1905 105h90v90h-90zM2005 105h90v90h-90zM2105 105h90v90h-90z"></path>
+        <path style="--strike:580ms" d="M2405 -495h90v90h-90zM2505 -495h90v90h-90zM2705 -495h90v90h-90zM2405 -395h90v90h-90zM2605 -395h90v90h-90zM2805 -395h90v90h-90zM2405 -295h90v90h-90zM2605 -295h90v90h-90zM2805 -295h90v90h-90zM2405 -195h90v90h-90zM2605 -195h90v90h-90zM2805 -195h90v90h-90zM2405 -95h90v90h-90zM2805 -95h90v90h-90z"></path>
+        <path style="--strike:630ms" d="M3205 -695h90v90h-90zM3105 -495h90v90h-90zM3205 -495h90v90h-90zM3205 -395h90v90h-90zM3205 -295h90v90h-90zM3205 -195h90v90h-90zM3105 -95h90v90h-90zM3205 -95h90v90h-90zM3305 -95h90v90h-90z"></path>
+        <path style="--strike:680ms" d="M3605 -495h90v90h-90zM3805 -495h90v90h-90zM3905 -495h90v90h-90zM3605 -395h90v90h-90zM3705 -395h90v90h-90zM4005 -395h90v90h-90zM3605 -295h90v90h-90zM3605 -195h90v90h-90zM3605 -95h90v90h-90z"></path>
+        <path style="--strike:740ms" d="M4205 -495h90v90h-90zM4405 -495h90v90h-90zM4505 -495h90v90h-90zM4205 -395h90v90h-90zM4305 -395h90v90h-90zM4605 -395h90v90h-90zM4205 -295h90v90h-90zM4205 -195h90v90h-90zM4205 -95h90v90h-90z"></path>
+        <path style="--strike:800ms" d="M4905 -495h90v90h-90zM5005 -495h90v90h-90zM5105 -495h90v90h-90zM4805 -395h90v90h-90zM5205 -395h90v90h-90zM4805 -295h90v90h-90zM5205 -295h90v90h-90zM4805 -195h90v90h-90zM5205 -195h90v90h-90zM4905 -95h90v90h-90zM5005 -95h90v90h-90zM5105 -95h90v90h-90z"></path>
+        <path style="--strike:900ms" d="M5405 -495h90v90h-90zM5605 -495h90v90h-90zM5705 -495h90v90h-90zM5405 -395h90v90h-90zM5505 -395h90v90h-90zM5805 -395h90v90h-90zM5405 -295h90v90h-90zM5405 -195h90v90h-90zM5405 -95h90v90h-90z"></path>
+      </g>
+      <rect class="block" x="6140" y="-695" width="440" height="695"></rect>
+    </svg>
+    <svg class="glyph" viewBox="0 -500 894 505">
+      <g class="letters">
+        <path style="--strike:310ms" d="M5 -495h90v90h-90zM5 -395h90v90h-90zM5 -295h90v90h-90zM5 -195h90v90h-90z"></path>
+        <path style="--strike:380ms" d="M105 -95h90v90h-90z"></path>
+        <path style="--strike:430ms" d="M205 -295h90v90h-90zM205 -195h90v90h-90z"></path>
+        <path style="--strike:470ms" d="M305 -95h90v90h-90z"></path>
+        <path style="--strike:520ms" d="M405 -495h90v90h-90zM405 -395h90v90h-90zM405 -295h90v90h-90zM405 -195h90v90h-90z"></path>
+      </g>
+      <rect class="block" x="678" y="-496" width="211" height="496"></rect>
+    </svg>
+    <span class="bar"><i></i></span>
+  </div>
+  <!-- Shown while the panel is blanked. It sits above every widget so the touch that wakes
+       the panel cannot also press whatever is underneath. -->
+  <div id="blank" hidden></div>
+  <!-- Shown while the Mac is locked: nothing of the panel can be seen or pressed. -->
+  <div id="locked" hidden><span>Locked</span></div>
+</div>
+<script src="/web/host.js"></script>
+<script src="/web/layout-editor.js"></script>
+</body>
+</html>

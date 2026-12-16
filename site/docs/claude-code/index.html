@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting Claude Code · Wingmirror docs</title>
+<meta name="description" content="What connecting adds to Claude Code&#x27;s settings file, and how to update the connection or take it out.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/claude-code/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/claude-code/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Connecting Claude Code · Wingmirror docs">
+<meta property="og:description" content="What connecting adds to Claude Code&#x27;s settings file, and how to update the connection or take it out.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Claude Code</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/" aria-current="page">Claude Code</a>
+<ul>
+<li><a href="#what-is-added-to-claudesettingsjson">What is added to ~/.claude/settings.json</a>
+</li>
+<li><a href="#updating-the-claude-code-connection">Updating the Claude Code connection</a>
+</li>
+<li><a href="#disconnecting-claude-code">Disconnecting Claude Code</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/" aria-current="page">Claude Code</a>
+<ul>
+<li><a href="#what-is-added-to-claudesettingsjson">What is added to ~/.claude/settings.json</a>
+</li>
+<li><a href="#updating-the-claude-code-connection">Updating the Claude Code connection</a>
+</li>
+<li><a href="#disconnecting-claude-code">Disconnecting Claude Code</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
+<article class="doc">
+<h1 id="top">Connecting Claude Code</h1>
+<p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect Claude Code…</strong> in the menu and confirm. The menu line then reads "Claude Code: Connected". A new session appears on the panel with its first status line.</p>
+<p>To connect from Terminal instead, use the installed app.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install</code></pre>
+<p><strong>Sessions in the Claude desktop app.</strong> A Claude Code session run on this Mac from the Claude desktop app's Code tab uses the same settings file, so its hooks reach the panel: its card appears with its first prompt, and its requests show on it. Such a session sends no status line, so its card has no context figure, cost or lines changed, and the desktop app stops the session's program a couple of minutes after each turn and starts it again for the next. Its card stays through that, at rest, until the next turn. It goes when you archive or delete the session in the desktop app (within half a minute), or after six hours with nothing heard from it, and comes back with its next prompt. Wingmirror knows which sessions these are by reading the desktop app's own records of them in <code>~/Library/Application Support/Claude/claude-code-sessions/</code>: which session, and whether it is archived, and nothing else. A session that runs in the cloud, or in the desktop app's sandbox, cannot appear at all: its hooks never run on this Mac. <strong>End session</strong> does nothing to one of these; end or archive it in the desktop app.</p>
+<h2 id="what-is-added-to-claudesettingsjson">What is added to <code>~/.claude/settings.json</code></h2>
+<p><strong>The status line.</strong> <code>statusLine</code> is pointed at <code>~/Library/Application Support/Wingmirror/hooks/claude-statusline.sh</code>. The script forwards each status update to the app, along with which terminal the session is in, and then runs the status line command you had, so what you see in the terminal is unchanged. Its refresh interval is set to 10 seconds, or left alone if yours is shorter; that is how the app knows a session is still there.</p>
+<p><strong>The hooks.</strong> One HTTP hook is added for each of ten events, each posting to <code>http://127.0.0.1:7317/hooks/claude/…</code>. Your own hooks are left where they are.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-4">
+<thead>
+<tr><th scope="col">Event</th><th scope="col">Posts to</th><th scope="col">Timeout</th><th scope="col">What it is for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PermissionRequest</code></td><td><code>permission</code></td><td>43200 s</td><td>The request is held until you tap Approve or Deny, and the answer goes back to Claude Code. Twelve hours, so that a request made while you are away from the desk is still on the panel when you come back; the prompt is in the terminal all the while and the first answer wins. The app lets go ten seconds before the timeout, so it always ends first.</td></tr>
+<tr><td><code>PreToolUse</code></td><td><code>tool-start</code></td><td>1 s</td><td>What the session is doing as it does it: the line on a working card. The reply is always empty, so it never decides anything about the tool. Claude Code waits for this hook before every tool, so it is given one second and no more.</td></tr>
+<tr><td><code>PostToolUse</code>, <code>PostToolUseFailure</code></td><td><code>tool-done</code></td><td>5 s</td><td>A tool has finished: the recent tools on the card, and a request answered at the keyboard is cleared.</td></tr>
+<tr><td><code>PostToolBatch</code></td><td><code>batch-done</code></td><td>5 s</td><td>Every tool called together has been dealt with, refused ones included. This is how the panel learns that a prompt was refused at the keyboard, which sends nothing else.</td></tr>
+<tr><td><code>SubagentStop</code></td><td><code>helper-done</code></td><td>5 s</td><td>A helper has finished, so nothing of its is waiting any longer.</td></tr>
+<tr><td><code>Stop</code>, <code>UserPromptSubmit</code></td><td><code>turn</code></td><td>5 s</td><td>A turn has ended or begun: idle or working.</td></tr>
+<tr><td><code>Notification</code></td><td><code>notification</code></td><td>5 s</td><td>The session is waiting for a prompt, needs input, or has finished.</td></tr>
+<tr><td><code>SessionEnd</code></td><td><code>session-end</code></td><td>Claude Code's own</td><td>The session is taken off the panel about twenty seconds later, unless it is heard from again in that time. A helper's end is not the session's.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>The allow-list.</strong> If you have an <code>allowedHttpHookUrls</code> list, <code>http://127.0.0.1:7317/*</code> is added to it. If you have none, none is made.</p>
+<p><strong>The backup.</strong> The file is copied to <code>settings.json.wingmirror-backup-&lt;date&gt;-&lt;time&gt;</code> beside it before every change, and the "Done" message gives the copy's path.</p>
+<h2 id="updating-the-claude-code-connection">Updating the Claude Code connection</h2>
+<p>A newer version may listen for an event that the connection on your Mac does not send yet, or give Claude Code longer to wait for an answer than the connection does: one made before the twelve-hour hold lets Claude Code wait ten minutes. The menu then says "Claude Code: Partly Connected", and when the app opens it asks <strong>"Update the Claude Code connection?"</strong> with <strong>Update</strong> and <strong>Later</strong>. Update adds the missing hooks and writes the longer timeout, backing the file up first; the question says which of the two it is for. <strong>Repair Claude Code Connection</strong> in the menu does the same at any time. The status line script is brought up to date by itself when the app opens, without touching <code>settings.json</code>.</p>
+<p>Sessions that were already open pick the new hooks up when they are restarted. Until then such a session shows on the panel without whatever the new hook brings, for instance the line saying what it is doing.</p>
+<p>Claude Code sessions inherit the timeout in effect when they start. Restart any session that still uses the old ten-minute limit. To check the installed timeout and see whether the connection needs an update, run the following command.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks status</code></pre>
+<h2 id="disconnecting-claude-code">Disconnecting Claude Code</h2>
+<p>Choose <strong>Disconnect Claude Code</strong> in the menu. Wingmirror backs up the settings file and removes its hooks and any allow-list entry it added. If its status line is still in place, it restores the previous one or removes the line it created. You can also disconnect from Terminal.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall</code></pre>
+<p>With the app not running, Claude Code behaves as if nothing were installed: the forward fails quietly and nothing waits on it.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/install/" rel="prev"><span class="label">Previous</span>Install and set up</a>
+<a class="next" href="/docs/codex/" rel="next"><span class="label">Next</span>Codex</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

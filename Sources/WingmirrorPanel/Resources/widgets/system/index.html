@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  header > .wm-label { color: var(--wm-fg); }
+  .aside { font-size: 24px; color: var(--wm-dim); white-space: nowrap; }
+  .main { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  /* Processor and memory: a label, the figure, a line of detail, and the last two minutes
+     drawn in whatever height is left. */
+  .gauge { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .figure { margin-top: 8px; font-size: 64px; font-weight: 500; line-height: 1; white-space: nowrap; }
+  .figure small { font-size: 50%; color: var(--wm-muted); }
+  .sub { margin-top: 6px; font-size: 22px; line-height: 26px; color: var(--wm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* The chart sits on the bottom edge and is no taller than reads well: a line across a tall
+     empty box says less than the same line in a short one. What is under the line is tinted,
+     so a low figure still shows as a shape and not a hair along the floor. */
+  .gauge > .wm-label, .figure, .sub { flex: none; }
+  .spark { flex: 0 1 180px; min-height: 0; margin-top: auto; padding-top: 10px; border-bottom: 1px solid var(--wm-line); }
+  /* With a second row of figures beneath, the charts may take more of the height between. */
+  .tall .spark { flex: 1 1 180px; max-height: 340px; }
+  .spark svg { display: block; width: 100%; height: 100%; }
+  .spark polyline { fill: none; stroke: var(--wm-fg); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .spark polygon { fill: var(--wm-fg); opacity: 0.1; stroke: none; }
+  .alert .spark polygon { fill: var(--wm-accent); opacity: 0.12; }
+  .alert > .wm-label, .alert .figure, .alert .figure small, .alert .value { color: var(--wm-accent); }
+  .alert .spark polyline { stroke: var(--wm-accent); }
+  .alert .meter div { background: var(--wm-accent); }
+  /* The rest, as a row of smaller figures beneath (tall) or a column beside (wide). */
+  .cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; padding-top: 14px; border-top: 1px solid var(--wm-line); }
+  .side { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; min-height: 0; padding-left: 28px; border-left: 1px solid var(--wm-line); }
+  .cell { min-width: 0; }
+  .cell .wm-label { font-size: 24px; }
+  .cell .value { margin-top: 6px; font-size: 40px; font-weight: 500; line-height: 1; white-space: nowrap; }
+  .cell .value small { font-size: 24px; color: var(--wm-muted); }
+  .side .cell .value { font-size: 32px; }
+  .side .cell .value small { font-size: 22px; }
+  .meter { height: 8px; margin-top: 10px; background: var(--wm-track); }
+  .meter div { height: 100%; background: var(--wm-fg); }
+  .side .meter { height: 6px; margin-top: 8px; }
+  /* Or, where there is room for neither, as one line. */
+  .notes { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; height: 26px; overflow: hidden; white-space: nowrap; }
+  .note { font-size: 22px; line-height: 26px; color: var(--wm-fg); }
+  .note .wm-label { font-size: 22px; margin-right: 10px; }
+  .note.alert, .note.alert .wm-label { color: var(--wm-accent); }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+  .tall .figure { font-size: 96px; letter-spacing: -0.035em; }
+  .tall .sub { font-size: 24px; line-height: 30px; }
+  /* A narrow column still has to hold "100%" and "21.4 / 36 GB". */
+  .tall.narrow .figure { font-size: 80px; }
+  .tall.narrow .sub { font-size: 22px; line-height: 28px; }
+  .tall.narrow .cells { row-gap: 18px; }
+  .wide .figure { font-size: 72px; }
+  /* A wide widget with height to spare gives it to the figures. */
+  .wide.high .figure { font-size: 104px; margin-top: 12px; }
+  .wide.high .sub { font-size: 26px; line-height: 32px; margin-top: 10px; }
+  .wide.high .side .cell .value { font-size: 44px; }
+  .wide.high .side .cell .value small { font-size: 26px; }
+  .wide.high .side .cell .wm-label { font-size: 26px; }
+  .wide .main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); }
+  .low .figure { font-size: 56px; margin-top: 6px; }
+  .low .spark { margin-top: 8px; }
+  /* With the charts off the figures sit in the middle of the height they leave. */
+  .plain .gauge { justify-content: center; }
+  .plain .side { justify-content: space-evenly; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"] .spark { border-image: var(--gh-rule) 1; }
+  [data-theme="guildhall"] .cells { border-image: var(--gh-rule) 1; }
+  [data-theme="guildhall"] .side { border-image: var(--gh-rule-down) 1; }
+  [data-theme="guildhall"] .figure { text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6); }
+  [data-theme="guildhall"] .spark polyline { stroke: var(--gh-gold); }
+  [data-theme="guildhall"] .spark polygon { fill: var(--gh-gold); opacity: 0.1; }
+  [data-theme="guildhall"] .meter { position: relative; background: var(--gh-trough); box-shadow: var(--gh-trough-rim); }
+  [data-theme="guildhall"] .meter::after { content: ""; position: absolute; inset: 0; background: var(--gh-ticks); }
+  [data-theme="guildhall"] .meter div { background: var(--gh-fill-pale); }
+  [data-theme="guildhall"] .alert .meter div { background: var(--gh-fill-gold); }
+  [data-theme="guildhall"] header > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, settings } = await wm.ready();
+  // Three arrangements, chosen by the room: tall has a heading and a second row of figures,
+  // wide puts those figures in a third column, and anything else gets them as one line.
+  const tall = size.height >= 520;
+  const wide = !tall && size.width >= 760;
+  const low = !tall && size.height < 280;
+  const column = (size.width - 48 - 28 * (wide ? 2 : 1)) / (wide ? 2.8 : 2);
+  const roomy = column >= 300, narrow = column < 250;
+  let drawn = null;
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val; else if (key === "text") node.textContent = val; else node.setAttribute(key, val);
+    }
+    for (const child of children) if (child !== null && child !== undefined) node.append(child);
+    return node;
+  }
+  const number = (value) => (typeof value === "number" && isFinite(value) ? value : null);
+  // 412.6 -> "413", 21.4 -> "21.4": a tenth matters only on a small amount.
+  const amount = (gb) => (gb >= 100 ? String(Math.round(gb)) : String(Math.round(gb * 10) / 10));
+
+  function uptime(seconds) {
+    const minutes = Math.floor(seconds / 60), d = Math.floor(minutes / 1440), h = Math.floor((minutes % 1440) / 60), m = minutes % 60;
+    return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+  }
+
+  // The last sixty samples, newest at the right edge, on a fixed scale of 0 to 100.
+  function chart(points) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
+    const values = (Array.isArray(points) ? points : []).filter((v) => typeof v === "number").slice(-60);
+    if (values.length >= 2) {
+      // Whatever there is so far runs the whole width: a new widget shows a short history
+      // stretched out, not a stub against the right edge.
+      const across = values.map((v, i) => `${((i / (values.length - 1)) * 100).toFixed(1)},${(98 - Math.max(0, Math.min(100, v)) * 0.96).toFixed(1)}`).join(" ");
+      const under = document.createElementNS(NS, "polygon");
+      under.setAttribute("points", `0,100 ${across} 100,100`);
+      const line = document.createElementNS(NS, "polyline");
+      line.setAttribute("points", across);
+      svg.append(under, line);
+    }
+    return el("div", { class: "spark" }, svg);
+  }
+
+  function gauge(label, percent, detail, history, alert) {
+    return el("section", { class: "gauge" + (alert ? " alert" : "") },
+      el("span", { class: "wm-label", text: label }),
+      el("div", { class: "figure wm-mono" }, percent === null ? "–" : String(Math.round(percent)), percent === null ? null : el("small", { text: "%" })),
+      detail && !low ? el("div", { class: "sub wm-mono", text: detail }) : null,
+      settings.charts !== false ? chart(history) : null);
+  }
+
+  // Disk, battery, heat and uptime: each a label, a value with its unit and, where it is a
+  // share of something, how full that is. Those that need attention come first.
+  function others(sys) {
+    const list = [];
+    const disk = sys.disk || {}, free = number(disk.free_gb), total = number(disk.total_gb);
+    if (settings.disk !== false && free !== null) {
+      list.push({ label: "Disk", value: amount(free), unit: narrow ? "GB" : "GB free", fill: total ? 1 - free / total : null, alert: total ? free / total < 0.1 : false });
+    }
+    const battery = sys.battery || {}, charge = number(battery.percent);
+    if (settings.battery !== false && charge !== null) {
+      list.push({ label: battery.charging ? "Charging" : "Battery", value: String(Math.round(charge)), unit: "%", fill: charge / 100, alert: charge < 15 && !battery.charging });
+    }
+    if (typeof sys.thermal === "string" && sys.thermal !== "nominal") {
+      list.push({ label: "Heat", value: sys.thermal === "fair" ? "Warm" : sys.thermal === "serious" ? "Hot" : "Too hot", unit: "", fill: null, alert: sys.thermal !== "fair" });
+    }
+    return list.sort((a, b) => Number(b.alert) - Number(a.alert));
+  }
+
+  function cell(item) {
+    const bar = el("div");
+    bar.style.width = Math.round(Math.max(0, Math.min(1, item.fill || 0)) * 100) + "%";
+    return el("div", { class: "cell" + (item.alert ? " alert" : "") },
+      el("span", { class: "wm-label", text: item.label }),
+      el("div", { class: "value wm-mono" }, item.value, item.unit ? el("small", { text: (item.unit === "%" ? "" : " ") + item.unit }) : null),
+      item.fill === null ? null : el("div", { class: "meter" }, bar));
+  }
+  const note = (item) => el("span", { class: "note wm-mono" + (item.alert ? " alert" : "") },
+    el("span", { class: "wm-label", text: item.label }), item.value + (item.unit === "%" ? "%" : item.unit ? " GB" : ""));
+
+  function render(sys) {
+    root.className = (tall ? "tall" : wide ? "wide" : low ? "low" : "") + (wide && size.height >= 400 && column >= 300 ? " high" : "") + (narrow ? " narrow" : "") + (settings.charts === false ? " plain" : "");
+    if (!sys) {
+      root.replaceChildren(el("span", { class: "wm-label", text: "System" }), el("div", { class: "none" }, el("span", { class: "wm-label", text: "No figures yet" })));
+      return;
+    }
+    const memory = sys.memory || {}, used = number(memory.used_gb), total = number(memory.total_gb), load = Array.isArray(sys.load) ? number(sys.load[0]) : null;
+    const cpu = number(sys.cpu), cores = number(sys.cores), history = sys.history || {};
+    const pressed = memory.level === "warning" || memory.level === "critical" || (number(memory.pressure) !== null && memory.pressure >= 90);
+    const cpuDetail = [roomy && cores !== null ? `${cores} cores` : null, load !== null ? `load ${load.toFixed(2)}` : null].filter(Boolean).join(" · ");
+    const memoryDetail = used !== null && total !== null ? `${amount(used)} ${roomy ? "of" : "/"} ${amount(total)} GB` : "";
+    const main = el("div", { class: "main" },
+      gauge("CPU", cpu, cpuDetail, history.cpu, cpu !== null && cpu >= 90),
+      gauge("Memory", used !== null && total ? (used / total) * 100 : null, memoryDetail, history.memory, pressed));
+    const rest = others(sys);
+    const up = number(sys.uptime_s) === null ? null : uptime(sys.uptime_s);
+
+    if (tall) {
+      const head = el("header", {}, el("span", { class: "wm-label", text: "System" }), up ? el("span", { class: "aside wm-mono", text: `up ${up}` }) : null);
+      const cells = el("div", { class: "cells" }, ...rest.map(cell));
+      // Under the two figures above, two to a line, or all on one line where that leaves each
+      // enough width.
+      if (rest.length > 2 && !narrow) cells.style.gridTemplateColumns = `repeat(${rest.length}, minmax(0, 1fr))`;
+      root.replaceChildren(head, main, rest.length ? cells : "");
+      return;
+    }
+    if (up) rest.push({ label: "Up", value: up, unit: "", fill: null, alert: false });
+    if (wide) {
+      // Three fit the height of a two-row widget; uptime is the first to go.
+      if (rest.length) main.append(el("div", { class: "side" }, ...rest.slice(0, size.height >= 290 ? 3 : 2).map(cell)));
+      else main.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+      root.replaceChildren(main);
+      return;
+    }
+    const notes = el("div", { class: "notes" }, ...rest.map(note));
+    root.replaceChildren(main, rest.length ? notes : "");
+    // Whole notes only: the last go when the line is too short for them all.
+    while (notes.children.length > 1 && notes.scrollWidth > notes.clientWidth) notes.lastChild.remove();
+  }
+
+  wm.subscribe("system", (value) => {
+    const next = JSON.stringify(value || null);
+    if (next === drawn) return;
+    drawn = next;
+    render(value || null);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Panel</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; border: 1px solid var(--wm-line); border-radius: var(--wm-radius); padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; }
+  .level { font-size: 44px; font-weight: 500; line-height: 1; }
+  .level small { font-size: 26px; color: var(--wm-muted); }
+  .meter { height: 12px; background: var(--wm-track); }
+  .meter div { height: 100%; background: var(--wm-fg); }
+  .buttons { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .buttons .wm-button { height: 96px; font-size: 32px; padding: 0 8px; }
+  .tall .buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: end; }
+  .tall .buttons .blank { grid-column: 1 / -1; }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"][data-surface="cards"] #root { border-color: transparent; }
+  [data-theme="guildhall"][data-surface="flat"] #root { border-image: var(--gh-frame) 30 / calc(30 * var(--gh-px)); }
+  [data-theme="guildhall"] .meter { position: relative; background: var(--gh-trough); box-shadow: var(--gh-trough-rim); }
+  [data-theme="guildhall"] .meter::after { content: ""; position: absolute; inset: 0; background: var(--gh-ticks); }
+  [data-theme="guildhall"] .meter div { background: var(--gh-fill-gold); }
+  [data-theme="guildhall"] header > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+  /* The theme's capitals are wide. Three across, Blank is set a little smaller and closer so
+     the word stands clear of the button's edge. */
+  [data-theme="guildhall"] #root:not(.tall) .buttons .blank { font-size: 26px; letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, settings } = await wm.ready();
+  // The widget can be any height from its least up, at any type size, so it goes by the room
+  // it actually has: the full layout from about three and a half rows, the short one below.
+  let rows = size.height >= 520 ? 4 : 2;
+  let step = Number(settings.step) || 10;
+  let display = null;
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), val);
+      else if (val !== null && val !== undefined && val !== false) node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+
+  const set = (change) => wm.action("set_display", change).catch(() => {});
+
+  let drawn = "";
+  // Nothing is redrawn while a finger is down. Another session finishing a tool changes what is
+  // on show several times a second, and replacing a button between the touch and the lift loses
+  // the tap. Whatever arrived meanwhile is drawn as soon as the finger is up.
+  let held = false, owed = false, heldTimer = null;
+  function release() {
+    clearTimeout(heldTimer);
+    if (!held) return;
+    held = false;
+    // After the click that follows the lift has been handled.
+    if (owed) setTimeout(() => { if (!held && owed) { owed = false; render(); } }, 30);
+  }
+  for (const kind of ["pointerdown", "mousedown"]) window.addEventListener(kind, () => {
+    held = true;
+    clearTimeout(heldTimer);
+    // A lift that never arrives must not freeze the widget.
+    heldTimer = setTimeout(release, 1500);
+  }, true);
+  for (const kind of ["pointerup", "pointercancel", "mouseup"]) window.addEventListener(kind, release, true);
+
+  function render() {
+    if (held) { owed = true; return; }
+    // Drawn again only when something is different, so a button is never replaced mid-tap.
+    const basis = JSON.stringify([rows, step, display]);
+    if (basis === drawn) return;
+    drawn = basis;
+    root.className = rows >= 4 ? "tall" : "";
+    const head = el("span", { class: "wm-label", text: "Panel" });
+    if (!display) {
+      // No DDC and no USB channel: an HDMI link with the USB cable out, or the Edge unplugged.
+      root.replaceChildren(el("header", {}, head), el("div", { class: "none" }, el("span", { class: "wm-label", text: "Controls unavailable" })));
+      return;
+    }
+    const max = display.max.brightness || 100;
+    const percent = Math.round((display.brightness / max) * 100);
+    const stepUnits = Math.max(1, Math.round((max * step) / 100));
+    root.replaceChildren(
+      el("header", {}, head, el("span", { class: "level wm-mono" }, String(percent), el("small", { text: "%" }))),
+      el("div", { class: "meter", role: "img", "aria-label": `Brightness ${percent}%` }, el("div", { style: `width:${percent}%` })),
+      el("div", { class: "buttons" },
+        el("button", { class: "wm-button", type: "button", "aria-label": "Dimmer", disabled: display.brightness <= 0, onclick: () => set({ brightness: Math.max(0, display.brightness - stepUnits) }), text: "−" }),
+        el("button", { class: "wm-button", type: "button", "aria-label": "Brighter", disabled: display.brightness >= max, onclick: () => set({ brightness: Math.min(max, display.brightness + stepUnits) }), text: "+" }),
+        el("button", { class: "wm-button blank", type: "button", onclick: () => set({ power: "blank" }), text: "Blank" })));
+  }
+
+  wm.subscribe("display", (value) => { display = value; render(); });
+  wm.onResize((next) => { rows = next.rows; render(); });
+  wm.onSettings((next) => { step = Number(next.step) || 10; render(); });
+})();
+</script>
+</body>
+</html>

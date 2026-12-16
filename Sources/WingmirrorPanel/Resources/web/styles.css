@@ -1,0 +1,659 @@
+/* Host page: the fixed 2560 x 720 stage, the widget grid and the rail slot. */
+
+#panel {
+  position: absolute; left: 0; top: 0;
+  width: 2560px; height: 720px;
+  transform-origin: 0 0;
+  background: var(--wm-bg);
+  overflow: hidden;
+  /* In a view of another shape the stage sits in the middle, and what is left above and below
+     it, or to either side, is the panel's own colour. In a view of its own size none of it shows. */
+  box-shadow: 0 0 0 100vmax var(--wm-around, var(--wm-bg));
+}
+
+/* 24 columns by 8 rows above the rail: 12 px margin, 8 px gutters, 98 x 68 px cells. */
+/* The bar is along the bottom, or along the top if the owner prefers; everything that sits
+   beside it takes its place from these two. */
+#panel { --grid-top: 0px; --rail-top: 624px; }
+body[data-rail="top"] #panel { --grid-top: 96px; --rail-top: 0px; }
+#grid { position: absolute; left: 0; top: var(--grid-top); width: 2560px; height: 624px; box-sizing: border-box; border-bottom: 1px solid var(--wm-line); }
+body[data-rail="top"] #grid { border-bottom: 0; border-top: 1px solid var(--wm-line); }
+
+/* The rail is a widget like any other, in a fixed slot along the bottom. */
+#rail { position: absolute; left: 0; top: var(--rail-top); width: 2560px; height: 96px; }
+
+iframe.widget { position: absolute; border: 0; background: transparent; }
+/* Cards: each widget on a raised surface of its own, the page darker behind them. */
+body[data-surface="cards"] #panel { background: #050607; box-shadow: 0 0 0 100vmax #050607; }
+body[data-surface="cards"] #grid iframe.widget { border-radius: 14px; background: #121419; box-shadow: 0 0 0 1px #23272E; }
+#rail iframe.widget { left: 0; top: 0; width: 2560px; height: 96px; }
+
+/* The host's own lettering follows the type size the owner chose, as the bar's does: --k is
+   1, 0.8 or 0.66, set on the panel with the look. Lettering, paddings and gaps scale with it;
+   anything a finger presses stays at least 64 px. */
+#offline {
+  position: absolute; left: 0; top: var(--grid-top); width: 2560px; height: 624px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(18px * var(--k, 1));
+  background: var(--wm-bg); color: var(--wm-muted);
+}
+#offline h1 { margin: 0 0 calc(10px * var(--k, 1)); color: var(--wm-fg); font-family: var(--wm-font-label); font-weight: 600; font-size: calc(44px * var(--k, 1)); line-height: 1.1; letter-spacing: 0.08em; text-transform: uppercase; }
+#offline p { margin: 0; font-family: var(--wm-font-text); font-size: calc(30px * var(--k, 1)); line-height: 1.2; }
+#offline #offline-for { font-variant-numeric: tabular-nums; }
+#offline #offline-open { color: var(--wm-accent); }
+#offline p[hidden] { display: none; }
+#offline[hidden] { display: none; }
+
+/* ---- the settings area ---- */
+/* What a finger presses is 64 px, at every type size: with the lettering alone following the
+   size chosen, nothing on these screens moves when the size is changed from one of them. The
+   bar keeps the rail's height. Lettering, paddings inside buttons and the like scale with --k. */
+#editor { position: absolute; left: 0; top: 0; width: 2560px; height: 720px; z-index: 5; --edit-tap: 64px; --edit-lab: 170px;
+  font-size: calc(24px * var(--k, 1)); color: var(--wm-fg); }
+/* It covers the page: every section is a screen of its own. */
+#editor { background: var(--wm-bg); }
+#editor [hidden] { display: none !important; }
+#editor h1 { margin: 0; font-size: calc(40px * var(--k, 1)); font-weight: 600; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#editor button { margin: 0; }
+.edit-space { flex: 1 1 0; min-width: 0; }
+
+/* ---- the board ---- */
+/* The board is the page at its own 2560 by 624, drawn smaller so that it fits the 2328 px
+   beside the sections: 0.909375 of its size, 567 px high, in the middle of the 624 px above
+   or below the bar. A cell is then 89 by 62 px on the glass, and the corner a tile is resized
+   by 87 px. Everything on it is placed in the board's own pixels. */
+.edit-board { position: absolute; left: 232px; top: calc(var(--grid-top) + 28px); width: 2560px; height: 624px; transform: scale(0.909375); transform-origin: 0 0; background-color: var(--wm-bg);
+  /* The grid: one line every cell, so empty places can be seen. */
+  background-image: linear-gradient(to right, var(--wm-line) 1px, transparent 1px), linear-gradient(to bottom, var(--wm-line) 1px, transparent 1px);
+  background-size: 106px 76px; background-position: 8px 8px; }
+/* A tile one cell high has 64 px inside its border, so the name's line and the padding
+   around it must come to no more than that at the large size. */
+.edit-tile { position: absolute; box-sizing: border-box; border: 2px solid var(--wm-border); border-radius: var(--wm-radius); background: var(--wm-surface);
+  padding: calc(12px * var(--k, 1)) calc(20px * var(--k, 1)); touch-action: none; overflow: hidden; }
+.edit-tile.chosen { border-color: var(--wm-fg); z-index: 1; }
+.edit-tile.dragging { opacity: 0.85; z-index: 2; }
+/* The chosen tile's corner: a finger-sized place to pull, marked by two strokes. On a tile one
+   cell high it is the whole height, and the name and size stand clear of it. */
+.edit-corner { position: absolute; right: 0; bottom: 0; width: 96px; height: 96px; max-width: 60%; max-height: 80%; touch-action: none;
+  background: linear-gradient(135deg, transparent 0 62%, var(--wm-fg) 62% 66%, transparent 66% 76%, var(--wm-fg) 76% 80%, transparent 80%); }
+/* A tile that cannot be where it is, or is too small for its widget: the accent on its edge
+   and through its face, so it is plain from across the desk. */
+.edit-tile.blocked { border-color: var(--wm-accent); background: color-mix(in srgb, var(--wm-accent) 24%, var(--wm-surface)); }
+.edit-name { display: flex; justify-content: space-between; align-items: baseline; gap: calc(16px * var(--k, 1)); font-size: calc(40px * var(--k, 1)); line-height: 1; font-weight: 600; white-space: nowrap; }
+/* A tile one cell high is 62 px on the glass, so its corner reaches four of the board's
+   pixels into the gutter under it, which keeps the place to pull at 64 px and over. */
+.edit-tile.short.chosen { overflow: visible; }
+.edit-tile.short .edit-corner { max-height: none; height: 72px; bottom: -6px; }
+.edit-tile.short.chosen .edit-name { padding-right: min(84px, 50%); }
+/* Where both will not fit, the size gives way before the name does. */
+.edit-name span { flex: 0 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.edit-tile:not(.short) .edit-name span { white-space: normal; line-height: 1.1; }
+.edit-name small { flex: 0 1 auto; min-width: 0; overflow: hidden; font-family: var(--wm-font-mono); font-size: calc(26px * var(--k, 1)); font-weight: 500; color: var(--wm-muted); }
+.edit-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* Where a widget about to be added will land: an outline, which can be carried like a tile. */
+.edit-ghost { position: absolute; box-sizing: border-box; border: 3px dashed var(--wm-accent); border-radius: var(--wm-radius); background: color-mix(in srgb, var(--wm-accent) 10%, var(--wm-bg));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; touch-action: none; overflow: hidden; z-index: 2; }
+.edit-ghost span { font-size: calc(36px * var(--k, 1)); font-weight: 600; line-height: 1; white-space: nowrap; }
+.edit-ghost small { font-family: var(--wm-font-mono); font-size: calc(24px * var(--k, 1)); color: var(--wm-muted); }
+.edit-ghost.blocked { background: color-mix(in srgb, var(--wm-accent) 30%, var(--wm-bg)); }
+
+/* The widgets themselves are out of sight while the board is covered by tiles, and the page
+   on show may not be the one being edited. */
+body.editing:not([data-edit="look"]) #grid iframe.widget { visibility: hidden; }
+/* On the Look screen the page and the bar are the real ones, drawn at three fifths of their
+   size inside the frame the editor leaves for them, and out of the finger's reach. Each is
+   moved from its own corner, so that every point of the panel lands where the frame has it. */
+body.editing[data-edit="look"] #grid, body.editing[data-edit="look"] #rail { z-index: 6; transform-origin: 0 0; pointer-events: none; }
+body.editing[data-edit="look"] #grid { transform: translate(268px, calc(100px + 0.6 * var(--grid-top))) scale(0.6); }
+body.editing[data-edit="look"] #rail { transform: translate(268px, calc(100px + var(--grid-top) - 0.4 * var(--rail-top))) scale(0.6); }
+
+/* ---- the bar ---- */
+/* It takes the rail's place and keeps its height, beside the sections and as wide as the
+   middle column, in every section: Undo, Cancel and Done end 720 px from the right-hand edge
+   whichever is open. */
+.edit-bar { position: absolute; left: 232px; top: var(--rail-top); width: 1608px; height: 96px; background: var(--wm-bg); display: flex; align-items: stretch;
+  /* The line between bar and board is a shadow, not a border: a border would take a pixel from the buttons. */
+  box-shadow: 0 -1px 0 var(--wm-line); }
+body[data-rail="top"] .edit-bar { box-shadow: 0 1px 0 var(--wm-line); }
+.edit-sec { border: 0; background: transparent; color: var(--wm-muted); display: flex; align-items: center; min-width: 0; padding: 0; }
+.edit-sec svg { flex: none; width: 30px; height: 30px; }
+.edit-sec span { overflow: hidden; white-space: nowrap; }
+.edit-sec[aria-current="page"] { color: var(--wm-fg); }
+.edit-tabs { display: flex; flex: 0 1 auto; min-width: 0; }
+/* When the pages do not all fit, the space around their names goes, then the names themselves. */
+.edit-tab { flex: 0 1 auto; min-width: 96px; max-width: 420px; padding: 0 calc(8px * var(--k, 1)); border: 0; border-right: 1px solid var(--wm-line); background: transparent; color: var(--wm-muted);
+  font-family: var(--wm-font-label); font-weight: 600; font-size: calc(28px * var(--k, 1)); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+.edit-tab::before, .edit-tab::after { content: ""; flex: 0 1000000 auto; width: calc(20px * var(--k, 1)); }
+.edit-tab span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.edit-tab[aria-current="page"] { background: var(--wm-surface); color: var(--wm-fg); }
+/* The ambient page's entry: after the pages and a little apart, since it is not one of the bar's. */
+.edit-tab.ambient { flex: none; margin-left: 24px; border-left: 1px solid var(--wm-line); font-family: var(--wm-font-text); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.edit-act { flex: none; width: 190px; padding: 0 calc(16px * var(--k, 1)); box-sizing: border-box; border: 0; border-left: 1px solid var(--wm-line); background: transparent; color: var(--wm-fg);
+  font-family: var(--wm-font-label); font-weight: 600; font-size: calc(28px * var(--k, 1)); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 12px; }
+.edit-act svg { flex: none; width: 26px; height: 26px; }
+.edit-act:disabled { opacity: 0.35; }
+.edit-act.edit-done { background: var(--wm-accent); color: var(--wm-bg); }
+/* A button asking whether it is meant. */
+.edit-act.edit-sure { color: var(--wm-accent); box-shadow: inset 0 0 0 2px var(--wm-accent); }
+/* The last change, or why a tile cannot be dropped, or what can be done here. */
+.edit-status { flex: none; width: 720px; box-sizing: border-box; padding: 0 28px; align-self: center; max-height: 96px; overflow: hidden; border-left: 1px solid var(--wm-line);
+  font-size: calc(26px * var(--k, 1)); line-height: 1.2; color: var(--wm-dim); }
+.edit-bar .edit-status { flex: 1 1 0; width: auto; min-width: 0; border-left: 0; padding: 0 36px; }
+/* With the board on show the words are beside the bar, under the board's far end. */
+.edit-words { position: absolute; left: 1840px; top: var(--rail-top); width: 720px; height: 96px; display: flex; align-items: center; background: var(--wm-bg); box-shadow: 0 -1px 0 var(--wm-line); }
+body[data-rail="top"] .edit-words { box-shadow: 0 1px 0 var(--wm-line); }
+/* With a second, quieter line under them, the words keep to two lines of their own. */
+.edit-words.two { flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; }
+.edit-words.two .edit-status { flex: none; align-self: stretch; width: auto; max-height: 2.4em; }
+.edit-quiet { flex: none; padding: 0 28px; border-left: 1px solid var(--wm-line); font-size: max(15px, calc(22px * var(--k, 1))); line-height: 1.2; color: var(--wm-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#editor .edit-reason { color: var(--wm-accent); }
+
+/* ---- the sections, as a column ---- */
+/* Above the panel that slides over the board, which comes in from behind it. */
+.edit-column { position: absolute; left: 0; top: 0; width: 232px; height: 720px; z-index: 4; background: var(--wm-bg); box-sizing: border-box; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid var(--wm-line); }
+.edit-column-head { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 12px; flex: none; }
+.edit-column-head svg { flex: none; height: 26px; aspect-ratio: 894 / 505; }
+.edit-column-head span { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--wm-font-label); font-weight: 600; font-size: calc(28px * var(--k, 1)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--wm-muted); }
+.edit-column .edit-sec { height: 84px; flex: none; border-radius: 8px; gap: 16px; padding: 0 16px; font-size: calc(30px * var(--k, 1)); font-weight: 500; text-align: left; }
+.edit-column .edit-sec span { flex: 1 1 0; min-width: 0; }
+.edit-column .edit-sec[aria-current="page"] { background: var(--wm-track); font-weight: 600; }
+
+/* ---- the middle column ---- */
+.edit-main { position: absolute; left: 232px; top: var(--grid-top); width: 1608px; height: 624px; box-sizing: border-box; display: flex; flex-direction: column; }
+.edit-main.look { padding: 20px 36px 12px; gap: 16px; }
+/* Under the picture of the page: where the bar is, and a few words about the picture. */
+.edit-row.under { width: 1536px; grid-template-columns: var(--edit-lab) 520px 250px minmax(0, 1fr); }
+/* The button that brings the effects' own controls: its name, and under it how they stand. */
+#editor .edit-fx { flex-direction: column; gap: 4px; min-width: 0; width: 100%; padding: 0 12px; }
+#editor .edit-fx small { font-family: var(--wm-font-text); font-weight: 400; font-size: max(15px, calc(22px * var(--k, 1))); letter-spacing: 0; text-transform: none; line-height: 1; opacity: 0.8; }
+.edit-seg { row-gap: 0; }
+.edit-row.under .edit-hint { padding-left: 12px; max-height: var(--edit-tap); overflow: hidden; }
+/* The owner's logo: a small picture of it beside its name, then what can be done about it. */
+.edit-row.logo .edit-lab { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+/* Choose keeps its place and its size whether or not Remove is beside it. */
+.edit-row.logo .edit-line { display: grid; grid-template-columns: minmax(0, 1fr) 132px; }
+.edit-row.logo .edit-line .edit-btn { min-width: 0; }
+.edit-lab .edit-logo { flex: none; width: 84px; height: var(--edit-tap); box-sizing: border-box; padding: 6px; border-radius: 6px; background: var(--wm-track); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.edit-lab .edit-logo img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.edit-lab .edit-logo.none { background: transparent; box-shadow: inset 0 0 0 1px var(--wm-line); }
+.edit-lab .edit-logo.none span { font-family: var(--wm-font-text); font-weight: 400; font-size: max(15px, calc(22px * var(--k, 1))); letter-spacing: 0; text-transform: none; color: var(--wm-dim); }
+.edit-pages { display: flex; gap: 12px; height: 64px; flex: none; }
+#editor .edit-btn.page { flex: 0 1 auto; min-width: 96px; }
+#editor .edit-btn.page span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.edit-stage { position: relative; width: 1536px; height: 432px; flex: none; border-radius: 10px; box-shadow: 0 0 0 1px var(--wm-line); overflow: hidden; background: #000; }
+.edit-stage i { position: absolute; left: 0; top: 0; width: 2560px; height: 720px; transform: scale(0.6); transform-origin: 0 0; }
+.edit-hint { margin: 0; font-size: calc(24px * var(--k, 1)); line-height: 1.2; color: var(--wm-dim); }
+
+/* ---- the panel of controls ---- */
+/* On the three-column screens it is the right-hand column. Over the board it is the same
+   panel, as tall as the board, sliding in from whichever side leaves the chosen tile clear. */
+.edit-side { position: absolute; right: 0; top: 0; width: 720px; height: 720px; box-sizing: border-box; padding: 20px 32px; display: flex; flex-direction: column; gap: 12px;
+  border-left: 1px solid var(--wm-line); background: var(--wm-surface); }
+.edit-side.look { gap: 10px; }
+.edit-side.over { top: var(--grid-top); height: 624px; padding: 16px 32px; z-index: 3; box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
+.edit-side.over.left { left: 232px; right: auto; border-left: 0; border-right: 1px solid var(--wm-line); }
+/* It comes in from beyond its own edge and goes back the same way. */
+.edit-side.over { transition: transform 180ms cubic-bezier(0.2, 0.72, 0.27, 1); }
+.edit-side.over.settled { transition: none; }
+.edit-side.over.arriving, .edit-side.over.leaving { transform: translateX(105%); }
+.edit-side.over.left.arriving, .edit-side.over.left.leaving { transform: translateX(-105%); }
+.edit-side.over.leaving { transition: transform 180ms cubic-bezier(0.44, 0, 0.76, 0.42); }
+.edit-side hr { flex: none; width: 100%; margin: 0; border: 0; border-top: 1px solid var(--wm-line); }
+
+.edit-head { flex: none; display: flex; align-items: center; gap: 16px; min-height: 64px; }
+.edit-head.short { min-height: 44px; }
+.edit-title { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* One line, whatever it says: a second would take its height from the rows below. */
+.edit-title span { font-size: max(15px, calc(22px * var(--k, 1))); line-height: 1.15; color: var(--wm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit-title span:empty { display: none; }
+.edit-rows { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
+/* A row: its name in small capitals, then the control. A name too long for its column takes two lines. */
+.edit-row { flex: none; display: grid; grid-template-columns: var(--edit-lab) minmax(0, 1fr); column-gap: 16px; align-items: center; min-height: 64px; }
+.edit-row.stacked { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+.edit-lab { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-family: var(--wm-font-label); font-weight: 600; font-size: calc(25px * var(--k, 1)); letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.05; color: var(--wm-muted); }
+.edit-lab span { display: block; max-width: 100%; overflow: hidden; }
+.edit-lab small { font-family: var(--wm-font-text); font-weight: 400; font-size: max(15px, calc(22px * var(--k, 1))); line-height: 1.1; letter-spacing: 0; text-transform: none; color: var(--wm-dim); }
+.edit-line { flex: none; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.edit-foot { flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--wm-line); padding-top: 12px; }
+.edit-foot.plain { border-top: 0; padding-top: 0; }
+.edit-foot .edit-hint, .edit-foot .edit-note { flex: 1 1 0; min-width: 0; max-height: var(--edit-tap); overflow: hidden; }
+.edit-foot .edit-switch { flex: 1 1 0; }
+.edit-chips { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.edit-side > .edit-chips { flex: none; }
+.edit-note { margin: 0; font-size: max(15px, calc(22px * var(--k, 1))); line-height: 1.3; color: var(--wm-muted); }
+.edit-value, .edit-count { flex: none; font-family: var(--wm-font-mono); font-variant-numeric: tabular-nums; font-size: calc(24px * var(--k, 1)); color: var(--wm-muted); }
+.edit-value { min-width: 64px; text-align: right; }
+
+/* A button: 64 px high, outlined; the one that finishes something is filled with the accent,
+   and one of a set that is in force is filled light. */
+.edit-btn { flex: none; height: var(--edit-tap); min-width: var(--edit-tap); box-sizing: border-box; padding: 0 22px; border: 2px solid var(--wm-border); border-radius: 6px; background: transparent; color: var(--wm-fg);
+  font-family: var(--wm-font-label); font-weight: 600; font-size: calc(26px * var(--k, 1)); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 12px; }
+.edit-btn span { flex: none; }
+.edit-btn svg { flex: none; width: 26px; height: 26px; }
+.edit-btn:active { background: var(--wm-track); border-color: var(--wm-fg); }
+.edit-btn.primary { border: 0; background: var(--wm-accent); color: var(--wm-bg); }
+.edit-btn[aria-pressed="true"] { border-color: transparent; background: var(--wm-fg); color: var(--wm-bg); }
+.edit-btn:disabled { opacity: 0.4; }
+.edit-btn.primary:disabled { opacity: 1; background: var(--wm-track); color: var(--wm-dim); }
+.edit-btn.chip { padding: 0 14px; }
+/* The button that ends a row gives way to what is before it. */
+.edit-btn.last { flex: 0 1 auto; margin-left: auto; }
+.edit-btn.mono { font-family: var(--wm-font-mono); font-weight: 500; font-size: calc(23px * var(--k, 1)); letter-spacing: 0; text-transform: none; }
+.edit-btn.round { border-radius: 32px; padding: 0 20px; font-family: var(--wm-font-text); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--wm-muted); }
+.edit-btn.square { width: 72px; height: 72px; padding: 0; border-radius: 8px; }
+.edit-btn.square svg { width: 30px; height: 30px; }
+
+/* One choice out of a few: a dark track with the one in force filled light. A choice is the
+   whole height of the track to the finger; the fill is drawn four pixels inside it. */
+.edit-seg { min-width: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 0 2px; border-radius: 8px; background: var(--wm-bg); }
+.edit-seg button { height: var(--edit-tap); min-width: 0; padding: 0 2px; border: solid transparent; border-width: 4px 2px; border-radius: 9px; background: transparent; background-clip: padding-box; color: var(--wm-muted);
+  font-family: var(--wm-font-text); font-weight: 500; font-size: max(15px, calc(26px * var(--k, 1) * var(--size, 1))); white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.edit-seg button span { flex: none; }
+.edit-seg button[aria-pressed="true"] { background-color: var(--wm-fg); color: var(--wm-bg); }
+.edit-seg button:disabled { opacity: 0.4; }
+/* Use the same inset focus treatment as the widgets, with a dark ring on
+   selected controls. A mouse hover never moves a touch target. */
+#editor :is(.edit-done, .edit-seg button[aria-pressed="true"], .edit-btn[aria-pressed="true"]):focus-visible { outline-color: var(--wm-bg); }
+@media (hover: hover) and (pointer: fine) {
+  #editor :is(.edit-tab, .edit-sec, .edit-act, .edit-seg button):where(:not(.edit-done, .edit-sure, [aria-pressed="true"], [aria-current="page"])):enabled:hover {
+    background-color: var(--wm-track); color: var(--wm-fg);
+  }
+  #editor .edit-btn:where(:not(.primary, [aria-pressed="true"], :active)):enabled:hover { border-color: var(--wm-muted); }
+  #editor :is(.edit-done, .edit-btn.primary):enabled:hover { background-color: var(--wm-accent-pressed); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #editor :where(.edit-tab, .edit-sec, .edit-act, .edit-btn, .edit-seg button):not(:active) {
+    transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
+  }
+}
+.edit-seg.scope { width: 400px; flex: none; }
+.edit-seg.scope button span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* A switch: the words, then a track with a knob, in the accent when on. The whole row is the
+   place to press. */
+.edit-switches { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; row-gap: 4px; }
+.edit-rules { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.edit-switch { height: var(--edit-tap); min-width: 0; padding: 0; border: 0; background: transparent; color: var(--wm-fg); text-align: left; display: flex; align-items: center; gap: 14px; }
+.edit-switch.tall { height: 72px; }
+/* A widget's switch that says in a line what it changes: the whole width of the panel, and as
+   tall as its words need. */
+.edit-switches .edit-switch.wide { grid-column: 1 / -1; height: auto; min-height: 72px; }
+.edit-switch.wide .edit-switch-text { max-height: none; }
+/* Any other setting with such a line has it under its row. */
+.edit-described { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.edit-switch-text { flex: 1 1 0; min-width: 0; max-height: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 3px; font-size: calc(24px * var(--k, 1)); line-height: 1.15; }
+.edit-switch.tall .edit-switch-text { font-size: calc(27px * var(--k, 1)); font-weight: 500; }
+.edit-switch-text small { font-size: max(15px, calc(22px * var(--k, 1))); font-weight: 400; color: var(--wm-muted); }
+.edit-switch-track { flex: none; width: 68px; height: 40px; box-sizing: border-box; padding: 4px; border-radius: 20px; background: var(--wm-border); display: flex; justify-content: flex-start; }
+.edit-switch-track i { width: 32px; height: 32px; border-radius: 16px; background: var(--wm-muted); }
+.edit-switch[aria-checked="true"] .edit-switch-track { background: var(--wm-accent); justify-content: flex-end; }
+.edit-switch[aria-checked="true"] .edit-switch-track i { background: var(--wm-bg); }
+.edit-switch:disabled { opacity: 0.4; }
+
+/* A slider: the whole bar is the place to press. --at is how far along it is, from 0 to 1. */
+.edit-slider { position: relative; flex: 1 1 0; min-width: 0; height: var(--edit-tap); touch-action: none; --at: 0; }
+.edit-slider::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; bottom: 22px; border-radius: 10px; background: var(--wm-bg); }
+.edit-slider-fill { position: absolute; left: 0; top: 22px; bottom: 22px; width: calc(var(--at) * 100%); border-radius: 10px; background: var(--wm-fg); }
+.edit-slider-knob { position: absolute; top: 10px; left: calc(var(--at) * (100% - 44px)); width: 44px; height: 44px; border-radius: 50%; background: var(--wm-fg); box-shadow: 0 0 0 3px var(--wm-surface); }
+.edit-slider.hue::before { background: linear-gradient(to right, hsl(0 92% 62%), hsl(60 92% 62%), hsl(120 92% 62%), hsl(180 92% 62%), hsl(240 92% 62%), hsl(300 92% 62%), hsl(360 92% 62%)); }
+.edit-slider.hue .edit-slider-fill { display: none; }
+/* Brightness: the largest thing on its screen, a bar that fills. The mark is where the
+   dimming rule takes it. */
+.edit-slider.bright { height: 72px; border-radius: 36px; overflow: hidden; background: var(--wm-track); }
+.edit-slider.bright::before { display: none; }
+.edit-slider.bright .edit-slider-fill { top: 0; bottom: 0; border-radius: 0; }
+.edit-slider.bright .edit-slider-knob { display: none; }
+.edit-slider-mark { position: absolute; top: 16px; bottom: 16px; width: 3px; background: var(--wm-dim); }
+.edit-slider[aria-disabled="true"] { opacity: 0.4; }
+
+/* Colours to tap: each a circle in a 64 px place. The one in force wears a ring. */
+.edit-swatches { display: flex; align-items: center; min-width: 0; }
+.edit-swatch { position: relative; flex: none; width: var(--edit-tap); height: var(--edit-tap); padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.edit-swatch::before { content: ""; position: absolute; left: 8px; right: 8px; top: 8px; bottom: 8px; border-radius: 24px; background: var(--swatch); }
+.edit-swatch[aria-pressed="true"]::before { box-shadow: 0 0 0 3px var(--wm-surface), 0 0 0 6px var(--wm-fg); }
+/* The theme's own accent: the same, wider, and it says whose it is. */
+.edit-swatch.theme { width: 112px; }
+.edit-swatch.theme span { position: relative; width: 90px; text-align: center; overflow: hidden; color: #0B0C0E; font-family: var(--wm-font-label); font-weight: 600; font-size: max(15px, calc(22px * var(--k, 1))); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+/* Its row gives the name less room than the others, which is what the wider swatch takes. */
+.edit-row.accent { grid-template-columns: 140px minmax(0, 1fr); }
+.edit-hue { flex: none; width: 48px; height: 48px; margin: 0 8px; border-radius: 50%; }
+
+/* Something typed: a page's name, a widget's text setting. In a row of settings it is a button
+   that brings the keyboard; above the keyboard it is where the typing shows, with a mark after
+   the last character. Text too long for it shows its end. */
+.edit-field { width: 100%; height: var(--edit-tap); box-sizing: border-box; padding: 0 20px; border: 2px solid var(--wm-border); border-radius: 8px; background: var(--wm-bg); color: var(--wm-fg);
+  font: 500 calc(28px * var(--k, 1)) var(--wm-font-text); white-space: pre; text-align: left; overflow: hidden; display: flex; align-items: center; }
+.edit-unset { color: var(--wm-dim); }
+.edit-field.typing { flex: 1 1 0; width: auto; min-width: 0; height: 68px; border: 3px solid var(--wm-accent); font-size: calc(34px * var(--k, 1)); font-weight: 600; }
+.edit-field.typing.long { justify-content: flex-end; }
+.edit-typed { flex: none; }
+.edit-caret { flex: none; width: 3px; height: 1.1em; margin-left: 3px; background: var(--wm-accent); }
+#editor .edit-clear { width: 68px; height: 68px; padding: 0; color: var(--wm-muted); }
+/* The keyboard: ten keys across, each 64 px, which is all the panel has room for; so it
+   reaches a little into the panel's margins. */
+.edit-keys { flex: none; margin: 0 -12px; display: flex; flex-direction: column; gap: 6px; }
+.edit-key-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; height: var(--edit-tap); }
+.edit-key-row.r1:not(.marks) { grid-template-columns: repeat(9, minmax(0, 1fr)); padding: 0 34px; }
+.edit-key-row.r2 { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.edit-key-row.last { grid-template-columns: 96px minmax(0, 1fr) 190px; }
+.edit-keys button { min-width: 0; padding: 0; border: 0; border-radius: 6px; background: var(--wm-line); color: var(--wm-fg); font: 500 calc(30px * var(--k, 1)) var(--wm-font-text); white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.edit-keys button:active { background: var(--wm-border); }
+.edit-keys svg { width: 28px; height: 28px; }
+.edit-keys .other { background: var(--wm-track); color: var(--wm-muted); }
+.edit-keys .other.mono { font-family: var(--wm-font-mono); font-size: calc(24px * var(--k, 1)); }
+.edit-keys .held { background: var(--wm-fg); color: var(--wm-bg); }
+.edit-keys .use { background: var(--wm-accent); color: var(--wm-bg); font-family: var(--wm-font-label); font-weight: 600; font-size: calc(26px * var(--k, 1)); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Add a widget: what there is, two across, each with a line about it. */
+.edit-choices { flex: 1 1 0; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: var(--edit-tap); gap: 6px; align-content: start; }
+.edit-choice { min-width: 0; padding: 0 15px; border: 3px solid transparent; border-radius: 8px; background: var(--wm-bg); color: var(--wm-fg); text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 3px; overflow: hidden; }
+.edit-choice span { font-size: calc(27px * var(--k, 1)); font-weight: 600; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit-choice small { font-size: max(15px, calc(22px * var(--k, 1))); line-height: 1.05; color: var(--wm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit-choice[aria-pressed="true"] { border-color: var(--wm-accent); }
+.edit-choice:disabled span, .edit-choice:disabled small { color: var(--wm-dim); }
+
+/* ---- the Display screen ---- */
+.edit-main.display { padding: 24px 44px; gap: 20px; }
+.edit-bright { flex: none; display: flex; flex-direction: column; gap: 14px; }
+.edit-bright-head { flex: none; display: flex; align-items: baseline; gap: 20px; min-height: 44px; }
+.edit-figure { font-family: var(--wm-font-mono); font-variant-numeric: tabular-nums; font-weight: 500; font-size: calc(40px * var(--k, 1)); line-height: 1; }
+.edit-bright-line { display: flex; align-items: center; gap: 20px; height: 72px; }
+.edit-display-lower { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 28px; }
+.edit-ambient { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+/* The ambient page itself, drawn small: the whole panel in a box 1072 px wide. */
+.edit-ambient-frame { position: relative; flex: none; width: 1072px; height: 301px; border-radius: 10px; box-shadow: 0 0 0 1px var(--wm-line); overflow: hidden; background: #000; }
+.edit-ambient-frame .ambient-page { transform: scale(0.41875); transform-origin: 0 0; }
+.edit-now { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.edit-now-button { flex: 1 1 0; min-height: var(--edit-tap); padding: 0 24px; border: 2px solid var(--wm-border); border-radius: 8px; background: transparent; color: var(--wm-fg); text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden; }
+.edit-now-button span { font-family: var(--wm-font-label); font-weight: 600; font-size: calc(30px * var(--k, 1)); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.edit-now-button small { font-size: max(15px, calc(22px * var(--k, 1))); line-height: 1.15; color: var(--wm-muted); }
+.edit-now-button:active { background: var(--wm-track); border-color: var(--wm-fg); }
+.edit-now-button:disabled { opacity: 0.4; }
+
+/* ---- the Pages screen ---- */
+.edit-main.pages { padding: 24px 40px; gap: 18px; }
+.edit-cards { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
+.edit-card { min-width: 0; box-sizing: border-box; padding: 16px; border: 1px solid var(--wm-line); border-radius: 10px; background: transparent; color: var(--wm-fg); display: flex; flex-direction: column; gap: 12px; }
+.edit-card.chosen { padding: 14px; border: 3px solid var(--wm-accent); }
+/* The page in small: one block for each widget, where it is on the grid. */
+.edit-mini { flex: 1 1 0; min-height: 60px; max-height: 190px; box-sizing: border-box; padding: 6px; border: 1px solid var(--wm-line); border-radius: 6px; background: #000;
+  display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 3px; }
+.edit-mini i { border-radius: 3px; background: var(--wm-track); box-shadow: inset 0 0 0 1px var(--wm-border); }
+.edit-card-name { flex: none; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* A long name takes a second line before it is cut short. */
+.edit-card-name span { font-size: calc(34px * var(--k, 1)); font-weight: 600; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.edit-card-name small { font-size: max(15px, calc(22px * var(--k, 1))); line-height: 1.2; color: var(--wm-muted); }
+.edit-card-buttons { flex: none; margin-top: auto; display: grid; grid-template-columns: 64px 64px minmax(0, 1fr); gap: 8px; }
+.edit-card-buttons .edit-btn { min-width: 0; width: 100%; padding: 0 6px; }
+/* With five or six across there is no room for three buttons in a line. */
+.edit-cards.narrow .edit-card-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.edit-cards.narrow .edit-card-buttons .wide { grid-column: 1 / -1; }
+.edit-card.add { border: 2px dashed var(--wm-border); align-items: center; justify-content: center; gap: 14px; color: var(--wm-muted); }
+.edit-card.add svg { width: 56px; height: 56px; }
+.edit-card.add span { font-size: calc(32px * var(--k, 1)); font-weight: 600; }
+.edit-card.add small { font-size: max(15px, calc(22px * var(--k, 1))); color: var(--wm-dim); }
+
+/* Something that has to be read before going on: the layout could not be saved. It takes the
+   right-hand column, clear of the three buttons, which are what it talks about. */
+.edit-notice { position: absolute; right: 0; top: 0; width: 720px; height: 720px; box-sizing: border-box; padding: 32px; background: var(--wm-bg); border-left: 2px solid var(--wm-accent); z-index: 7;
+  display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.edit-notice p { margin: 0; font-size: calc(28px * var(--k, 1)); line-height: 1.3; }
+
+/* The ambient page covers everything, the rail included. The cover on top of it takes the
+   touch that sends it away, so that touch cannot also press what is underneath. */
+#ambient { position: absolute; left: 0; top: 0; width: 2560px; height: 720px; z-index: 8; background: #000; }
+#ambient[hidden] { display: none; }
+#ambient .cover { position: absolute; inset: 0; }
+/* The page itself, here and in the settings area's picture of it: the backdrop in a frame as
+   large as the panel, and over it the widgets that were placed. None of them takes a touch. */
+.ambient-page { position: absolute; left: 0; top: 0; width: 2560px; height: 720px; overflow: hidden; background: #000; }
+.ambient-page iframe.widget { pointer-events: none; }
+.ambient-page iframe.widget.layer { left: 0; top: 0; width: 2560px; height: 720px; background: #000; }
+/* With cards, each widget placed here has one, as on a page; the Ambient widget never does. */
+.ambient-page[data-surface="cards"] iframe.widget:not([data-widget="ambient"]) { border-radius: 14px; background: #121419; box-shadow: 0 0 0 1px #23272E; }
+
+/* The cursor writes the original dot-matrix artwork. The offsets in the SVG follow its
+   travel in viewBox units. Finished letters rest exactly on their original grid. */
+#opening { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background-color: #000;
+  background-image: radial-gradient(44% 75% at 50% 50%, color-mix(in srgb, var(--wm-accent) 5%, #08090B), #000);
+  transition: opacity 480ms cubic-bezier(0.4, 0, 0.24, 1); }
+#opening[hidden] { display: none; }
+#opening.leaving { opacity: 0; pointer-events: none; }
+#opening svg { overflow: visible; transition: transform 480ms cubic-bezier(0.4, 0, 0.24, 1); }
+#opening.leaving svg { transform: translateY(-12px); }
+#opening .word { width: 1120px; aspect-ratio: 6585 / 900; --start: -6140px; --write: 860ms; }
+#opening .glyph { display: none; height: 190px; aspect-ratio: 894 / 505; --start: -678px; --write: 560ms; }
+#opening.plain .word { display: none; }
+#opening.plain .glyph { display: block; }
+#opening .letters { fill: var(--wm-fg); }
+#opening .letters path { animation: opening-letter 260ms var(--strike) cubic-bezier(0.18, 0.73, 0.28, 1) backwards; }
+#opening .block { fill: var(--wm-accent);
+  animation: opening-appear 130ms 60ms ease-out backwards, opening-write var(--write) 190ms cubic-bezier(0.4, 0, 0.55, 1) backwards,
+    opening-blink 1150ms 1320ms ease-in-out infinite; }
+@keyframes opening-letter { from { opacity: 0; transform: translateY(64px); } }
+@keyframes opening-appear { from { opacity: 0; } }
+@keyframes opening-write { from { transform: translateX(var(--start)); } }
+@keyframes opening-blink { 0%, 34%, 100% { opacity: 1; } 12%, 19% { opacity: 0.16; } }
+
+/* On a slow start a runner appears below the mark. It takes up no space in the lockup,
+   so a fast start never shows a flash of a loading bar or shifts the name. */
+#opening .bar { position: absolute; left: calc(50% - 126px); top: calc(50% + 142px); width: 252px; height: 4px; overflow: hidden;
+  background: var(--wm-track); animation: opening-appear 240ms 2200ms ease-out backwards; }
+#opening .bar i { display: block; width: 40%; height: 100%; background: var(--wm-accent);
+  animation: opening-run 1250ms 2200ms cubic-bezier(0.36, 0, 0.24, 1) infinite backwards; }
+#opening.leaving .bar, #opening.leaving .bar i { animation-play-state: paused; }
+#opening.still .bar { display: none; }
+@keyframes opening-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+:root[data-theme="midnight"] #opening { background: radial-gradient(46% 94% at 50% 62%, #0C2436, #060D19 58%, #020407); }
+
+/* A picture and Reduce Motion share the finished artwork, including a solid cursor. */
+#opening.still, #opening.still * { animation: none !important; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  #opening, #opening::before, #opening * { animation: none !important; transition: none !important; }
+  #opening .bar { display: none; }
+  .edit-side.over, .edit-side.over.leaving { transition: none; }
+}
+
+/* ---- effects ---- */
+/* A short flourish across the panel when a request is answered or arrives. The layer is over
+   the widgets and under everything that covers the panel, takes no touches, and holds nothing
+   except while one plays. Every piece moves by transform and opacity alone, so none of it is
+   drawn twice. Each effect is a point at the middle of the card it is about; its pieces are
+   placed from there. In the plain themes it is one soft ring in the accent. */
+#effects { position: absolute; left: 0; top: 0; width: 2560px; height: 720px; z-index: 7; overflow: hidden; pointer-events: none; contain: strict; }
+#effects .fx { position: absolute; width: 0; height: 0; }
+#effects .fx i { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+#effects .wave { left: -256px; top: -256px; width: 512px; height: 512px; border-radius: 50%; opacity: 0; --to: 1.5; --peak: 0.5;
+  background: radial-gradient(closest-side, transparent 72%, var(--wm-accent) 88%, transparent 100%);
+  animation: fx-wave var(--ms) cubic-bezier(0.2, 0.52, 0.32, 1) both; }
+#effects .refused .wave { background: radial-gradient(closest-side, transparent 72%, var(--wm-muted) 88%, transparent 100%); --peak: 0.4; }
+#effects .answered .wave { --to: 1.1; --peak: 0.4; }
+#effects .arrival .wave { animation: fx-gather 650ms cubic-bezier(0.42, 0.04, 0.28, 1) both; --peak: 0.45; }
+#effects .fx .dim, #effects .fx .spark { display: none; }
+/* The reminder is the same thing at half its strength. */
+#effects .fx.soft { opacity: 0.5; }
+/* In the settings area the layer lies over the picture of the page, drawn as small as it is. */
+body.editing[data-edit="look"] #effects { transform: translate(268px, calc(100px + var(--grid-top))) scale(0.6); transform-origin: 0 0; }
+
+/* ---- a session starts to need you ---- */
+/* Five ways of saying so, each drawn in the manner of the theme. These are Classic's: flat,
+   hard-edged, the one accent, as on an instrument panel. Quiet is the ring above, drawn in to
+   the card. The banner's words are the bar's own to draw; here it has the quiet ring with it.
+
+   Sweep: a line of light with a tail behind it crosses the panel and stops on the card. */
+#effects .sweep { left: -260px; top: calc(0px - var(--y)); width: 260px; height: 720px; opacity: 0; transform-origin: 100% 50%;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--wm-accent) 26%, transparent) 70%, color-mix(in srgb, var(--wm-accent) 60%, transparent) 97%, var(--wm-accent) 97%, var(--wm-accent-pressed) 100%);
+  animation: fx-scan var(--ms) cubic-bezier(0.32, 0.05, 0.26, 1) both; }
+#effects .sweep.late { display: none; }
+@keyframes fx-scan { 0% { transform: translateX(var(--from)) scaleX(var(--dir)); opacity: 0; } 8% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateX(0) scaleX(var(--dir)); opacity: 0; } }
+/* Beacon: the edge of the whole panel lights twice. It is drawn once; only its strength moves. */
+#effects .edge { left: calc(0px - var(--x)); top: calc(0px - var(--y)); width: 2560px; height: 720px; box-sizing: border-box; opacity: 0; border: 5px solid var(--wm-accent); --lit: color-mix(in srgb, var(--wm-accent) 42%, transparent);
+  background: linear-gradient(90deg, var(--lit), transparent 70px), linear-gradient(270deg, var(--lit), transparent 70px), linear-gradient(180deg, var(--lit), transparent 56px), linear-gradient(0deg, var(--lit), transparent 56px);
+  animation: fx-beacon var(--ms) ease-in-out both; }
+@keyframes fx-beacon { 0% { opacity: 0; } 9% { opacity: 1; } 30% { opacity: 1; } 42% { opacity: 0.12; } 52% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+/* Ping: three rings go out from the card. Each echo is softer than the last. */
+#effects .ring { left: -256px; top: -256px; width: 512px; height: 512px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, transparent 97.6%, var(--wm-accent) 98%, var(--wm-accent) 99.4%, transparent 100%);
+  --peak: 0.9; animation: fx-ping 1000ms cubic-bezier(0.2, 0.45, 0.32, 1) both; }
+#effects .ring:nth-child(2) { --peak: 0.66; }
+#effects .ring:nth-child(3) { --peak: 0.42; }
+@keyframes fx-ping { 0% { transform: scale(0.25); opacity: 0; } 12% { opacity: var(--peak); } 100% { transform: scale(3.4); opacity: 0; } }
+
+/* Midnight's: the same five, soft and cool. The sweep is two slanting bands of light, the
+   second a little behind and a little violet; the beacon swells and sinks instead of
+   switching; the ping is a sonar's, each ring with a glow trailing inside it. */
+:root[data-theme="midnight"] #effects .sweep { left: -330px; width: 660px; top: calc(-80px - var(--y)); height: 880px; transform-origin: 50% 50%;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--wm-accent) 24%, transparent) 28%, color-mix(in srgb, var(--wm-accent-pressed) 62%, transparent) 50%, color-mix(in srgb, var(--wm-accent) 24%, transparent) 72%, transparent 100%);
+  animation-name: fx-aurora; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+:root[data-theme="midnight"] #effects .sweep.late { display: block; left: -200px; width: 400px;
+  background: linear-gradient(90deg, transparent 0%, rgba(140, 124, 255, 0.34) 50%, transparent 100%); animation-delay: 130ms; animation-duration: calc(var(--ms) - 130ms); }
+@keyframes fx-aurora {
+  0% { transform: translateX(var(--from)) skewX(calc(-20deg * var(--dir))); opacity: 0; }
+  18%, 78% { opacity: 1; }
+  100% { transform: translateX(0) skewX(calc(-20deg * var(--dir))); opacity: 0; }
+}
+:root[data-theme="midnight"] #effects .edge { border: 2px solid color-mix(in srgb, var(--wm-accent-pressed) 70%, transparent); --lit: color-mix(in srgb, var(--wm-accent) 40%, transparent);
+  background: linear-gradient(90deg, var(--lit), transparent 170px), linear-gradient(270deg, var(--lit), transparent 170px), linear-gradient(180deg, var(--lit), transparent 120px), linear-gradient(0deg, var(--lit), transparent 120px);
+  animation-name: fx-swell; animation-timing-function: ease-in-out; }
+@keyframes fx-swell { 0% { opacity: 0; } 22% { opacity: 1; } 46% { opacity: 0.2; } 68% { opacity: 1; } 100% { opacity: 0; } }
+:root[data-theme="midnight"] #effects .ring { background: radial-gradient(closest-side, transparent 52%, color-mix(in srgb, var(--wm-accent) 14%, transparent) 84%, color-mix(in srgb, var(--wm-accent) 70%, transparent) 95%, var(--wm-accent-pressed) 97.5%, transparent 100%); }
+
+@keyframes fx-wave { 0% { transform: scale(0.2); opacity: 0; } 18% { opacity: var(--peak); } 100% { transform: scale(var(--to)); opacity: 0; } }
+/* A ring drawn in towards the card instead of out from it. */
+@keyframes fx-gather { 0% { transform: scale(var(--to)); opacity: 0; } 60% { opacity: var(--peak); } 100% { transform: scale(0.3); opacity: 0; } }
+@keyframes fx-dim { 0% { opacity: 0; } 30% { opacity: 0.34; } 100% { opacity: 0; } }
+@keyframes fx-sweep {
+  0% { transform: translateX(var(--from)) skewX(calc(-16deg * var(--dir))); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateX(0) skewX(calc(-16deg * var(--dir))); opacity: 0; }
+}
+@keyframes fx-spark { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.35); opacity: 0; } }
+
+#blank { position: absolute; left: 0; top: 0; width: 2560px; height: 720px; background: #000; z-index: 10; }
+#blank[hidden] { display: none; }
+
+#locked { position: absolute; left: 0; top: 0; width: 2560px; height: 720px; background: #000; z-index: 11; display: flex; align-items: center; justify-content: center;
+  color: var(--wm-mark); font-family: var(--wm-font-label); font-weight: 600; font-size: calc(34px * var(--k, 1)); letter-spacing: 0.14em; text-transform: uppercase; }
+#locked[hidden] { display: none; }
+
+/* ==== Guildhall ==================================================================================
+   The host's share of the one theme that is more than colours. The gold, the frames and the
+   grain are in tokens.css; everything here is under [data-theme="guildhall"]. */
+
+/* The page behind the widgets: dark stone under the cards, and the grain over whatever the look
+   paints when the widgets lie flat on it. */
+:root[data-theme="guildhall"] #panel::before { content: ""; position: absolute; inset: 0; background: var(--gh-grain); opacity: 0.7; pointer-events: none; }
+:root[data-theme="guildhall"] body[data-surface="cards"] #panel { background: radial-gradient(120% 160% at 50% -30%, #1B140D 0%, #0C0906 60%, #070504 100%); }
+/* A card is square-cornered and edged in black; its frame is drawn by the widget inside it. */
+:root[data-theme="guildhall"] body[data-surface="cards"] #grid iframe.widget { border-radius: 2px; background: #150F09; box-shadow: 0 0 0 1px #000, 0 3px 10px rgba(0, 0, 0, 0.6); }
+/* The agents widget has a frame for each session instead, with the stone showing between them. */
+:root[data-theme="guildhall"] body[data-surface="cards"] #grid iframe.widget[data-widget="agents"] { background: transparent; box-shadow: none; }
+:root[data-theme="guildhall"] .ambient-page[data-surface="cards"] iframe.widget:not([data-widget="ambient"]) { border-radius: 2px; background: #150F09; box-shadow: 0 0 0 1px #000, 0 3px 10px rgba(0, 0, 0, 0.6); }
+:root[data-theme="guildhall"] .ambient-page[data-surface="cards"] iframe.widget[data-widget="agents"] { background: transparent; box-shadow: none; }
+:root[data-theme="guildhall"] #grid { border-color: #5A4526; }
+
+/* The opening: the name set in gold over a forge's glow, with sparks rising behind it. The
+   sparks are one tiled layer that only moves; nothing is drawn again while it runs. */
+:root[data-theme="guildhall"] #opening { background: radial-gradient(46% 80% at 50% 66%, #4A1E08 0%, #1C0C05 48%, #000 100%); }
+:root[data-theme="guildhall"] #opening::before { content: ""; position: absolute; left: 0; top: 0; width: 2560px; height: 1440px; pointer-events: none;
+  background-image: radial-gradient(circle, #FFD682 0, #FFD682 1.5px, transparent 2.5px), radial-gradient(circle, #F2874A 0, #F2874A 2px, transparent 3.2px), radial-gradient(circle, #C4461E 0, #C4461E 1.2px, transparent 2.2px),
+    radial-gradient(circle, #FFE9A8 0, #FFE9A8 1px, transparent 2px), radial-gradient(circle, #F2874A 0, #F2874A 1.4px, transparent 2.4px);
+  background-size: 313px 360px, 471px 240px, 197px 180px, 263px 144px, 389px 720px; background-position: 40px 30px, 210px 150px, 120px 60px, 77px 100px, 301px 400px;
+  opacity: 0.85; animation: opening-sparks 9s linear infinite; }
+/* The sparks are seen only near the name: the dark closes in over them towards the edges. */
+:root[data-theme="guildhall"] #opening::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(48% 90% at 50% 54%, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.6) 70%, #000 100%); }
+@keyframes opening-sparks { from { transform: translateY(0); } to { transform: translateY(-720px); } }
+:root[data-theme="guildhall"] #opening.still::before { animation: none; }
+:root[data-theme="guildhall"] #opening svg, :root[data-theme="guildhall"] #opening .bar { z-index: 1; }
+:root[data-theme="guildhall"] #opening svg { filter: drop-shadow(0 0 22px rgba(242, 135, 74, 0.6)) drop-shadow(0 4px 0 #000); }
+:root[data-theme="guildhall"] #opening .letters { fill: #FFE9A8; }
+:root[data-theme="guildhall"] #opening .block { fill: var(--wm-accent); }
+:root[data-theme="guildhall"] #opening .bar { background: #0E0A06; box-shadow: var(--gh-trough-rim); }
+:root[data-theme="guildhall"] #opening .bar i { background: var(--gh-fill-gold); }
+
+/* ---- the settings area, under Guildhall ---- */
+/* The same screens with the theme's leather, trim and buttons. Nothing changes size or place. */
+:root[data-theme="guildhall"] #editor { background: var(--gh-grain), linear-gradient(180deg, #1D150D 0%, #130D08 100%); }
+:root[data-theme="guildhall"] #editor h1 { color: var(--gh-gold-hi); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+:root[data-theme="guildhall"] .edit-column { background: var(--gh-grain), linear-gradient(180deg, #2B2015 0%, #17100A 100%); border-right-color: #0B0805; box-shadow: inset -2px 0 0 #8C6A2A, inset -3px 0 0 #0B0805; }
+:root[data-theme="guildhall"] .edit-column-head span { color: var(--gh-label); }
+:root[data-theme="guildhall"] .edit-column .edit-sec[aria-current="page"] { color: var(--gh-gold-hi); background: linear-gradient(180deg, #4B3823 0%, #2A1E12 55%, #1A120A 100%); box-shadow: inset 0 0 0 1px #8C6A2A, inset 0 1px 0 1px rgba(255, 233, 168, 0.18); }
+:root[data-theme="guildhall"] .edit-bar, :root[data-theme="guildhall"] .edit-words { background: var(--gh-grain), linear-gradient(180deg, #2E2216 0%, #1C140C 50%, #130D08 100%); box-shadow: 0 -1px 0 #0B0805, inset 0 1px 0 #B8903A, inset 0 2px 0 #0B0805; }
+:root[data-theme="guildhall"] body[data-rail="top"] .edit-bar, :root[data-theme="guildhall"] body[data-rail="top"] .edit-words { box-shadow: 0 1px 0 #0B0805, inset 0 -1px 0 #B8903A, inset 0 -2px 0 #0B0805; }
+:root[data-theme="guildhall"] .edit-tab { border-right-color: #5A4526; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85); }
+:root[data-theme="guildhall"] .edit-tab[aria-current="page"] { color: var(--gh-gold-hi); background: linear-gradient(180deg, #4B3823 0%, #2A1E12 55%, #1A120A 100%); box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55); }
+:root[data-theme="guildhall"] .edit-act { border-left-color: #5A4526; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85); }
+:root[data-theme="guildhall"] .edit-act.edit-done { color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.6);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wm-accent-pressed) 78%, #FFFFFF) 0%, var(--wm-accent) 46%, color-mix(in srgb, var(--wm-accent) 80%, #5A3200) 54%, color-mix(in srgb, var(--wm-accent) 62%, #3A1E00) 100%);
+  box-shadow: inset 0 0 0 1px #0B0805, inset 0 0 0 2px rgba(255, 246, 210, 0.7); }
+/* The panel of controls is a framed sheet of leather. */
+:root[data-theme="guildhall"] .edit-side { background: var(--gh-grain), var(--gh-leather); border-color: #0B0805; }
+:root[data-theme="guildhall"] .edit-side::after { content: ""; position: absolute; inset: 0; box-sizing: border-box; pointer-events: none; border: 30px solid transparent; border-image: var(--gh-frame) 30; }
+:root[data-theme="guildhall"] .edit-side hr, :root[data-theme="guildhall"] .edit-foot { border-image: var(--gh-rule) 1; }
+/* The theme's capitals are wider than the plain ones, so they stand closer together: the longest
+   name, and the widest button, then fit at the least size lettering goes to. */
+:root[data-theme="guildhall"] .edit-lab { color: var(--gh-label); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85); letter-spacing: 0.02em; }
+:root[data-theme="guildhall"] .edit-row.logo .edit-btn { letter-spacing: 0.03em; }
+/* Buttons: bevelled; the one that finishes something gold; one of a set that is in force pale. */
+:root[data-theme="guildhall"] .edit-btn, :root[data-theme="guildhall"] .edit-now-button, :root[data-theme="guildhall"] .edit-keys button {
+  border: 2px solid; border-color: #C9A050 #8C6A2A #5E4519 #8C6A2A; background: linear-gradient(180deg, #4B3823 0%, #2F2216 48%, #1F160D 52%, #2B1F13 100%);
+  color: #F6E4B0; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9); box-shadow: inset 0 1px 0 rgba(255, 233, 168, 0.30), inset 0 0 0 1px rgba(0, 0, 0, 0.5); }
+:root[data-theme="guildhall"] .edit-btn.round { color: var(--wm-muted); }
+:root[data-theme="guildhall"] .edit-btn:active, :root[data-theme="guildhall"] .edit-now-button:active, :root[data-theme="guildhall"] .edit-keys button:active {
+  border-color: #5E4519 #8C6A2A #C9A050 #8C6A2A; background: linear-gradient(180deg, #120C07 0%, #2B1F13 100%); box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8); }
+:root[data-theme="guildhall"] .edit-btn.primary, :root[data-theme="guildhall"] .edit-keys .use { border-color: #FFF6D2 #E9C766 #94691F #E9C766; color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.6);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wm-accent-pressed) 78%, #FFFFFF) 0%, var(--wm-accent) 46%, color-mix(in srgb, var(--wm-accent) 80%, #5A3200) 54%, color-mix(in srgb, var(--wm-accent) 62%, #3A1E00) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(90, 50, 0, 0.3); }
+:root[data-theme="guildhall"] .edit-btn[aria-pressed="true"], :root[data-theme="guildhall"] .edit-keys .held { border-color: #FFFDF2 #E6D5AE #8C7B5E #E6D5AE; background: var(--gh-fill-pale); color: #2A1806; text-shadow: none; box-shadow: inset 0 2px 5px rgba(60, 40, 10, 0.45); }
+:root[data-theme="guildhall"] .edit-btn:disabled, :root[data-theme="guildhall"] .edit-btn.primary:disabled, :root[data-theme="guildhall"] .edit-now-button:disabled {
+  opacity: 1; border-color: #3D2F1C; background: #1C150D; color: #84745A; text-shadow: none; box-shadow: none; }
+:root[data-theme="guildhall"] .edit-keys .other { color: var(--wm-muted); }
+/* One of a few, a switch and a slider: each a dark trough with a gold rim. */
+:root[data-theme="guildhall"] .edit-seg { background: var(--gh-trough); box-shadow: inset 0 0 0 1px #6E5326, inset 0 0 0 2px #0B0805; }
+:root[data-theme="guildhall"] .edit-seg button[aria-pressed="true"] { background-image: var(--gh-fill-pale); color: #2A1806; }
+:root[data-theme="guildhall"] .edit-switch-track { background: var(--gh-trough); box-shadow: inset 0 0 0 1px #6E5326, inset 0 0 0 2px #0B0805; }
+:root[data-theme="guildhall"] .edit-switch-track i { background: radial-gradient(circle at 34% 30%, #A39680 0%, #5A4F3C 45%, #2A2318 100%); box-shadow: 0 0 0 1px #0B0805; }
+:root[data-theme="guildhall"] .edit-switch[aria-checked="true"] .edit-switch-track { background: var(--gh-fill-gold); box-shadow: inset 0 0 0 1px #0B0805, inset 0 0 0 2px rgba(255, 246, 210, 0.6); }
+:root[data-theme="guildhall"] .edit-switch[aria-checked="true"] .edit-switch-track i { background: radial-gradient(circle at 34% 30%, #6A4A1C 0%, #2A1806 60%, #120A02 100%); }
+:root[data-theme="guildhall"] .edit-slider::before { background: var(--gh-trough); box-shadow: 0 0 0 1px #6E5326; }
+:root[data-theme="guildhall"] .edit-slider-fill { background: var(--gh-fill-gold); }
+:root[data-theme="guildhall"] .edit-slider-knob { background: radial-gradient(circle at 34% 30%, #FFF6D2 0%, #F2C14E 45%, #8F6418 100%); box-shadow: 0 0 0 2px #0B0805, 0 0 0 3px #8C6A2A; }
+:root[data-theme="guildhall"] .edit-slider.bright { background: var(--gh-trough); box-shadow: inset 0 0 0 1px #6E5326; }
+:root[data-theme="guildhall"] .edit-field { border-color: #6E5326; background: #0E0A06; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8); }
+:root[data-theme="guildhall"] .edit-choice { background: linear-gradient(180deg, rgba(8, 6, 4, 0.55) 0%, rgba(8, 6, 4, 0.3) 100%); box-shadow: inset 0 0 0 1px #5A4526; }
+/* The board and what stands on it. */
+:root[data-theme="guildhall"] .edit-board { background-color: #0E0A06; }
+:root[data-theme="guildhall"] .edit-tile { border-color: #8C6A2A; background: var(--gh-grain), var(--gh-leather); box-shadow: inset 0 0 0 1px #0B0805, inset 0 0 24px rgba(0, 0, 0, 0.5); }
+:root[data-theme="guildhall"] .edit-tile.chosen { border-color: var(--gh-gold-hi); }
+:root[data-theme="guildhall"] .edit-tile.blocked { border-color: var(--wm-accent); background: color-mix(in srgb, var(--wm-accent) 24%, var(--wm-surface)); }
+:root[data-theme="guildhall"] .edit-corner { background: linear-gradient(135deg, transparent 0 62%, var(--gh-gold-hi) 62% 66%, transparent 66% 76%, var(--gh-gold-hi) 76% 80%, transparent 80%); }
+:root[data-theme="guildhall"] .edit-card { border-color: #6E5326; background: linear-gradient(180deg, rgba(8, 6, 4, 0.5) 0%, rgba(8, 6, 4, 0.25) 100%); }
+:root[data-theme="guildhall"] .edit-card.chosen { border-color: var(--wm-accent); }
+:root[data-theme="guildhall"] .edit-stage, :root[data-theme="guildhall"] .edit-ambient-frame { border-radius: 2px; box-shadow: 0 0 0 1px #0B0805, 0 0 0 3px #8C6A2A, 0 0 0 4px #0B0805; }
+:root[data-theme="guildhall"] .edit-notice { background: var(--gh-grain), var(--gh-leather); }
+
+/* ---- the effects, under Guildhall ---- */
+/* Granted: a gold wave from the card to the far corner of the panel, a second behind it, and
+   sparks thrown out along the panel. Refused: the panel darkens for a moment and a dark ring
+   goes out. Answered: a smaller gold wave. A request arriving: a band of light comes in from
+   the far side of the panel and ends on the card. */
+:root[data-theme="guildhall"] #effects .wave { --peak: 0.55; background: radial-gradient(closest-side, transparent 66%, rgba(255, 214, 120, 0.55) 82%, #FFF0BC 90%, rgba(242, 193, 78, 0.5) 95%, transparent 100%); }
+:root[data-theme="guildhall"] #effects .granted .wave { --to: var(--reach); }
+:root[data-theme="guildhall"] #effects .granted .wave.late { --peak: 0.3; animation-delay: 110ms; animation-duration: calc(var(--ms) - 110ms); }
+:root[data-theme="guildhall"] #effects .refused .wave { --to: var(--reach); --peak: 0.75; background: radial-gradient(closest-side, transparent 55%, rgba(0, 0, 0, 0.75) 80%, rgba(120, 20, 14, 0.5) 92%, transparent 100%); }
+:root[data-theme="guildhall"] #effects .answered .wave { --to: 2.6; --peak: 0.5; }
+:root[data-theme="guildhall"] #effects .fx .dim { display: block; left: calc(0px - var(--x)); top: calc(0px - var(--y)); width: 2560px; height: 720px; background: #000; opacity: 0; animation: fx-dim var(--ms) ease-out both; }
+/* A session starting to need you. Guildhall's own way is the sweep: a slanting band of gold
+   light that comes in from the far side of the panel and ends on the card. The others are the
+   same five in gold. */
+:root[data-theme="guildhall"] #effects .sweep { left: -190px; top: calc(-60px - var(--y)); width: 380px; height: 840px; transform-origin: 50% 50%;
+  background: linear-gradient(90deg, transparent 0%, rgba(242, 193, 78, 0.16) 30%, rgba(255, 240, 188, 0.5) 50%, rgba(242, 193, 78, 0.16) 70%, transparent 100%);
+  animation-name: fx-sweep; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+:root[data-theme="guildhall"] #effects .edge { border: 3px solid #FFF0BC; outline: 1px solid #0B0805; outline-offset: -5px; --lit: rgba(242, 193, 78, 0.42);
+  background: linear-gradient(90deg, var(--lit), transparent 110px), linear-gradient(270deg, var(--lit), transparent 110px), linear-gradient(180deg, rgba(242, 135, 74, 0.34), transparent 80px), linear-gradient(0deg, rgba(242, 135, 74, 0.34), transparent 80px);
+  animation-name: fx-swell; animation-timing-function: ease-in-out; }
+:root[data-theme="guildhall"] #effects .ring { background: radial-gradient(closest-side, transparent 78%, rgba(255, 214, 120, 0.4) 90%, #FFF0BC 95%, rgba(242, 193, 78, 0.5) 98%, transparent 100%); }
+:root[data-theme="guildhall"] #effects .fx .spark { display: block; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #FFFDF2 0%, #FFE9A8 22%, #FFC860 42%, rgba(242, 135, 74, 0.55) 62%, transparent 78%);
+  animation: fx-spark calc(var(--ms) - 90ms) cubic-bezier(0.15, 0.7, 0.3, 1) both; }

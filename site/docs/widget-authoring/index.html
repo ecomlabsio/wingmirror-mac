@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing a widget · Wingmirror docs</title>
+<meta name="description" content="The manifest, the SDK, themes, topics, actions and two worked examples.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/widget-authoring/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/widget-authoring/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Writing a widget · Wingmirror docs">
+<meta property="og:description" content="The manifest, the SDK, themes, topics, actions and two worked examples.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Writing a widget</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/" aria-current="page">Writing a widget</a>
+<ul>
+<li><a href="#start">Start</a>
+</li>
+<li><a href="#the-panel">The panel</a>
+</li>
+<li><a href="#manifestjson">manifest.json</a>
+</li>
+<li><a href="#indexhtml">index.html</a>
+</li>
+<li><a href="#the-sdk">The SDK</a>
+</li>
+<li><a href="#looking-right">Looking right</a>
+</li>
+<li><a href="#example-a-count">Example: a count</a>
+</li>
+<li><a href="#example-a-setting-a-list-and-an-action">Example: a setting, a list and an action</a>
+</li>
+<li><a href="#checklist">Checklist</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/" aria-current="page">Writing a widget</a>
+<ul>
+<li><a href="#start">Start</a>
+</li>
+<li><a href="#the-panel">The panel</a>
+</li>
+<li><a href="#manifestjson">manifest.json</a>
+</li>
+<li><a href="#indexhtml">index.html</a>
+</li>
+<li><a href="#the-sdk">The SDK</a>
+</li>
+<li><a href="#looking-right">Looking right</a>
+</li>
+<li><a href="#example-a-count">Example: a count</a>
+</li>
+<li><a href="#example-a-setting-a-list-and-an-action">Example: a setting, a list and an action</a>
+</li>
+<li><a href="#checklist">Checklist</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Guides</p>
+<article class="doc">
+<h1 id="top">Writing a widget</h1>
+<p>A widget is a folder with two files, <code>manifest.json</code> and <code>index.html</code>. It runs on the panel in a sandboxed frame, gets its data from the panel through a small SDK, and is placed and resized in the layout editor. This page is everything needed to write one.</p>
+<h2 id="start">Start</h2>
+<pre tabindex="0"><code>swift run Wingmirror widget new build-status "Build Status"</code></pre>
+<p>This creates <code>~/Library/Application Support/Wingmirror/widgets/build-status/</code> with a working widget. Within a couple of seconds it is listed under <strong>Widgets</strong> in the settings area (the four-squares button on the panel). Every time you save a file in the folder, the panel reloads it.</p>
+<pre tabindex="0"><code>swift run Wingmirror widget validate ~/Library/Application\ Support/Wingmirror/widgets/build-status
+swift run Wingmirror widget pack     ~/Library/Application\ Support/Wingmirror/widgets/build-status</code></pre>
+<p><code>validate</code> lists what is wrong. The panel checks the same rules on each scan. A widget can have up to 500 files, 500 subfolders and 32 MiB in total. All files must be readable and contained in the folder, with no internal symbolic links. An incomplete or invalid widget is hidden and loses its grants. <code>pack</code> zips a valid widget as <code>build-status.wmwidget</code>; to install one, unzip it into the widgets folder.</p>
+<h2 id="the-panel">The panel</h2>
+<ul>
+<li>2560 × 720 pixels, about 37 cm wide and 10 cm high, viewed from arm's length and usually from above. It is not a high-density screen: thin strokes and small type look soft.</li>
+<li>Widgets sit on a grid of 12 columns by 4 rows. A widget that is <code>c</code> columns by <code>r</code> rows is <code>204c + 8(c − 1)</code> pixels wide and <code>144r + 8(r − 1)</code> high: 2 × 2 is 416 × 296, 4 × 2 is 840 × 296, 4 × 4 is 840 × 600, 12 × 4 is 2536 × 600. The panel itself places widgets to the half cell (its grid is 24 by 8), which matters only to a widget that gives <code>min_size</code>: it can then be any size from that up, and <code>size.width</code> and <code>size.height</code> are what to lay out from.</li>
+<li>The bottom 96 pixels belong to the rail and are not available.</li>
+<li>Input is one finger. There is no hover, no right click, no keyboard and no scrolling.</li>
+</ul>
+<h2 id="manifestjson">manifest.json</h2>
+<pre tabindex="0"><code class="language-json">{
+  "id": "build-status",
+  "name": "Build Status",
+  "version": "0.1.0",
+  "sizes": [[2, 2], [4, 2]],
+  "data": ["sessions"],
+  "actions": [],
+  "network": [],
+  "settings": [
+    { "key": "title", "type": "text", "label": "Title", "default": "Build Status" }
+  ]
+}</code></pre>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Field</th><th scope="col">Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>id</code></td><td>Must equal the folder name: lower-case letters, digits and hyphens, up to 40 characters. A built-in widget's id cannot be reused.</td></tr>
+<tr><td><code>name</code></td><td>Shown in the layout editor.</td></tr>
+<tr><td><code>description</code></td><td>Optional. One short line, about thirty characters, saying what the widget shows. It is under the name in the list of widgets to add and at the top of the widget's panel. Without it the list says "A widget of your own".</td></tr>
+<tr><td><code>sizes</code></td><td>Every <code>[columns, rows]</code> the widget can be drawn at, 1 to 12 by 1 to 4. The editor offers them as the widget's Size buttons. List only sizes you have looked at.</td></tr>
+<tr><td><code>min_size</code></td><td>Optional. The least <code>[columns, rows]</code> the widget needs at the large type size, in the same cells; halves are allowed, as in <code>[1.5, 1]</code>. With it the owner can pull the widget to any size from there up (<code>max_size</code> sets a ceiling), to the half cell, and to proportionally less under a finer type setting. Give it only if the widget lays itself out from <code>size.width</code> and <code>size.height</code>.</td></tr>
+<tr><td><code>data</code></td><td>The topics the widget may subscribe to. Subscribing to one that is not listed does nothing.</td></tr>
+<tr><td><code>actions</code></td><td>The actions the widget may ask for. Asking for one that is not listed is refused.</td></tr>
+<tr><td><code>network</code></td><td>Host names the widget may connect to over HTTPS, for example <code>["api.example.com"]</code>. Empty means no network at all, which is what most widgets should have.</td></tr>
+<tr><td><code>settings</code></td><td>Controls shown in the widget's panel in the editor. Types: <code>toggle</code>, <code>select</code> (with <code>options</code>), <code>slider</code> (with <code>min</code>, <code>max</code>, <code>step</code>), <code>colour</code>, <code>text</code>. Each needs a <code>key</code> and should have a <code>default</code>. A setting may also have a <code>description</code>: one line, about sixty characters, shown under it in the widget's panel. Give one to any switch that changes what a single tap can do, saying what the tap then does, as in <code>{ "key": "quick", "type": "toggle", "label": "Approve from the card", "description": "One tap approves a change without opening it", "default": false }</code>. A switch with a description takes the whole width of the panel; any other setting has the line under its row. On the panel a <code>text</code> setting opens the editor's own keyboard (unaccented letters, digits and a few marks, up to 60 characters), and a <code>colour</code> is chosen from swatches (your default first, then the accent colours) or a hue slider; either way the widget receives a colour as <code>#rrggbb</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="indexhtml">index.html</h2>
+<p>Load the panel's stylesheet and the SDK from the panel, and keep everything else inside the folder:</p>
+<pre tabindex="0"><code class="language-html">&lt;link rel="stylesheet" href="/web/tokens.css"&gt;
+&lt;script src="/web/sdk/wm.js"&gt;&lt;/script&gt;</code></pre>
+<p>The page is served with a security policy: scripts, styles, images and fonts load only from the panel itself (so from your widget's own folder, or <code>/web/</code>), and the network is closed except for the hosts in <code>network</code>. A <code>&lt;script src="https://…"&gt;</code> will not load. Put libraries in the folder.</p>
+<p>The frame is sandboxed with scripts only. There are no forms, pop-ups, top-level navigation, cookies or local storage, and the widget cannot see the panel's page or call the bus. Anything it needs comes through <code>wm</code>.</p>
+<h2 id="the-sdk">The SDK</h2>
+<pre tabindex="0"><code class="language-js">const { size, settings, theme } = await wm.ready();</code></pre>
+<ul>
+<li><code>size</code> is <code>{ cols, rows, width, height }</code>. <code>cols</code> and <code>rows</code> count in the cells <code>sizes</code> uses and can be halves, since the panel places widgets on a grid twice as fine (24 by 8). Lay out from <code>width</code> and <code>height</code>.</li>
+<li><code>settings</code> holds the manifest's defaults overlaid with what the owner chose.</li>
+<li><code>theme</code> holds the token values, for the rare case where CSS variables will not do (drawing on a canvas). It also has <code>theme.id</code>, the theme the owner chose (<code>classic</code>, <code>midnight</code> or <code>guildhall</code>), <code>theme.effects</code>, which is true while the owner's short effects are on and the Mac is not set to reduce motion, and <code>theme.wording</code>, which is true while a theme with words of its own for states and labels is to use them.</li>
+</ul>
+<p>The owner's look reaches a widget without any work from it. The accent and, with cards, the surface colours arrive as the same custom properties tokens.css defines, so use <code>var(--wm-accent)</code> and the rest and never a colour of your own for them. With a finer type setting the whole widget is drawn smaller in the same frame: <code>size.width</code> and <code>size.height</code> are then larger than the frame's real pixels, which is the room you have to lay out in, and anything with the <code>wm-button</code> class is scaled back up so it stays full size under a finger.</p>
+<h3 id="effects">Effects</h3>
+<p>When the owner answers a request, and when one arrives, the built-in widgets play a short effect. The part over the card is drawn by the SDK inside the widget's own frame; the part that crosses the panel is drawn by the panel, since a widget cannot draw outside its frame.</p>
+<ul>
+<li><code>wm.lively()</code> is true while effects are on (<code>theme.effects</code>) and the Mac is not set to reduce motion.</li>
+<li><code>wm.spot(element)</code> gives <code>{ x, y, w, h }</code>: where an element is in the frame, in pixels on the glass whatever the type size.</li>
+<li><code>wm.effect(kind, spot, more)</code> plays one over a card. <code>kind</code> is <code>granted</code>, <code>refused</code>, <code>answered</code>, <code>arrival</code> or <code>finish</code>; <code>more</code> may have <code>button</code> (the spot of the button pressed), <code>others</code> (spots of the buttons that were not), and <code>label</code> (a word for the seal, the slash or the banner, which only Guildhall shows). It does nothing when <code>wm.lively()</code> is false. The layer it draws in takes no touches and is no part of your layout, so the card may be redrawn underneath. What each kind looks like is in tokens.css.</li>
+</ul>
+<p>Any widget may use these three: they draw only inside its own frame. <code>wm.effect</code> also takes <code>more.style</code> and <code>more.soft</code> for an arrival, as the panel gives them back. The panel-wide part is not open to widgets you write. The built-in widgets send the card's spot as <code>from</code> with <code>resolve_pending</code> and <code>answer_pending</code>, and the panel plays its part only when the bus has taken the answer; <code>from</code> is ignored from any other widget.</p>
+<p>A session starting to need the owner is noticed by the panel itself, from what the bus says, so it is said once whichever page is on show. The panel then asks the built-in widgets on the page where that session's card is, with a message that reaches <code>wm.onEffect(fn)</code> as <code>{ kind: "arrival", session }</code>. A widget that has the card answers with <code>play_effect</code> and <code>{ kind: "arrival", rect, session }</code>, which resolves with <code>{ played, style, soft }</code>: the way the owner chose (<code>quiet</code>, <code>sweep</code>, <code>beacon</code>, <code>ping</code> or <code>banner</code>) and whether it is the gentler reminder, for the widget to pass to <code>wm.effect</code>. <code>play_effect</code> is refused to any other widget, and does nothing unless the panel has just asked about that session. If no widget answers within a quarter of a second the panel points at the bar's count instead. The panel checks that a spot is four numbers, keeps it inside the frame it came from, plays no more than four effects at once, and plays none with effects off, over the lock, the ambient page or the settings area. The banner's words go to the bar alone, as <code>{ kind: "banner", who, what }</code>: a project's name and the kind of thing wanted.</p>
+<p>An effect is decoration. Send the action first and never wait on an effect; play it only once the action has resolved.</p>
+<h3 id="notes-for-the-log">Notes for the log</h3>
+<p>The owner can switch on diagnostics in the app's menu, and the app then records what each touch and tap came to in its log. While they are on, a widget can add a line of its own:</p>
+<pre tabindex="0"><code class="language-js">wm.note("sync", "fell back to the cache");
+if (wm.noting()) wm.note("draw", `${rows.length} rows in ${Math.round(took)} ms`);</code></pre>
+<ul>
+<li><code>wm.note(kind, text)</code> writes <code>diag widget &lt;your widget's id&gt;: &lt;kind&gt;: &lt;text&gt;</code>. <code>kind</code> is a word of up to 24 characters for what the line is about; the whole line is cut to 120 characters and kept to one line.</li>
+<li>It does nothing at all while diagnostics are off, which is nearly always. <code>wm.noting()</code> says whether they are on; ask it before building a line that takes work to build.</li>
+<li>A widget gets five lines in any ten seconds; the rest are dropped. It is for the odd thing worth knowing afterwards, not for a running commentary.</li>
+<li>The log is the owner's, and they may pass its report on. Never put in a note anything from a request, a command, a path, or anything the owner typed. The report counts a widget's notes and does not quote them.</li>
+<li>A widget's notes are always marked as its own. It cannot write a line about a touch or a tap, or one that looks like the app's.</li>
+</ul>
+<h3 id="themes">Themes</h3>
+<p>The SDK also sets two attributes on the widget's root element, <code>&lt;html&gt;</code>: <code>data-surface</code> (<code>flat</code> or <code>cards</code>) and <code>data-theme</code>, the theme's id. Most themes are colours and typefaces only and need nothing from a widget. Guildhall goes further, and tokens.css carries its shared pieces under <code>[data-theme="guildhall"]</code>:</p>
+<ul>
+<li>With cards, the widget gets a leather ground and a gold frame drawn over its edge. The frame takes no room and no touches, but its corner plates cover about 14 px of each corner on the glass, so keep lettering out of the very corners. A widget laid out with the usual 20 px or more of padding needs nothing.</li>
+<li><code>.wm-button</code> and <code>.wm-label</code> take the theme's form. Those rules weigh no more than the plain ones, so your own rules for the same classes still win.</li>
+<li>Custom properties for anything of your own: <code>--gh-frame</code> and <code>--gh-frame-bright</code> (frames, for <code>border-image</code> with a slice of 30), <code>--gh-grain</code> and <code>--gh-leather</code> (grounds), <code>--gh-trough</code>, <code>--gh-trough-rim</code>, <code>--gh-ticks</code> and the <code>--gh-fill-…</code> gradients (bars), <code>--gh-rule</code> and <code>--gh-rule-down</code> (gold rules), <code>--gh-plate</code> and <code>--gh-plate-ground</code> (a title on a plate), and <code>--gh-px</code>, one pixel on the glass at any type size.</li>
+</ul>
+<pre tabindex="0"><code class="language-css">/* A bar of your own, under Guildhall only. */
+[data-theme="guildhall"] .bar { background: var(--gh-trough); box-shadow: var(--gh-trough-rim); }
+[data-theme="guildhall"] .bar div { background: var(--gh-fill-gold); }</code></pre>
+<p>Keep such rules together and under the attribute, so the other themes are untouched. If the widget has words of its own for states, change them only when <code>theme.wording</code> is true, keep them in one small table, and leave alone anything the owner acts on: the names of actions, commands, figures.</p>
+<pre tabindex="0"><code class="language-js">wm.subscribe("sessions", (sessions) =&gt; { … });   // called with the current value at once, then on every change
+await wm.action("show_page", { index: 1 });      // resolves with the result, rejects with an Error</code></pre>
+<p>A widget is loaded afresh when the owner changes its size or a setting, so <code>wm.ready()</code> always has the current ones; <code>wm.onResize</code> and <code>wm.onSettings</code> exist but are not called today.</p>
+<p><code>sessions</code> arrives every few seconds whether or not anything you show has changed, because each session keeps reporting in. If the widget has buttons, redraw only when what you draw from is different: replacing a button between a finger going down and coming up loses the tap.</p>
+<h3 id="covered-and-shown">Covered and shown</h3>
+<p>The panel tells a widget whether its frame can be seen, so that whatever moves by itself in it can rest while it cannot:</p>
+<pre tabindex="0"><code class="language-js">await wm.ready();
+if (wm.seen()) loop.start();
+wm.onSeen((seen) =&gt; { if (seen) loop.start(); else loop.stop(); });</code></pre>
+<ul>
+<li><code>wm.seen()</code> is how things stand now. Ask it once <code>wm.ready()</code> has resolved: a widget can be made already covered, as every widget is while the panel opens behind its mark.</li>
+<li><code>wm.onSeen(fn)</code> is called with <code>false</code> when the widget is covered and with <code>true</code> when it is on show again, and only when the answer changes.</li>
+</ul>
+<p>A widget on a page, and the bar, are not seen while the ambient page is up, while the panel is blanked or the Mac is locked, while the panel is still opening, while the panel's page itself is hidden, and in the settings area, except on its Look screen, which shows the page and the bar themselves. A widget on the ambient page is seen while that page is up, and so is one in the settings area's picture of it under Display. A widget on a page that is left is not told anything: its frame is taken down, and made again when the page is next shown.</p>
+<p>Stop a timer or a frame loop of your own on <code>false</code>, and on <code>true</code> start it again and bring up to date whatever it would have changed meanwhile. Topics go on arriving while a widget is covered, so one that only draws when a topic arrives has nothing to do. The Agents widget rests the picture in its empty space this way, and the Ambient widget its backdrop and its clock.</p>
+<h3 id="the-shared-backdrop">The shared backdrop</h3>
+<p>The slow pictures behind the ambient page (Drift, Flow and Stars) are in a file of their own, so a widget can have one behind an empty area of its own. Load it after the SDK and give it somewhere to draw:</p>
+<pre tabindex="0"><code class="language-html">&lt;div id="quiet"&gt;&lt;/div&gt;
+&lt;script src="/web/sdk/wm.js"&gt;&lt;/script&gt;
+&lt;script src="/web/sdk/backdrop.js"&gt;&lt;/script&gt;</code></pre>
+<pre tabindex="0"><code class="language-js">const { theme } = await wm.ready();
+const backdrop = wmBackdrop(document.getElementById("quiet"), "stars", theme, { intensity: 0.5 });
+wm.subscribe("sessions", (sessions) =&gt; backdrop.update({ sessions }));</code></pre>
+<p><code>wmBackdrop(target, style, theme, options)</code>:</p>
+<ul>
+<li><code>target</code> is an element, which is given a canvas that fills it; the element must be positioned (<code>position: relative</code> or <code>absolute</code>). Keep that element for the backdrop alone and lay what goes over it in a positioned element after it. It can also be a canvas of your own, sized with CSS: do not set its <code>width</code> and <code>height</code> attributes, the backdrop does.</li>
+<li><code>style</code> is <code>"drift"</code>, <code>"flow"</code> or <code>"stars"</code>. Under Guildhall, Drift is drawn as embers rising from a hearth, as on the ambient page. Nothing is asked of you for that.</li>
+<li><code>theme</code> is the one from <code>wm.ready()</code>. The accent, the theme's id and the type scale are read from it.</li>
+<li><code>options</code> are all optional: <code>sessions</code> (the <code>sessions</code> topic's value, or a list of ids; Drift has one light for each, and five of its own with none), <code>intensity</code> (0 to 1, how bright; 1 if left out), <code>still</code> (<code>true</code> for one frame and no movement) and <code>ground</code> (<code>false</code> for the lights alone on a canvas that is otherwise clear; read once, when the backdrop is made).</li>
+</ul>
+<p>It draws at once and gives back a handle:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Call</th><th scope="col">What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>update(options)</code></td><td>Takes the same options and changes only the ones given. Passing <code>sessions</code> every time the topic arrives is fine: nothing is rebuilt.</td></tr>
+<tr><td><code>stop()</code></td><td>Ends the frame loop and leaves the last frame up.</td></tr>
+<tr><td><code>start()</code></td><td>Sets it moving again.</td></tr>
+<tr><td><code>destroy()</code></td><td>Stops it for good, lets go of its listeners, and removes a canvas it made.</td></tr>
+</tbody>
+</table>
+</div>
+<p>What it looks after itself:</p>
+<ul>
+<li><strong>Size.</strong> It draws at the size the canvas really is, follows it when that changes, and counts in pixels on the glass under any type setting. On a screen with finer pixels a small canvas is drawn finer, but never with more pixels than the whole panel has. How many stars, lines and sparks there are goes by area, so a 4 × 4 widget shows a piece of what the whole panel would show, not all of it squeezed in. Drift, on anything smaller than the whole panel, has its share of the lights by area and never fewer than one.</li>
+<li><strong>Rest.</strong> Nothing is drawn while the panel's page is hidden, and where the Mac is set to reduce motion there is one still frame. Call <code>stop()</code> yourself while the area the backdrop is in is covered or empty of it, and while <code>wm.seen()</code> is false: the backdrop does not know what the panel has put over the widget.</li>
+<li><strong>Colour.</strong> The ground is black and the light is the accent and a few fixed greys, as on the ambient page. Where the page shows through your widget (a Dusk or Glow background, or a theme's own, with widgets flat), a black ground would be a slab over it: pass <code>ground: false</code> there and the lights are drawn over whatever is behind. The Agents widget does this for its empty space. Draw your own content over it with the tokens as usual, and use <code>intensity</code> to keep it behind what matters: about 0.5 under text.</li>
+</ul>
+<p>It is decoration. Twenty frames a second on a canvas the size of the whole panel is what the ambient page costs, so keep one to a widget.</p>
+<h3 id="on-the-ambient-page">On the ambient page</h3>
+<p>The owner can place any widget on the ambient page, the one the panel shows when nothing is going on, over its backdrop. A widget there is drawn at the same sizes as on a page and gets its topics as usual, with two differences:</p>
+<ul>
+<li>It is for looking at. A touch anywhere on that page sends the page away, so nothing in the widget can be pressed, and every <code>wm.action</code> is refused with <code>not_allowed</code> while the widget is there, whatever the manifest lists and whatever has been granted. Draw so that the widget reads well with nothing to press.</li>
+<li>It may be up for hours. With widgets flat on the page its ground is see-through, so the backdrop shows behind it; with cards it has its card. Keep large bright areas that never change out of it, for the panel's sake.</li>
+</ul>
+<p>The <code>theme</code> from <code>wm.ready()</code> carries <code>ambient: true</code> there and no such key on a numbered page. Most widgets have no use for it. One that draws a backdrop of its own should leave it out there, as the Agents widget does where its ground is see-through: the page already has one behind everything.</p>
+<h3 id="topics">Topics</h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Topic</th><th scope="col">Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sessions</code></td><td>A list of agent sessions. Each has an opaque <code>id</code> (pass it unchanged to the panel), <code>agent</code> (<code>claude</code>, <code>codex</code>, <code>copilot</code>, <code>cursor</code>, or any other name), <code>project</code>, <code>cwd</code>, <code>model</code>, <code>state</code> (<code>running</code>, <code>waiting_permission</code>, <code>needs_input</code>, <code>idle</code>, <code>completed</code>), <code>state_since</code>, <code>last_active</code> (when an idle or completed session last worked, or null: null while it works, and for one only ever heard from at rest), <code>stale</code>, <code>interrupted</code> (true for a session put back after the app restarted while it was at work, until it is next heard from), <code>context_pct</code>, <code>context_history</code> (context use each time it moved a point or more, up to 60 figures), <code>cost_usd</code>, <code>lines_added</code>, <code>lines_removed</code>, <code>last_tool</code> (<code>{tool, summary}</code> or null), <code>current_tool</code> (<code>{tool, summary, since}</code> for the tool it is running now, or null), <code>helpers</code> (<code>[{tool, summary, since}]</code>, what each helper it handed work to is doing or has just done), <code>terminal</code> (<code>{program, tty, session}</code>, any of which may be missing, or null), <code>recent_tools</code> (the last eight lines of what the session did, oldest first: a tool it finished is <code>{kind: "tool", tool, summary, at}</code>, and what the owner decided on the panel is <code>{kind: "decision", outcome, tool, summary, answer, at}</code>, where <code>outcome</code> is <code>approved</code>, <code>denied</code> or <code>answered</code> and <code>answer</code> is the choice tapped for a question, otherwise null), <code>pending_action</code> (<code>{id, tool, summary, truncated, advisory, choices, created_at, expires_at, lapses_at}</code> or null; <code>advisory</code>, <code>choices</code> and <code>lapses_at</code> are as under <code>pending</code>), <code>started_at</code>, <code>updated_at</code>.</td></tr>
+<tr><td><code>pending</code></td><td>A list of requests waiting for a decision: <code>id</code>, <code>session_id</code>, <code>agent_id</code>, <code>tool</code>, <code>summary</code>, <code>truncated</code>, <code>can_approve</code>, <code>advisory</code>, <code>choices</code>, <code>created_at</code>, <code>expires_at</code>, <code>lapses_at</code>. <code>advisory</code> is true where nothing but the agent's own good behaviour makes it wait for the answer or obey it. <code>choices</code> is the answers a question came with, and empty for a request to approve. <code>lapses_at</code> is when the hold on the request runs out and it can no longer be answered here, for counting down to; it is null for an <code>advisory</code> request, whose agent is not held to any time.</td></tr>
+<tr><td><code>usage</code></td><td><code>{ raw, tokens }</code>. <code>raw.rate_limits</code> has <code>five_hour</code> and <code>seven_day</code>, each <code>{ used_percentage, resets_at }</code> (<code>resets_at</code> in Unix seconds). <code>tokens</code> is <code>{ day, estimate, agents: { claude: { input, output, cache_read, cache_creation, messages } } }</code>. Either may be null.</td></tr>
+<tr><td><code>activity</code></td><td>A list of <code>{ id, project, agent, segments }</code>, where each segment is <code>{ state, from, to }</code> and <code>to</code> is null for the one still open. Kept for a day after a session ends.</td></tr>
+<tr><td><code>display</code></td><td><code>{ brightness, contrast, sharpness, preset, power, max, presets }</code>, or null if the panel cannot be reached. <code>power</code> is <code>on</code>, <code>blank</code> or <code>standby</code>.</td></tr>
+<tr><td><code>clock</code></td><td><code>{ now }</code>, once a second. Use it to redraw anything that shows elapsed time.</td></tr>
+<tr><td><code>pages</code></td><td><code>{ pages: [{ id, name, widgets }], current }</code>. <code>widgets</code> is the ids of the widgets on that page, in the order they were placed, one for each time a widget is there; <code>current</code> is the place in the list of the page on show.</td></tr>
+<tr><td><code>status</code></td><td><code>{ online, offline_since }</code>: whether the panel can reach the app on the Mac, and, while it cannot, the time it stopped answering (otherwise null). While <code>online</code> is false every other topic holds what it last had, so a figure drawn from them is as old as <code>offline_since</code>.</td></tr>
+<tr><td><code>cards</code></td><td>Notes agents have put on the panel, newest first: <code>[{ id, agent, session_id, title, text, progress, created_at, updated_at, expires_at }]</code>.</td></tr>
+<tr><td><code>connections</code></td><td>What is known of each agent's connection: <code>{ claude, codex, copilot, cursor, other }</code>, each <code>{ installed, seen }</code>. <code>installed</code> is true when the agent's hooks are all in place, false when they are not, and null when that is not known (always for <code>other</code>, which is any agent that reports without an adapter of its own, and for every agent on a run that was not told). <code>seen</code> is true once anything has been heard from the agent since the app started, and stays true after its sessions have gone. Two separate facts: hooks in place with nothing seen may only mean no session has been opened yet.</td></tr>
+<tr><td><code>hidden</code></td><td>The sessions whose cards the owner has hidden and that are still away, oldest first: <code>[{ id, agent, project }]</code>. Empty when none are.</td></tr>
+<tr><td><code>tally</code></td><td>The last fourteen days, counted: <code>{ days: [{ day, held, outcomes, panel, elsewhere, sessions }] }</code>, oldest first, ending with today, and with a record for a day on which nothing happened. <code>day</code> is the local day as <code>YYYY-MM-DD</code>. <code>held</code> is how many requests were held for the owner. <code>outcomes</code> is <code>{ approved, denied, answered, answered_elsewhere, lapsed }</code>, counts of how they ended: the first three on the panel, <code>answered_elsewhere</code> at the keyboard or by the agent moving on while the request was still held, <code>lapsed</code> when the hold ran out unanswered. They can add up to less than <code>held</code>: a request still open, or one that ended with its session, is in none. <code>panel</code> and <code>elsewhere</code> are each <code>{ count, total_seconds, median_seconds }</code>, the time from a request being held to its being answered on the panel or elsewhere; the median is null when there were none, and for <code>elsewhere</code> the time is until the app learned of the answer, less the time the tool ran where Claude Code reports it, so at most what it took. <code>sessions</code> is <code>{ total, by_agent }</code>, the different sessions heard from that day and the same by agent name. Sent again when any figure changes and when the day does.</td></tr>
+<tr><td><code>system</code></td><td>The Mac's own figures, every two seconds while a widget that lists the topic is on a page: <code>{ cpu, cores, load, memory: { used_gb, total_gb, pressure, level }, disk: { free_gb, total_gb }, battery: { percent, charging, on_battery } or null, thermal, uptime_s, history: { cpu, memory } }</code>. Null until the first reading.</td></tr>
+<tr><td><code>git</code></td><td><code>{ repos: [{ folder, name, branch, ahead, behind, staged, unstaged, untracked, last: { subject, at }, pr }] }</code> for the folders the open Claude Code sessions are working in, every ten seconds while a widget lists the topic. <code>pr</code> (<code>{ number, title, state, draft, checks: { passing, failing, pending } }</code>) is null unless the owner has switched pull requests on in the menu.</td></tr>
+<tr><td><code>grid</code></td><td>The owner's actions for the action grid: <code>{ actions: [{ id, label, icon, colour, confirm, kind }], problem, running, last: { id, ok, message, at } }</code>. Never the commands themselves.</td></tr>
+<tr><td><code>shopify</code></td><td>The totals of each Shopify store the owner has connected, while a widget lists the topic: <code>{ stores: [{ domain, name, currency, timezone, fetched_at, problem, periods: { today, week, month } }] }</code>, with <code>stores</code> empty when none is connected. <code>problem</code> is null or <code>{ reason, short, owner }</code>: a sentence to show, the same in two or three words, and whether only the owner can put it right; the last figures stay while there is one. Each period is null until first fetched, then <code>{ sales, orders, sessions, conversion, average_order, series, sparks, products }</code>. The five figures are each <code>{ value, before }</code>, <code>before</code> being the same span just before, and either can be null (sessions can lag behind sales: show that it is not in yet, not a nought). <code>conversion</code> is a fraction. <code>series</code> is <code>{ kind, values, before, now, ticks }</code> for a chart of sales: by the hour for today, as a running total that stops at <code>now</code> (<code>{ at, value }</code>), and by the day for the last seven and thirty days. <code>sparks</code> has the same hours or days for the four smaller figures, and <code>products</code> the top three as <code>{ title, sales }</code>. Totals only: no order, customer or product detail. The exact shape is under Shopify figures in <code>docs/BUILD_PLAN.md</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A request's whole text (<code>pending_action.detail</code>, which can be an entire file) is given only to the built-in widgets; yours gets the <code>summary</code>.</p>
+<p>Times are ISO 8601 strings unless noted. Any field can be null; write for that.</p>
+<h3 id="actions">Actions</h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Action</th><th scope="col">Parameters</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>show_page</code></td><td><code>{ index }</code></td><td>Switches the panel to another page.</td></tr>
+<tr><td><code>edit_layout</code></td><td>none</td><td>Opens the layout editor.</td></tr>
+<tr><td><code>show_ambient</code></td><td>none</td><td>Shows the ambient page until a touch or an agent sends it away.</td></tr>
+<tr><td><code>remember</code></td><td><code>{ value }</code></td><td>Keeps a small value (up to 4,000 characters as JSON) with this widget's place in the layout. It comes back as <code>settings.remembered</code> the next time the widget is drawn. Refused for a widget that is not on a page, and while the layout editor is open.</td></tr>
+<tr><td><code>answer_pending</code></td><td><code>{ id, index }</code></td><td><strong>Guarded.</strong> Answers an agent's question with one of the choices it came with.</td></tr>
+<tr><td><code>dismiss_card</code></td><td><code>{ id }</code></td><td>Takes one of the agents' notes off the panel.</td></tr>
+<tr><td><code>hide_session</code></td><td><code>{ session_id }</code></td><td><strong>Guarded.</strong> Takes a session's card off the panel until the session next changes state or asks for something. Refused while the session has a request open.</td></tr>
+<tr><td><code>show_hidden</code></td><td><code>{ session_id }</code>, or nothing</td><td>Brings back a card that <code>hide_session</code> took away, or every such card when no session is named. Resolves with <code>{ shown }</code>, how many came back.</td></tr>
+<tr><td><code>end_session</code></td><td><code>{ session_id }</code></td><td><strong>Guarded.</strong> Stops a Claude Code session's own process. Refused for other agents, while a request is open, and when the process cannot be found for certain.</td></tr>
+<tr><td><code>run_action</code></td><td><code>{ id }</code></td><td><strong>Guarded.</strong> Runs one of the owner's own actions by its id. A widget can only choose among the actions the owner defined in <code>actions.json</code>; it cannot define one or pass a command.</td></tr>
+<tr><td><code>resolve_pending</code></td><td><code>{ id, behavior }</code>, <code>behavior</code> is <code>allow</code> or <code>deny</code></td><td><strong>Guarded.</strong> Answers an agent's request on the owner's behalf.</td></tr>
+<tr><td><code>play_effect</code></td><td><code>{ kind, rect, session }</code></td><td><strong>Built-in widgets only</strong>, and not in the list <code>widget validate</code> accepts. Asks the panel for the part of an effect that crosses the whole panel; see <a href="#effects">Effects</a>.</td></tr>
+<tr><td><code>open_terminal</code></td><td><code>{ session_id }</code></td><td><strong>Guarded.</strong></td></tr>
+<tr><td><code>set_display</code></td><td><code>{ brightness }</code> and/or <code>{ power }</code></td><td><strong>Guarded.</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>Guarded actions reach outside the panel. Listing one in the manifest is a request. It does nothing until the owner allows it for that widget under <strong>Widget Permissions</strong> in the menubar, and applies only to the verified copy that was granted permission. The panel scans for changes every two seconds and revokes permission before serving a changed copy, even while the editor is open. Do not ask for one unless the widget is for answering requests, and never offer Approve for a request the widget is not showing in full: require <code>can_approve</code>, check <code>truncated</code>, and check that the text fits. The bus always refuses approval of a truncated request.</p>
+<h2 id="looking-right">Looking right</h2>
+<p>Use the tokens. Nothing in a widget should name a colour, a font or a base size of its own.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Token</th><th scope="col">Use</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--wm-bg</code></td><td>Background, and text on the accent</td></tr>
+<tr><td><code>--wm-surface</code></td><td>A raised or selected area</td></tr>
+<tr><td><code>--wm-track</code></td><td>The empty part of a meter</td></tr>
+<tr><td><code>--wm-line</code></td><td>Dividers and quiet borders</td></tr>
+<tr><td><code>--wm-border</code></td><td>The outline of a secondary button</td></tr>
+<tr><td><code>--wm-dim</code></td><td>Tertiary text</td></tr>
+<tr><td><code>--wm-muted</code></td><td>Labels and secondary text</td></tr>
+<tr><td><code>--wm-fg</code></td><td>Primary text and meters</td></tr>
+<tr><td><code>--wm-accent</code></td><td>Needs you. Nothing else.</td></tr>
+<tr><td><code>--wm-font-text</code>, <code>--wm-font-label</code>, <code>--wm-font-mono</code></td><td>Text, upper-case labels, numbers and code</td></tr>
+</tbody>
+</table>
+</div>
+<p>Shared classes: <code>wm-label</code> (an upper-case label), <code>wm-mono</code> (tabular numbers), <code>wm-button</code> (a 112 px button; add <code>primary</code> for the filled one).</p>
+<p>Rules that keep a widget readable on this panel:</p>
+<ol>
+<li><strong>One thing, large.</strong> A widget answers one question. The answer is the biggest thing in it.</li>
+<li><strong>Nothing under 22 px</strong>, and labels at 24 to 26 px. Numbers that matter are 40 px and up.</li>
+<li><strong>The accent means "needs you".</strong> A calm panel has no colour on it at all. Do not use the accent for decoration, branding or emphasis.</li>
+<li><strong>Every control is at least 96 px in both directions as written</strong>, with at least 10 px between controls. A <code>wm-button</code> is drawn smaller under the finer looks, down to 64 px on the glass and no further.</li>
+<li><strong>Tabular numbers</strong> wherever a number can change, so nothing shifts as it counts.</li>
+<li><strong>No scrolling and no overflow.</strong> Decide what to drop when there is too much: cut the list and say how many more there are.</li>
+<li><strong>Design every size you list.</strong> A widget at 2 × 2 is not the 4 × 4 one shrunk.</li>
+<li><strong>Draw from the data, not from a timer.</strong> Redraw when a topic changes; use <code>clock</code> only for elapsed time.</li>
+<li><strong>Whole pixels.</strong> Avoid transforms and fractional sizes on text; they blur on this panel.</li>
+</ol>
+<h2 id="example-a-count">Example: a count</h2>
+<p>How many agents are waiting for you, as one number. No actions, no network.</p>
+<p><code>manifest.json</code></p>
+<pre tabindex="0"><code class="language-json">{
+  "id": "waiting-count",
+  "name": "Waiting",
+  "version": "1.0.0",
+  "sizes": [[2, 2], [2, 4]],
+  "data": ["sessions"],
+  "actions": [],
+  "network": [],
+  "settings": []
+}</code></pre>
+<p><code>index.html</code></p>
+<pre tabindex="0"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Waiting&lt;/title&gt;
+&lt;link rel="stylesheet" href="/web/tokens.css"&gt;
+&lt;style&gt;
+  #root { position: absolute; inset: 0; box-sizing: border-box; border: 1px solid var(--wm-line); border-radius: var(--wm-radius);
+          padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  #root.asking { border: 2px solid var(--wm-accent); }
+  #count { font-size: 150px; font-weight: 500; line-height: 1; }
+  .asking #count, .asking .wm-label { color: var(--wm-accent); }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id="root"&gt;
+  &lt;span class="wm-label"&gt;Waiting for you&lt;/span&gt;
+  &lt;span id="count" class="wm-mono"&gt;0&lt;/span&gt;
+&lt;/div&gt;
+&lt;script src="/web/sdk/wm.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+(async () =&gt; {
+  await wm.ready();
+  wm.subscribe("sessions", (sessions) =&gt; {
+    const waiting = sessions.filter((s) =&gt; s.state === "waiting_permission" || s.state === "needs_input").length;
+    document.getElementById("count").textContent = String(waiting);
+    document.getElementById("root").classList.toggle("asking", waiting &gt; 0);
+  });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>What to notice: the border and the number turn amber only when something is waiting, the number is the whole widget, and both listed sizes work because the layout is a label at the top and a number at the bottom.</p>
+<h2 id="example-a-setting-a-list-and-an-action">Example: a setting, a list and an action</h2>
+<p>The sessions using the most context, with a threshold the owner sets, and a tap that jumps to the Agents page.</p>
+<p><code>manifest.json</code></p>
+<pre tabindex="0"><code class="language-json">{
+  "id": "context-watch",
+  "name": "Context Watch",
+  "version": "1.0.0",
+  "sizes": [[3, 2], [3, 4], [4, 4]],
+  "data": ["sessions"],
+  "actions": ["show_page"],
+  "network": [],
+  "settings": [
+    { "key": "threshold", "type": "slider", "label": "Warn above", "min": 50, "max": 95, "step": 5, "default": 80 }
+  ]
+}</code></pre>
+<p><code>index.html</code></p>
+<pre tabindex="0"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Context Watch&lt;/title&gt;
+&lt;link rel="stylesheet" href="/web/tokens.css"&gt;
+&lt;style&gt;
+  #root { position: absolute; inset: 0; box-sizing: border-box; border: 1px solid var(--wm-line); border-radius: var(--wm-radius);
+          padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 14px; }
+  .name { font-size: 30px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pct { font-size: 34px; text-align: right; }
+  .meter { grid-column: 1 / -1; height: 10px; background: var(--wm-track); }
+  .meter div { height: 100%; background: var(--wm-fg); }
+  .over .pct { color: var(--wm-accent); }
+  .over .meter div { background: var(--wm-accent); }
+  button#go { height: 96px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id="root"&gt;&lt;/div&gt;
+&lt;script src="/web/sdk/wm.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+(async () =&gt; {
+  const root = document.getElementById("root");
+  const { size, settings } = await wm.ready();
+  let rows = size.rows, threshold = settings.threshold, sessions = [];
+
+  function render() {
+    const label = document.createElement("span");
+    label.className = "wm-label";
+    label.textContent = "Context";
+    const list = document.createElement("div");
+    list.className = "rows";
+    const known = sessions.filter((s) =&gt; typeof s.context_pct === "number").sort((a, b) =&gt; b.context_pct - a.context_pct);
+    // Two fit a two-row widget, four a four-row one, with room left for the button.
+    for (const s of known.slice(0, rows &gt;= 4 ? 4 : 1)) {
+      const row = document.createElement("div");
+      row.className = "row" + (s.context_pct &gt;= threshold ? " over" : "");
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = s.project || s.id;
+      const pct = document.createElement("span");
+      pct.className = "pct wm-mono";
+      pct.textContent = Math.round(s.context_pct) + "%";
+      const meter = document.createElement("div");
+      meter.className = "meter";
+      const fill = document.createElement("div");
+      fill.style.width = Math.min(100, s.context_pct) + "%";
+      meter.append(fill);
+      row.append(name, pct, meter);
+      list.append(row);
+    }
+    const go = document.createElement("button");
+    go.id = "go";
+    go.type = "button";
+    go.className = "wm-button";
+    go.textContent = known.length &gt; list.children.length ? `All ${known.length}` : "Agents";
+    go.addEventListener("click", () =&gt; wm.action("show_page", { index: 0 }).catch(() =&gt; {}));
+    root.replaceChildren(label, list, go);
+  }
+
+  wm.subscribe("sessions", (value) =&gt; { sessions = value || []; render(); });
+  wm.onSettings((next) =&gt; { threshold = next.threshold; render(); });
+  wm.onResize((next) =&gt; { rows = next.rows; render(); });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>What to notice: the row count depends on the size and the button says how many were left out; amber appears only above the owner's threshold; text is set with <code>textContent</code>, never by building HTML from data, because project names come from outside; <code>context_pct</code> can be null and those sessions are skipped; and the action is one that needs no permission.</p>
+<h2 id="checklist">Checklist</h2>
+<ul>
+<li><code>Wingmirror widget validate</code> reports no errors.</li>
+<li>It looks right at every size in <code>sizes</code>, with no sessions, one session, and more sessions than fit.</li>
+<li>Nothing is smaller than 22 px and every control is at least 96 px as written (64 px on the glass under the finest look).</li>
+<li>The accent appears only when something needs the owner.</li>
+<li>No file is loaded from another site, and <code>network</code> lists only what is used.</li>
+<li>No guarded action unless answering requests is the widget's purpose.</li>
+<li>Anything that moves by itself (a timer, a frame loop, the shared backdrop) rests while <code>wm.seen()</code> is false and starts again from <code>wm.onSeen</code>.</li>
+</ul>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/licence/" rel="prev"><span class="label">Previous</span>Licence</a>
+<a class="next" href="/docs/integrations/" rel="next"><span class="label">Next</span>Connecting coding agents</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

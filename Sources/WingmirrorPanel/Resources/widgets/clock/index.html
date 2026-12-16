@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clock</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  #time { font-size: 150px; font-weight: 500; line-height: 1; }
+  #date { font-size: 28px; }
+  .low #date { display: none; }
+  .low #time { font-size: 96px; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"] #time { color: var(--gh-gold-hi); text-shadow: 0 3px 0 #000, 0 0 28px rgba(242, 193, 78, 0.25); }
+</style>
+</head>
+<body>
+<div id="root">
+  <time id="time" class="wm-mono"></time>
+  <span id="date" class="wm-label"></span>
+</div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const { size, settings } = await wm.ready();
+  let seconds = settings.seconds === true;
+  const two = (n) => String(n).padStart(2, "0");
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function show() {
+    const now = new Date();
+    document.getElementById("time").textContent = `${two(now.getHours())}:${two(now.getMinutes())}${seconds ? ":" + two(now.getSeconds()) : ""}`;
+    document.getElementById("date").textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+  }
+  // The time is as large as the room allows, whatever the size and the type setting: eight
+  // characters need more width than five, and a widget one row high has no room for the date.
+  function fit(next) {
+    const low = next.height < 220;
+    const tall = low ? next.height * 0.74 : (next.height - 90) * 0.85;
+    const wide = (next.width - 40) / (seconds ? 5.2 : 3.3);
+    document.getElementById("root").className = low ? "low" : "";
+    document.getElementById("time").style.fontSize = Math.max(28, Math.floor(Math.min(150, tall, wide))) + "px";
+  }
+  fit(size);
+  show();
+  wm.subscribe("clock", show);
+  wm.onResize(fit);
+  wm.onSettings((next) => { seconds = next.seconds === true; show(); });
+})();
+</script>
+</body>
+</html>

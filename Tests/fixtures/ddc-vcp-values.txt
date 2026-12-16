@@ -1,0 +1,22 @@
+# VCP values read from the Edge over DDC/CI, 16 Nov 2026, with tools/ddc-probe.swift (code: current / maximum)
+0x02: 1 / 2
+0x04: 0 / 1
+0x10: 95 / 100
+0x12: 50 / 100
+0x14: 11 / 11
+0x16: 151 / 255
+0x18: 127 / 255
+0x1A: 139 / 255
+0x52: 139 / 255   (suspect: identical to 0x1A, which was read immediately before it)
+0x60: 15 / 3
+0x87: 2 / 4
+0xAC: 50600 / 0
+0xAE: 6020 / 65535
+0xB2: 1 / 1
+0xB6: 3 / 5
+0xC6: 90 / 255
+0xC8: 9 / 0
+0xCA: 1 / 2
+0xCC: 2 / 13
+0xD6: 1 / 5
+0xDF: 514 / 65535

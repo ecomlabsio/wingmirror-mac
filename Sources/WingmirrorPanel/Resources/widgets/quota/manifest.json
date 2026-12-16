@@ -1,0 +1,17 @@
+{
+  "id": "quota",
+  "name": "Quota",
+  "description": "Five-hour and weekly quota",
+  "version": "1.0.0",
+  "sizes": [
+    [3, 4],
+    [4, 4],
+    [4, 2],
+    [6, 2]
+  ],
+  "min_size": [3, 2],
+  "data": ["usage", "clock"],
+  "actions": [],
+  "network": [],
+  "settings": []
+}

@@ -1,0 +1,140 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": {
+    "columns": [
+     {
+      "name": "day",
+      "dataType": "DAY_TIMESTAMP",
+      "displayName": "Day"
+     },
+     {
+      "name": "total_sales",
+      "dataType": "MONEY",
+      "displayName": "Total sales"
+     },
+     {
+      "name": "orders",
+      "dataType": "INTEGER",
+      "displayName": "Orders"
+     },
+     {
+      "name": "average_order_value",
+      "dataType": "MONEY",
+      "displayName": "Average order value"
+     },
+     {
+      "name": "comparison_day__previous_period",
+      "dataType": "DAY_TIMESTAMP",
+      "displayName": "Day (previous_period)"
+     },
+     {
+      "name": "comparison_total_sales__previous_period",
+      "dataType": "MONEY",
+      "displayName": "Total sales (previous_period)"
+     },
+     {
+      "name": "comparison_orders__previous_period",
+      "dataType": "INTEGER",
+      "displayName": "Orders (previous_period)"
+     },
+     {
+      "name": "comparison_average_order_value__previous_period",
+      "dataType": "MONEY",
+      "displayName": "Average order value (previous_period)"
+     }
+    ],
+    "rows": [
+     {
+      "day": "2026-11-21",
+      "total_sales": "3798.1",
+      "orders": "35",
+      "average_order_value": "108.52",
+      "comparison_day__previous_period": "2026-11-14",
+      "comparison_total_sales__previous_period": "4330.14",
+      "comparison_orders__previous_period": "42",
+      "comparison_average_order_value__previous_period": "103.1"
+     },
+     {
+      "day": "2026-11-22",
+      "total_sales": "4953.3",
+      "orders": "45",
+      "average_order_value": "110.07",
+      "comparison_day__previous_period": "2026-11-15",
+      "comparison_total_sales__previous_period": "3994.8",
+      "comparison_orders__previous_period": "38",
+      "comparison_average_order_value__previous_period": "105.13"
+     },
+     {
+      "day": "2026-11-23",
+      "total_sales": "3183.53",
+      "orders": "29",
+      "average_order_value": "109.78",
+      "comparison_day__previous_period": "2026-11-16",
+      "comparison_total_sales__previous_period": "3300.1",
+      "comparison_orders__previous_period": "32",
+      "comparison_average_order_value__previous_period": "103.13"
+     },
+     {
+      "day": "2026-11-24",
+      "total_sales": "4074.28",
+      "orders": "37",
+      "average_order_value": "110.12",
+      "comparison_day__previous_period": "2026-11-17",
+      "comparison_total_sales__previous_period": "2540.74",
+      "comparison_orders__previous_period": "24",
+      "comparison_average_order_value__previous_period": "105.86"
+     },
+     {
+      "day": "2026-11-25",
+      "total_sales": "3048.08",
+      "orders": "28",
+      "average_order_value": "108.86",
+      "comparison_day__previous_period": "2026-11-18",
+      "comparison_total_sales__previous_period": "3240.27",
+      "comparison_orders__previous_period": "31",
+      "comparison_average_order_value__previous_period": "104.52"
+     },
+     {
+      "day": "2026-11-26",
+      "total_sales": "3212.46",
+      "orders": "30",
+      "average_order_value": "107.08",
+      "comparison_day__previous_period": "2026-11-19",
+      "comparison_total_sales__previous_period": "3702.66",
+      "comparison_orders__previous_period": "36",
+      "comparison_average_order_value__previous_period": "102.85"
+     },
+     {
+      "day": "2026-11-27",
+      "total_sales": "4210.4",
+      "orders": "37",
+      "average_order_value": "113.79",
+      "comparison_day__previous_period": "2026-11-20",
+      "comparison_total_sales__previous_period": "3432.96",
+      "comparison_orders__previous_period": "33",
+      "comparison_average_order_value__previous_period": "104.03"
+     }
+    ]
+   },
+   "parseErrors": []
+  }
+ },
+ "extensions": {
+  "shopifyqlCost": {
+   "requestedQueryCost": 5,
+   "maximumAvailable": 1000,
+   "currentlyAvailable": 962,
+   "windowResetAt": "2026-11-27T15:21:00+00:00"
+  },
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Activity</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; padding: 24px 32px; display: flex; flex-direction: column; border-left: 1px solid var(--wm-line); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  header > .wm-label { color: var(--wm-fg); }
+  .key { display: flex; align-items: center; gap: 12px; }
+  .key i { display: block; width: 18px; height: 18px; background: var(--wm-accent); }
+  .key .wm-label { font-size: 22px; }
+  .rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 12px; }
+  .line { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 16px; }
+  .name { font-size: 28px; font-weight: 600; color: var(--wm-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { position: relative; height: 24px; background: var(--wm-track); overflow: hidden; border-radius: 3px; }
+  .bar span { position: absolute; top: 0; bottom: 0; min-width: 2px; }
+  .bar .running { background: var(--wm-fg); }
+  .bar .idle, .bar .completed { background: var(--wm-border); }
+  .bar .asked { background: var(--wm-accent); min-width: 8px; z-index: 1; }
+  .axis { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; margin-top: 10px; }
+  .ticks { position: relative; height: 26px; }
+  .ticks span { position: absolute; top: 0; transform: translateX(-50%); font-size: 22px; color: var(--wm-muted); line-height: 1; }
+  .ticks span.now { transform: translateX(-100%); color: var(--wm-fg); }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+  .more { font-size: 22px; color: var(--wm-dim); }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"][data-surface="cards"] #root { border-left-color: transparent; }
+  [data-theme="guildhall"][data-surface="flat"] #root { border-image: var(--gh-rule-down) 1; }
+  [data-theme="guildhall"] .bar { background: var(--gh-trough); box-shadow: var(--gh-trough-rim); }
+  [data-theme="guildhall"] .bar .running { background: var(--gh-fill-pale); }
+  [data-theme="guildhall"] .bar .idle, [data-theme="guildhall"] .bar .completed { background: var(--gh-fill-dull); }
+  [data-theme="guildhall"] .bar .asked { background: var(--gh-fill-gold); }
+  [data-theme="guildhall"] .key i { background: var(--gh-fill-gold); box-shadow: 0 0 0 1px #0B0805, 0 0 0 2px var(--gh-gold-lo); }
+  [data-theme="guildhall"] .name { color: var(--wm-fg); }
+  [data-theme="guildhall"] header > .wm-label { background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  let { size, theme } = await wm.ready();
+  // A theme may have a turn of phrase of its own: the plain words on the left, the theme's on the right.
+  const WORDS = theme && theme.wording && theme.id === "guildhall" ? { "needed you": "awaited your word", "Nothing yet today": "No deeds yet today" } : {};
+  const say = (words) => WORDS[words] || words;
+  let activity = [];
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val; else if (key === "text") node.textContent = val; else node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+  const two = (n) => String(n).padStart(2, "0");
+  const ASKED = ["waiting_permission", "needs_input"];
+
+  // The timeline starts at 06:00 once the day is under way, at midnight before that, and is
+  // pulled later if nothing happened until well after: an empty morning is not worth the width.
+  function window_() {
+    const now = Date.now();
+    const start = new Date(now);
+    start.setHours(new Date(now).getHours() >= 7 ? 6 : 0, 0, 0, 0);
+    let from = start.getTime();
+    const first = Math.min(...activity.flatMap((s) => s.segments.map((g) => Date.parse(g.from))), now);
+    if (first > from) from = Math.max(from, Math.floor((first - 15 * 60000) / 3600000) * 3600000);
+    if (now - from < 3600000) from = now - 3600000;
+    return { from, now };
+  }
+
+  function render() {
+    const { from, now } = window_();
+    const span = now - from;
+    const position = (time) => `${(Math.max(0, Math.min(span, time - from)) / span) * 100}%`;
+    const width = (a, b) => `${(Math.max(0, Math.min(now, b) - Math.max(from, a)) / span) * 100}%`;
+    const start = new Date(from);
+    const head = el("header", {}, el("span", { class: "wm-label", text: `Activity · since ${two(start.getHours())}:${two(start.getMinutes())}` }),
+      el("div", { class: "key" }, el("i", {}), el("span", { class: "wm-label", text: say("needed you") })));
+
+    // Most recently active first; as many rows as the height allows.
+    const visible = activity.filter((s) => s.segments.some((g) => (g.to ? Date.parse(g.to) : now) > from))
+      .sort((a, b) => Date.parse(b.segments[b.segments.length - 1].from) - Date.parse(a.segments[a.segments.length - 1].from));
+    if (visible.length === 0) {
+      root.replaceChildren(head, el("div", { class: "none" }, el("span", { class: "wm-label", text: say("Nothing yet today") })));
+      return;
+    }
+    const room = Math.max(1, Math.floor((size.height - 150) / 62));
+    const shown = visible.slice(0, room);
+    const lines = shown.map((session) => {
+      const bar = el("div", { class: "bar", role: "img", "aria-label": `${session.project || session.id} activity` });
+      for (const segment of session.segments) {
+        const a = Date.parse(segment.from), b = segment.to ? Date.parse(segment.to) : now;
+        if (b <= from) continue;
+        // A request lasting a few seconds still needs a visible mark against the right edge.
+        const asked = ASKED.includes(segment.state);
+        const left = asked ? `min(${position(a)}, calc(100% - 8px))` : position(a);
+        bar.append(el("span", { class: asked ? "asked" : segment.state, style: `left:${left};width:${width(a, b)}` }));
+      }
+      return el("div", { class: "line" }, el("span", { class: "name", text: session.project || session.id }), bar);
+    });
+
+    // Hour marks: about six across, on whole hours.
+    const hours = span / 3600000;
+    const step = hours <= 3 ? 0.5 : hours <= 6 ? 1 : hours <= 12 ? 2 : hours <= 18 ? 3 : 4;
+    const ticks = el("div", { class: "ticks wm-mono" });
+    for (let t = Math.ceil(from / (step * 3600000)) * step * 3600000; t < now - span * 0.06; t += step * 3600000) {
+      const at = new Date(t);
+      ticks.append(el("span", { style: `left:${position(t)}`, text: at.getMinutes() ? `${two(at.getHours())}:${two(at.getMinutes())}` : two(at.getHours()) }));
+    }
+    ticks.append(el("span", { class: "now", style: "left:100%", text: "now" }));
+    const extra = visible.length > shown.length ? el("span", { class: "more wm-mono", text: `+${visible.length - shown.length} more` }) : el("span", {});
+    root.replaceChildren(head, el("div", { class: "rows" }, ...lines), el("div", { class: "axis" }, extra, ticks));
+    // Half-hour labels are wider. Reserve the current time first, then fit the ticks
+    // from right to left in the rendered type, including any zoom the owner chose.
+    let edge = Infinity;
+    for (const tick of Array.from(ticks.children).reverse()) {
+      const bounds = tick.getBoundingClientRect();
+      if (bounds.right > edge) tick.hidden = true;
+      else edge = bounds.left - 14;
+    }
+  }
+
+  wm.subscribe("activity", (value) => { activity = value || []; render(); });
+  let beat = 0;
+  wm.subscribe("clock", () => { if (++beat % 15 === 0) render(); });
+  wm.onResize((next) => { size = next; render(); });
+})();
+</script>
+</body>
+</html>

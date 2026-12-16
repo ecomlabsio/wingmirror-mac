@@ -1,0 +1,16 @@
+{
+  "http hook": {
+    "accept": "application/json, text/plain, */*",
+    "accept-encoding": "gzip, compress, deflate, br",
+    "connection": "keep-alive",
+    "content-type": "application/json",
+    "host": "127.0.0.1:7317",
+    "user-agent": "axios/1.15.2"
+  },
+  "status line script": {
+    "accept": "*/*",
+    "content-type": "application/json",
+    "host": "127.0.0.1:7317",
+    "user-agent": "curl/8.7.1"
+  }
+}

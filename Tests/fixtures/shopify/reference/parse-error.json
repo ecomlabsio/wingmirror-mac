@@ -1,0 +1,21 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": null,
+   "parseErrors": [
+    "Syntax error at 'SHOE': expected SHOW."
+   ]
+  }
+ },
+ "extensions": {
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

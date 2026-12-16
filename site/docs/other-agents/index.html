@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other agents · Wingmirror docs</title>
+<meta name="description" content="The HTTP addresses for sessions, permission requests, cards and questions, and the MCP server for agents that call tools.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/other-agents/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/other-agents/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Other agents · Wingmirror docs">
+<meta property="og:description" content="The HTTP addresses for sessions, permission requests, cards and questions, and the MCP server for agents that call tools.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Other agents</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/" aria-current="page">Other agents</a>
+<ul>
+<li><a href="#sessions-and-permission-requests">Sessions and permission requests</a>
+</li>
+<li><a href="#cards-and-questions">Cards and questions</a>
+</li>
+<li><a href="#for-agents-that-call-tools-mcp">For agents that call tools (MCP)</a>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/" aria-current="page">Other agents</a>
+<ul>
+<li><a href="#sessions-and-permission-requests">Sessions and permission requests</a>
+</li>
+<li><a href="#cards-and-questions">Cards and questions</a>
+</li>
+<li><a href="#for-agents-that-call-tools-mcp">For agents that call tools (MCP)</a>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
+<article class="doc">
+<h1 id="top">Other agents</h1>
+<p><a href="/docs/integrations/">docs/integrations.md</a> has worked examples for Gemini CLI, OpenCode and Grok Build, none of them tried against a real install.</p>
+<p>Anything that can make an HTTP request can put a session on the panel, ask for a decision, post a note or ask a question. None of this needs setting up in the app. The four addresses:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Request</th><th scope="col">Body</th><th scope="col">Answer</th></tr>
+</thead>
+<tbody>
+<tr><td><code>POST /hooks/agent/&lt;name&gt;</code></td><td><code>session_id</code> (required), and any of <code>state</code>, <code>cwd</code>, <code>model</code>, <code>context_pct</code>, <code>activity</code> (what it is doing this moment, up to 120 characters, shown on the card while it is running; an empty string clears it), <code>reports_end</code> (<code>true</code> if the agent will say when the session ends, so its silences are not taken for its going). A field left out keeps its last value. <code>"ended": true</code> removes the session.</td><td><code>204</code>, or <code>400</code> with the reason</td></tr>
+<tr><td><code>POST /hooks/agent/&lt;name&gt;/permission</code></td><td><code>session_id</code> (required), <code>tool</code>, <code>summary</code> (the text to show and to read before approving), <code>cwd</code>, <code>hold_seconds</code></td><td>Held open until someone taps: <code>200 {"behavior":"allow"}</code> or <code>{"behavior":"deny"}</code>. <code>200</code> with an empty body if nobody decided in time.</td></tr>
+<tr><td><code>POST /hooks/agent/&lt;name&gt;/card</code></td><td><code>title</code> (required, up to 80 characters), and any of <code>text</code> (up to 400), <code>progress</code> (0 to 100), <code>id</code> (to change a card posted before: letters, digits, dots, hyphens and underscores, up to 64), <code>ttl_seconds</code> (5 to 86400; 900 if left out), <code>session_id</code>. <code>{"id": "...", "remove": true}</code> takes a card away.</td><td><code>200 {"id": "..."}</code>; <code>400</code> or <code>429</code> with <code>{"error": "..."}</code></td></tr>
+<tr><td><code>POST /hooks/agent/&lt;name&gt;/ask</code></td><td><code>question</code> (required, up to 300 characters), <code>choices</code> (two to four different answers, each up to 40 characters), and any of <code>hold_seconds</code> (590 at most; 300 if left out), <code>session_id</code>, <code>cwd</code></td><td>Held open until an answer is tapped: <code>200 {"choice": "&lt;the answer&gt;", "index": &lt;its place, from 0&gt;}</code>, or <code>200</code> with an empty body if nobody answered; <code>409</code> if that session already has a question open</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>&lt;name&gt;</code> is the agent's name as the card shows it: lower-case letters, digits and hyphens, up to 32 characters. <code>state</code> is <code>running</code>, <code>waiting_permission</code>, <code>needs_input</code>, <code>idle</code> or <code>completed</code>. The project name on the card is the last part of <code>cwd</code>.</p>
+<p>Choose a stable <code>session_id</code> within each agent and keep sending that original value. Different agents may reuse a local ID. The panel gives each session an opaque ID. A widget should pass that returned ID unchanged to panel actions.</p>
+<h2 id="sessions-and-permission-requests">Sessions and permission requests</h2>
+<p>Report a session:</p>
+<pre tabindex="0"><code>curl -s -H 'Content-Type: application/json' \
+  -d '{"session_id":"abc","cwd":"'"$PWD"'","model":"my-model","state":"running"}' \
+  http://127.0.0.1:7317/hooks/agent/my-agent</code></pre>
+<p>A card for "my-agent" appears on the Agents widget. A running or idle session that sends nothing for two minutes is dimmed and its card reads "Quiet" with how long it has been, and after ten it is taken off the panel, so report at least that often. A session that is waiting for you is kept however quiet it is.</p>
+<p>Ask and wait:</p>
+<pre tabindex="0"><code>curl -s -H 'Content-Type: application/json' \
+  -d '{"session_id":"abc","tool":"Bash","summary":"rm -rf build/","hold_seconds":120}' \
+  http://127.0.0.1:7317/hooks/agent/my-agent/permission</code></pre>
+<p>The card turns to the accent colour with Approve and Deny, and the <code>curl</code> returns when one is tapped. Its badge reads <strong>Advisory approval</strong>: nothing but the agent's own good behaviour makes it wait for the answer or obey it, unlike a request that comes through Claude Code's or Codex's hooks, so keep the agent's own permission settings as the real guard. The request is held for <code>hold_seconds</code>, 590 at most and by default. An empty answer is not a refusal: it means nobody decided, and the agent should fall back to asking its own way. The session's card goes on reading "Needs approval" until the agent reports another state. A <code>summary</code> over 20,000 characters is cut, and can then be denied from the panel but not approved.</p>
+<h2 id="cards-and-questions">Cards and questions</h2>
+<p>Neither needs a session to have been reported first.</p>
+<pre tabindex="0"><code>curl -s -H 'Content-Type: application/json' \
+  -d '{"id":"deploy","title":"Deploying storefront","text":"Uploading assets.","progress":40}' \
+  http://127.0.0.1:7317/hooks/agent/deployer/card
+
+curl -s -H 'Content-Type: application/json' \
+  -d '{"question":"Which environment first?","choices":["Staging","Production","Stop here"],"hold_seconds":120}' \
+  http://127.0.0.1:7317/hooks/agent/deployer/ask</code></pre>
+<p>Cards show in the Messages widget, which you add to a page from the layout editor; without it on a page they are not shown anywhere. Each can be dismissed with a tap, and leaves by itself when its time is up. A question shows on the Agents widget as a card of its own; see <a href="/docs/approving/#questions-from-agents">Questions from agents</a>. An agent sends words and a number and nothing more: it cannot say what a button does, and an answer goes only to the request that asked. One agent may post 60 cards a minute and keeps 20 at most.</p>
+<h2 id="for-agents-that-call-tools-mcp">For agents that call tools (MCP)</h2>
+<p>The app is also a Model Context Protocol server, so an agent that can call tools gets cards and questions without any scripting. To set it up for Claude Code:</p>
+<ol>
+<li>Choose <strong>Copy MCP Setup Command</strong>, under <strong>Claude Code</strong> in the menu. The line is shown only when Wingmirror is running as an app, since the command names the app's own program.</li>
+<li>A message says "Setup command copied". Paste the command into a terminal.</li>
+</ol>
+<p>For the default source build, the equivalent command in Terminal is shown below.</p>
+<pre tabindex="0"><code>claude mcp add --scope user wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<p>If you installed elsewhere, use the command copied from the menu. It includes the full path to the running app.</p>
+<p>Any other MCP client can be pointed at the same program with the one argument <code>mcp</code>. To undo it, remove the <code>wingmirror</code> server from the client, in the way that client provides.</p>
+<p>The three tools:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Tool</th><th scope="col">Arguments</th><th scope="col">What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>show_card</code></td><td><code>title</code> (required), <code>text</code>, <code>progress</code> (0 to 100), <code>id</code> (to change a card shown before), <code>minutes</code> (1 to 1440; 15 if left out)</td><td>Puts a note on the panel or changes one, and returns its id</td></tr>
+<tr><td><code>remove_card</code></td><td><code>id</code> (required)</td><td>Takes a note away before its time is up</td></tr>
+<tr><td><code>ask_owner</code></td><td><code>question</code> and <code>choices</code> (both required; two to four answers), <code>wait_seconds</code> (1 to 590; 300 if left out)</td><td>Asks a question on the panel and waits for a tap. With no tap in time the result says there was no answer, which is not a refusal.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The server speaks the 2025-11-25 revision of the protocol (and answers a client that asks for 2025-06-18 or 2024-11-05) over standard input and output, and each tool call is one request to the app on this Mac. On the panel the agent is named after the client, as the client gives its name, or <code>mcp</code> if it gives none; set <code>WINGMIRROR_AGENT</code> in the server's environment to choose the name yourself. <code>ask_owner</code> is for decisions worth interrupting you for; it is not a way round permission prompts, which already come to the panel, and an answer to it permits nothing.</p>
+<p>This has not yet been tried with a real client.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/cursor/" rel="prev"><span class="label">Previous</span>Cursor</a>
+<a class="next" href="/docs/arranging-the-panel/" rel="next"><span class="label">Next</span>Arranging the panel</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

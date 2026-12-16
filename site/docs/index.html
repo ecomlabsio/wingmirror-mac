@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wingmirror docs</title>
+<meta name="description" content="The Wingmirror manual: installing it, connecting each coding agent, arranging the panel, approving and answering, writing a widget, troubleshooting, and what is known to work.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Wingmirror docs">
+<meta property="og:description" content="The Wingmirror manual: installing it, connecting each coding agent, arranging the panel, approving and answering, writing a widget, troubleshooting, and what is known to work.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<script src="/docs/search.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="page">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> All pages</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/" aria-current="page">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/" aria-current="page">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<div class="doc-index">
+<p class="label">Wingmirror</p>
+<h1 id="top">Docs</h1>
+<p class="lede">Choose a task, search the manual or browse the guides below.</p>
+<nav class="doc-shortcuts" aria-label="Common tasks">
+<a href="/docs/overview/#quick-start">Start here</a>
+<a href="/docs/install/#from-source">Install the app</a>
+<a href="/docs/troubleshooting/#sessions-that-are-missing-or-incomplete">Find a missing session</a>
+<a href="/docs/shopify/#connecting-a-store">Connect Shopify</a>
+<a href="/docs/files/#updating">Update Wingmirror</a>
+</nav>
+<div class="doc-search" role="search" hidden>
+<label for="topic">Find a topic</label>
+<input type="search" id="topic" placeholder="Search the manual" autocomplete="off">
+<p role="status"></p><ul hidden></ul></div>
+<h2>Start</h2>
+<ul class="docs">
+<li><a href="/docs/overview/">
+<span class="title">Overview</span>
+<span class="about">What the panel shows: the agents page, approvals, the usage page, the look, the ambient page, widgets and pages, the System and Git widgets and the action grid, a Shopify store, touch and locking.</span>
+</a></li>
+<li><a href="/docs/install/">
+<span class="title">Install and set up</span>
+<span class="about">Build Wingmirror from source, open Setup and connect your first agent.</span>
+</a></li>
+</ul>
+<h2>Agents</h2>
+<ul class="docs">
+<li><a href="/docs/claude-code/">
+<span class="title">Claude Code</span>
+<span class="about">What connecting adds to Claude Code's settings file, and how to update the connection or take it out.</span>
+</a></li>
+<li><a href="/docs/codex/">
+<span class="title">Codex</span>
+<span class="about">Connecting, trusting the hooks in Codex, what a Codex card shows, updating and disconnecting.</span>
+</a></li>
+<li><a href="/docs/github-copilot/">
+<span class="title">GitHub Copilot</span>
+<span class="about">What is written, what a Copilot card shows, updating and disconnecting.</span>
+</a></li>
+<li><a href="/docs/cursor/">
+<span class="title">Cursor</span>
+<span class="about">What is written, what a Cursor card shows, updating and disconnecting.</span>
+</a></li>
+<li><a href="/docs/other-agents/">
+<span class="title">Other agents</span>
+<span class="about">The HTTP addresses for sessions, permission requests, cards and questions, and the MCP server for agents that call tools.</span>
+</a></li>
+</ul>
+<h2>The panel</h2>
+<ul class="docs">
+<li><a href="/docs/arranging-the-panel/">
+<span class="title">Arranging the panel</span>
+<span class="about">The settings area, the built-in widgets, Look, Display and Pages, your logo, your own agent icons, and moving a layout to another Mac.</span>
+</a></li>
+<li><a href="/docs/action-grid/">
+<span class="title">The action grid</span>
+<span class="about">A set of buttons you define in a file on the Mac. Each opens a file, folder, app or web address, runs a shortcut from the Shortcuts app, or runs a command.</span>
+</a></li>
+<li><a href="/docs/pull-requests/">
+<span class="title">Pull requests in the Git widget</span>
+<span class="about">The Git widget works without any setup. Pull requests are off by default, because showing them means asking GitHub.</span>
+</a></li>
+<li><a href="/docs/shopify/">
+<span class="title">Shopify</span>
+<span class="about">A store's sales on the panel: what the widget shows, connecting a store with a token or with an app's client ID and secret, what is read and what is not, and how often it asks.</span>
+</a></li>
+<li><a href="/docs/panel-control/">
+<span class="title">Panel control and rules</span>
+<span class="about">Brightness, blank, sleep and wake, the two rules that dim and wake the panel, and sleeping on a schedule or after idle time.</span>
+</a></li>
+<li><a href="/docs/approving/">
+<span class="title">Approving and answering</span>
+<span class="about">Approve, Deny and Terminal, the reader, reading every edit first, questions from agents, when nobody taps, and while the Mac is locked.</span>
+</a></li>
+</ul>
+<h2>The app</h2>
+<ul class="docs">
+<li><a href="/docs/menu/">
+<span class="title">The menu</span>
+<span class="about">The lines of the menu, and the dot beside the icon that says when you are needed.</span>
+</a></li>
+<li><a href="/docs/diagnostics/">
+<span class="title">Diagnostics</span>
+<span class="about">A record of what each touch and each tap came to, off unless you switch it on.</span>
+</a></li>
+<li><a href="/docs/files/">
+<span class="title">Files, updating and removing</span>
+<span class="about">Where the app keeps its files, updating it, and removing it.</span>
+</a></li>
+<li><a href="/docs/privacy/">
+<span class="title">Privacy and security</span>
+<span class="about">It listens on 127.0.0.1 only. What goes out, what it reads, what it keeps, and what can answer a request.</span>
+</a></li>
+</ul>
+<h2>Going further</h2>
+<ul class="docs">
+<li><a href="/docs/own-widgets/">
+<span class="title">Writing your own widgets</span>
+<span class="about">A widget is a folder with two files. Starting one from a terminal, and changing it to count the sessions waiting for you.</span>
+</a></li>
+<li><a href="/docs/building/">
+<span class="title">Building from source</span>
+<span class="about">Building and running it, the live port, pictures and checks without a screen, environment variables, the command line, tests, the source layout and making a release.</span>
+</a></li>
+</ul>
+<h2>Help and status</h2>
+<ul class="docs">
+<li><a href="/docs/troubleshooting/">
+<span class="title">Troubleshooting</span>
+<span class="about">Touch, sessions that are missing or incomplete, approvals, the Terminal button, the panel, starting and updating, and Shopify.</span>
+</a></li>
+<li><a href="/docs/status/">
+<span class="title">Status and known limits</span>
+<span class="about">What has been seen working on the real panel, the limits, and what is not verified.</span>
+</a></li>
+<li><a href="/docs/licence/">
+<span class="title">Licence</span>
+<span class="about">MIT. The fonts and their licence, and who the project is not affiliated with.</span>
+</a></li>
+</ul>
+<h2>Guides</h2>
+<ul class="docs">
+<li><a href="/docs/widget-authoring/">
+<span class="title">Writing a widget</span>
+<span class="about">The manifest, the SDK, themes, topics, actions and two worked examples.</span>
+</a></li>
+<li><a href="/docs/integrations/">
+<span class="title">Connecting coding agents</span>
+<span class="about">Which route to choose for each agent, a bridge script, and how much of it has been tried.</span>
+</a></li>
+<li><a href="/docs/roadmap/">
+<span class="title">Roadmap</span>
+<span class="about">What is not built yet. Nothing there is promised.</span>
+</a></li>
+</ul>
+</div>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

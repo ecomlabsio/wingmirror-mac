@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and set up · Wingmirror docs</title>
+<meta name="description" content="Build Wingmirror from source, open Setup and connect your first agent.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/install/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/install/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Install and set up · Wingmirror docs">
+<meta property="og:description" content="Build Wingmirror from source, open Setup and connect your first agent.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Install and set up</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/" aria-current="page">Install and set up</a>
+<ul>
+<li><a href="#requirements">Requirements</a>
+<ul>
+<li><a href="#without-an-edge">Without an Edge</a></li>
+</ul>
+</li>
+<li><a href="#install">Install</a>
+<ul>
+<li><a href="#from-a-release">From a release</a></li>
+<li><a href="#from-source">From source</a></li>
+<li><a href="#first-launch">First launch</a></li>
+<li><a href="#the-setup-window">The setup window</a></li>
+<li><a href="#permissions-it-asks-for">Permissions it asks for</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/" aria-current="page">Install and set up</a>
+<ul>
+<li><a href="#requirements">Requirements</a>
+<ul>
+<li><a href="#without-an-edge">Without an Edge</a></li>
+</ul>
+</li>
+<li><a href="#install">Install</a>
+<ul>
+<li><a href="#from-a-release">From a release</a></li>
+<li><a href="#from-source">From source</a></li>
+<li><a href="#first-launch">First launch</a></li>
+<li><a href="#the-setup-window">The setup window</a></li>
+<li><a href="#permissions-it-asks-for">Permissions it asks for</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Start</p>
+<article class="doc">
+<h1 id="top" data-added>Install and set up</h1>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li><strong>Mac</strong> — Apple Silicon running macOS 14 or later.</li>
+<li><strong>Build tools</strong> — a current version of Xcode or the matching Command Line Tools with the <a href="/docs/building/">macOS SDK</a>.</li>
+<li><strong>Display</strong> — use a window or fill a display of your choice.</li>
+<li><strong>Agent</strong> — Claude Code, Codex, GitHub Copilot, Cursor or a local agent that can send an HTTP request. You can run <strong>Send Test</strong> before connecting one.</li>
+</ul>
+<p>Touch, brightness, blanking and display sleep require a Corsair Xeneon Edge. USB-C can carry video, power and touch on one cable if the port supports video. With HDMI video, also connect USB-C for power and touch. See <a href="#without-an-edge">Without an Edge</a> for mouse controls and display options.</p>
+<h3 id="without-an-edge">Without an Edge</h3>
+<p>With no Edge attached the panel opens in an ordinary window on the main display, and moves to the Edge by itself if one is connected later. That is <strong>Automatic</strong>, and it is how the app starts. <strong>Panel ▸ Panel On</strong> in the menu has the other choices:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Choice</th><th scope="col">What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Automatic (the Edge when attached, otherwise a window)</strong></td><td>As above.</td></tr>
+<tr><td><strong>Full Screen on</strong> <em>a display</em></td><td>One line for each attached display. The panel covers that display inside its menu bar and Dock. It is an ordinary window in every other way: it is not above the menu bar, it stays on the Space it opened on, and other windows can be brought in front of it. Choosing your main display asks first, and says how to get back: the menu bar icon stays where it is. Choosing the Edge is the Edge as Automatic has it, with touch.</td></tr>
+<tr><td><strong>In a Window</strong></td><td>A window even with the Edge attached. It can be resized, keeps the panel's shape, goes no smaller than 1280 × 360, can be dragged to any display, and opens next time where it was left.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The choice is kept. A chosen display is known by what macOS knows it by, not by its name, so two displays of the same model are told apart; the menu marks the main display, and numbers displays that would still read the same from the left. If the chosen display is not attached the panel goes where Automatic puts it, the menu says so, and it goes back when the display returns. Changing the choice moves the panel at once and loads its page again.</p>
+<p>The panel is always drawn as 2560 × 720 and scaled as one piece to fit what holds it. On a display of another shape it sits in the middle, with bands of the panel's own background above and below it, or to either side. On a 16:9 display it takes about the middle half of the height.</p>
+<p>What works on any display, with the mouse: every session and its card, Approve, Deny and the other answers, the settings area and everything arranged in it, the ambient page, and every widget.</p>
+<p>What needs the Edge:</p>
+<ul>
+<li><strong>Touch.</strong> On another display a click does what a tap does. The menu's Touch line says "Touch: needs a Xeneon Edge", and the setup window asks for no permission.</li>
+<li><strong>Brightness, blanking, sleep and Reset Picture</strong>, and the two rules that dim and wake the panel. The menu's <strong>Display</strong> group says "Brightness, blanking and sleep need a Xeneon Edge", and the <strong>Display</strong> screen of the settings area says the same in place of its controls. The Panel widget, if it is on a page, says "Controls unavailable".</li>
+<li>With an Edge attached and the panel on some other display, those controls still act on the Edge, and the menu says so above them. Blanking then also covers the panel where it is, as it does on the Edge, until a click or <strong>Wake Panel</strong>.</li>
+</ul>
+<p>No display other than the Edge has had the panel on it in front of a person: this is checked by tests and by pictures drawn off screen, as <a href="/docs/status/">Status and known limits</a> says.</p>
+<h2 id="install">Install</h2>
+<h3 id="from-a-release">From a release</h3>
+<p>Wingmirror is available as source code. There is no downloadable app or disk image yet. Follow <a href="#from-source">From source</a> to build the app on your Mac.</p>
+<h3 id="from-source">From source</h3>
+<p>For a first install, open Terminal in the folder where you want to keep the source. With the <a href="/docs/building/">build tools</a> installed, run the following commands together. If you already have a checkout, follow <a href="/docs/files/#updating">Updating</a>.</p>
+<pre tabindex="0"><code>git clone https://github.com/ecomlabsio/wingmirror-mac.git &amp;&amp;
+cd wingmirror-mac &amp;&amp;
+tools/make-app.sh &amp;&amp;
+open "$HOME/Applications/Wingmirror.app"</code></pre>
+<p>The script installs <code>~/Applications/Wingmirror.app</code> and reports the version, build number and signature. The last command launches the app. You can build for your own Mac without an Apple Developer ID. See <a href="/docs/building/">Building from source</a> for signing options and <a href="/docs/troubleshooting/#starting-and-updating-problems">Starting and updating problems</a> if a step fails.</p>
+<h3 id="first-launch">First launch</h3>
+<p>Look for a dotted “w” with a solid block in the Mac menu bar. Wingmirror has no Dock icon. <strong>Setup</strong> opens automatically the first time you launch the app. Choose <strong>Setup…</strong> in the menu to reopen it. The panel opens on the Edge if attached, otherwise in a window. Follow the <a href="/docs/overview/#quick-start">quick start</a> to check the panel and connect an agent.</p>
+<p>When the app opens it may also ask one or two questions, each at most once per launch:</p>
+<ul>
+<li><strong>"Update the Claude Code connection?"</strong> or <strong>"Update the Codex connection?"</strong>, when a connection made by an earlier version lacks something this version listens for. See <a href="/docs/claude-code/#updating-the-claude-code-connection">Updating the Claude Code connection</a> and <a href="/docs/codex/#updating-the-codex-connection">Updating the Codex connection</a>.</li>
+<li><strong>"Wingmirror <em>version</em> is available"</strong>, when the update check finds a newer release.</li>
+</ul>
+<p>If another copy already has the port it says <strong>"Wingmirror could not start"</strong> and quits.</p>
+<h3 id="the-setup-window">The setup window</h3>
+<p>Choose <strong>Demo</strong> at the top of Setup to <a href="/docs/menu/#recording-a-demo">try the panel with sample data</a>. No accounts, store or agents are needed.</p>
+<figure class="setup-shot">
+<img src="/docs/images/setup.png" width="620" height="1029" alt="The setup window on a first run: the panel found, and the four agents, touch, the test and opening at login still to do">
+</figure>
+<p>Each row has a circle that fills in when the step is done, and a button when there is something to do. The window looks again once a second, so a permission allowed in System Settings shows up without a click. On a short screen, scroll through the steps while <strong>Done</strong> stays in view. Each agent row distinguishes installed hooks from the first event received during this run and shows when the agent last reported.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Row</th><th scope="col">What it says</th><th scope="col">Button</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>The panel</strong></td><td>"Xeneon Edge found" with its size and "The panel is on it now.", whether the Edge's brightness and blanking are answering, and that the panel is arranged from <strong>Edit</strong> at the end of its bar. Without an Edge, or with the panel put elsewhere: that it is in a window or full screen on the display named, worked with the mouse, and that touch, brightness, blanking and sleep need the Edge.</td><td>None</td></tr>
+<tr><td><strong>Claude Code</strong></td><td>What Connect adds to <code>~/.claude/settings.json</code>; "It is partly connected now; Connect repairs it." when some of it is already there. The row shows when the first event arrives.</td><td><strong>Connect</strong></td></tr>
+<tr><td><strong>Codex</strong></td><td>Shown only if the folder <code>~/.codex</code> exists. Connect backs up and adds hooks to <code>~/.codex/hooks.json</code>. If <code>~/.codex/config.toml</code> exists it also backs up that file and updates <code>notify</code>. Review and trust the hooks in Codex.</td><td><strong>Connect</strong></td></tr>
+<tr><td><strong>GitHub Copilot</strong></td><td>Shown only if the folder <code>~/.copilot</code> exists. That Connect writes one file of its own, <code>~/.copilot/hooks/wingmirror.json</code>, and changes nothing else. Once connected, where its requests are answered: in Copilot, or, with <strong>Ask on the Panel Before Risky Commands</strong> ticked in the menu, on the panel for a command that looks risky.</td><td><strong>Connect</strong></td></tr>
+<tr><td><strong>Cursor</strong></td><td>Shown only if the folder <code>~/.cursor</code> exists. That Connect adds hooks to <code>~/.cursor/hooks.json</code> beside any already there, with a copy of the file kept first. Once connected, where its requests are answered: in Cursor, or, with <strong>Ask on the Panel Before Risky Commands</strong> ticked in the menu, on the panel first for a shell command that looks risky, where Deny refuses it and Approve leaves it to Cursor's own settings.</td><td><strong>Connect</strong></td></tr>
+<tr><td><strong>Touch</strong></td><td>That macOS asks for Input Monitoring before an app may read a touchscreen. Once allowed: "Input Monitoring is allowed, but macOS applies it when the app next opens." Once working: "On."</td><td><strong>Allow…</strong>, then <strong>Reopen Wingmirror</strong></td></tr>
+<tr><td><strong>Try it</strong></td><td>That it sends one made-up question to the panel, marked as a test. Then "Waiting for a tap on the panel…", and once tapped, "Answered on the panel" with the answer; or that nobody tapped within a minute and the question has gone.</td><td><strong>Send Test</strong>, then <strong>Send Again</strong></td></tr>
+<tr><td><strong>Open at login</strong></td><td>Shown when running from the app bundle.</td><td><strong>Turn On</strong> or <strong>Turn Off</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Connect</strong> applies the listed changes immediately. Read the row first. Wingmirror adds local scripts called hooks so your agent can send events, including commands and file changes that need permission. See <a href="/docs/privacy/">Privacy and security</a> for what the app reads and keeps. If a step fails, look below the rows for the reason. Codex can update one file successfully and fail on the second. <strong>Done</strong> closes the window.</p>
+<p><strong>Send Test</strong> checks that a question reaches the panel and your answer gets back to Setup. Look for <strong>Setup test</strong> on the Agents widget. Either <strong>Yes</strong> or <strong>No</strong> completes the test without approving anything. The question disappears after a minute or when you close Setup. The panel counts it while it waits, but it leaves no card, timeline entry or tally and does not wake the panel. To check real hooks, start a new local agent session and look for <strong>Last event</strong> in the matching row.</p>
+<p>For touch: press <strong>Allow…</strong>, switch Wingmirror on in the Input Monitoring list that opens, come back, and press <strong>Reopen Wingmirror</strong>. The app quits and opens again a second later with touch on.</p>
+<h3 id="permissions-it-asks-for">Permissions it asks for</h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Permission</th><th scope="col">When</th><th scope="col">Why</th></tr>
+</thead>
+<tbody>
+<tr><td>Input Monitoring</td><td>To enable touch on the Edge</td><td>macOS requires it before an app may read a touchscreen. Wingmirror takes the Edge's touch controller for itself so taps reach only the panel. It reads no keyboard input. The mouse works without this permission.</td></tr>
+<tr><td>Control of Terminal or iTerm</td><td>Once, the first time you tap Terminal on a session running in one of them</td><td>To select that session's tab and raise its window. If you refuse, the button brings the app forward and no more. To allow it later: System Settings, Privacy &amp; Security, Automation.</td></tr>
+</tbody>
+</table>
+</div>
+<p>It asks for nothing else: not Accessibility, not Screen Recording, not Full Disk Access.</p>
+<p><strong>An ad hoc build and Input Monitoring.</strong> macOS ties Input Monitoring to the app's signature. If an ad hoc rebuild leaves touch off despite Wingmirror appearing as allowed, first try switching permission off and on and reopening the app. If the old entry persists, the following command clears Wingmirror's Input Monitoring grant. Use it only if you need to grant access again.</p>
+<pre tabindex="0"><code>tccutil reset ListenEvent app.wingmirror.Wingmirror</code></pre>
+<p>In the menu, choose <strong>Open Input Monitoring Settings…</strong>, switch Wingmirror on, then quit and reopen the app. If you build often, see <a href="/docs/building/">local signing options</a>.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/overview/" rel="prev"><span class="label">Previous</span>Overview</a>
+<a class="next" href="/docs/claude-code/" rel="next"><span class="label">Next</span>Claude Code</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

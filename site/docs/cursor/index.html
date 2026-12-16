@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting Cursor · Wingmirror docs</title>
+<meta name="description" content="What is written, what a Cursor card shows, updating and disconnecting.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/cursor/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/cursor/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Connecting Cursor · Wingmirror docs">
+<meta property="og:description" content="What is written, what a Cursor card shows, updating and disconnecting.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Cursor</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/" aria-current="page">Cursor</a>
+<ul>
+<li><a href="#what-is-written-1">What is written</a>
+</li>
+<li><a href="#what-a-cursor-card-shows">What a Cursor card shows</a>
+</li>
+<li><a href="#updating-the-cursor-connection">Updating the Cursor connection</a>
+</li>
+<li><a href="#disconnecting-cursor">Disconnecting Cursor</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/" aria-current="page">Cursor</a>
+<ul>
+<li><a href="#what-is-written-1">What is written</a>
+</li>
+<li><a href="#what-a-cursor-card-shows">What a Cursor card shows</a>
+</li>
+<li><a href="#updating-the-cursor-connection">Updating the Cursor connection</a>
+</li>
+<li><a href="#disconnecting-cursor">Disconnecting Cursor</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
+<article class="doc">
+<h1 id="top">Connecting Cursor</h1>
+<p>This is a first version: it shows Cursor's sessions and what they are doing, and answers for them only as far as described below. It is written from Cursor's hooks reference and from reading the code of the Cursor that was installed on the Mac it was written on. No Cursor session has been run with it; see <a href="/docs/status/">Status and known limits</a>.</p>
+<p>The Cursor lines are in the setup window and the menu only if the folder <code>~/.cursor</code> exists. The connection is for the agent in the Cursor editor. Cursor's command line tool reads the same file, so its sessions can appear too, with less on the card (see below). Cursor's cloud agents do not read the file in your home folder and never appear.</p>
+<h2 id="what-is-written-1">What is written</h2>
+<p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect Cursor…</strong> in the menu and confirm. Wingmirror's entries are added to <code>~/.cursor/hooks.json</code>, beside whatever is there. That file is shared: you and other tools write hooks in it, so only entries whose command names Wingmirror's script are ever added, replaced or removed, and they go after anyone else's. If there is no file one is made; <code>"version": 1</code> is added if the file has none, because Cursor does not load a file without it.</p>
+<p>To connect from Terminal instead, use the installed app.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install cursor</code></pre>
+<p>Before every change a copy of the file is kept in Wingmirror's <code>hooks</code> folder, never in Cursor's. While connected the file is rewritten with its keys sorted, so its layout changes; nothing in it is lost. A file that is not valid JSON, or whose <code>hooks</code> is not laid out as Cursor reads it, is refused and left alone.</p>
+<p>There is one entry for each of seven events. Each runs <code>/bin/sh '~/Library/Application Support/Wingmirror/hooks/cursor-hook.sh' &lt;path&gt;</code> (with the full path written out), which posts the event to <code>http://127.0.0.1:7317/hooks/cursor/&lt;path&gt;</code>, gives up after a second, prints nothing and always ends with status 0. Cursor is told to give each five seconds.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-3">
+<thead>
+<tr><th scope="col">Event</th><th scope="col">Path</th><th scope="col">What it is for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sessionStart</code></td><td><code>session-start</code></td><td>The session appears, idle, with its project and model</td></tr>
+<tr><td><code>sessionEnd</code></td><td><code>session-end</code></td><td>The session is taken off the panel</td></tr>
+<tr><td><code>beforeSubmitPrompt</code></td><td><code>prompt</code></td><td>Working when a prompt is sent</td></tr>
+<tr><td><code>stop</code></td><td><code>stop</code></td><td>Idle when the turn ends, however it ended</td></tr>
+<tr><td><code>preToolUse</code></td><td><code>tool-start</code></td><td>The tool that is about to run, as the line that says what the session is doing</td></tr>
+<tr><td><code>postToolUse</code>, <code>postToolUseFailure</code></td><td><code>tool-done</code></td><td>The tool that has just finished, whether it ran, failed or was refused</td></tr>
+</tbody>
+</table>
+</div>
+<p>Cursor reads what a hook prints as its answer. Printing nothing is no answer, and Cursor goes on as if the hook were not there: that holds for <code>beforeSubmitPrompt</code>, which could stop a prompt, and for <code>preToolUse</code>, which could refuse a tool. Only output that is not the JSON Cursor expects, or an exit status of 2, refuses anything, and the script produces neither; if the script itself has gone, the shell ends with 127, which Cursor lets through. No entry sets <code>failClosed</code>.</p>
+<p>Cursor refuses the whole file, everyone's hooks with it, if one event in it has a name it does not know. The seven names above, and the eighth below, are accepted by both the editor and the command line tool that were read.</p>
+<h2 id="what-a-cursor-card-shows">What a Cursor card shows</h2>
+<p>A Cursor session shows from the moment its conversation is made, with its project (the first folder of the workspace), its model, whether it is running or idle, the tool it is running now and the last few it finished. A tool that Cursor marks as called by a subagent is shown on the helpers line, not as the session's own.</p>
+<p>What it does not do:</p>
+<ul>
+<li><strong>It does not say when Cursor is waiting for you.</strong> Cursor has no event for its own approval prompt, so a card reads as running, with the command in hand, while Cursor waits at the keyboard. The card moves on when the tool finishes or is refused.</li>
+<li><strong>Approve and Deny only if you switch it on, only for risky shell commands, and Approve does not run anything.</strong> Tick <strong>Ask on the Panel Before Risky Commands</strong> under <strong>Cursor</strong> in the menu and an eighth entry is written, for <code>beforeShellExecution</code>, with a time limit of five minutes. Cursor runs that hook before every shell command and before its own rules; there is no event only for the commands it would have asked about. The bus answers at once with nothing, which leaves the command to Cursor, unless it looks destructive (the same list as for GitHub Copilot: <code>rm</code>, <code>sudo</code>, <code>git push</code>, <code>git reset --hard</code>, <code>--force</code>, a deploy or a publish, and the like, and your own words and phrases from <strong>Edit Your Risky Commands…</strong>, which is under <strong>Cursor</strong> in the menu too). Those wait up to five minutes for a tap. <strong>Deny</strong> refuses the command, and Cursor tells the session it was denied on the panel. <strong>Approve</strong> answers <code>allow</code>, which the Cursor that was read treats exactly as no answer: the command then goes to Cursor's own allowlist and run mode, which run it or ask again at the keyboard. So the card is badged <strong>Advisory approval</strong>: on the panel you can stop a risky command, not wave one through. With no answer, or with the app not running, nothing is printed and Cursor decides alone. Only shell commands are covered: not file edits, not file reads, not MCP tools. Keep Cursor's own settings as the real guard.</li>
+<li><strong>No context figure.</strong> No hook that is used carries one.</li>
+<li><strong>A session from the command line tool may show less.</strong> The one that was read (January 2026) sends the tool events and none for a session starting, a prompt, a turn ending or a session ending. Its card appears at the first tool, reads as running, and goes after ten minutes without a tool. A later one may send the rest.</li>
+<li><strong>Every open conversation may have a card.</strong> Cursor says a session starts when a conversation is made and ends when it is closed; whether a chat left open in a tab for days stays on the panel that long has not been seen. A session is kept through its silences until it says it has ended, or for a day without a word.</li>
+<li>The Git widget does not follow Cursor sessions, and <strong>Terminal</strong> on a card brings a terminal app forward, which is not where an editor session lives.</li>
+</ul>
+<p>Things to know about Cursor's side:</p>
+<ul>
+<li>Cursor watches the file and reloads it when it changes; its reference says to restart Cursor if hooks do not load. Its reference asks for a trusted workspace only for a project's own hooks file, not for the one in the home folder. The <strong>Hooks</strong> tab in <strong>Customize</strong> and the Hooks output channel show what is loaded and what ran.</li>
+<li>Cursor waits for each hook: with the app running every event costs it the few milliseconds the post takes, and with the app not running the post is refused at once.</li>
+<li>What Cursor sends with each event includes the email address of the signed-in user and, after a tool, the tool's output. The bus reads neither. A capture folder set with <code>WINGMIRROR_CAPTURE_DIR</code> would hold both.</li>
+<li>Cursor also loads Claude Code's hooks from <code>~/.claude/settings.json</code>, unless that is switched off under Third-Party Imports in its settings. Wingmirror's Claude Code hooks are HTTP hooks, and Cursor takes only command and prompt hooks from that file, so they do not run from Cursor and a Cursor session does not also appear as a Claude Code one. That was read in the code of the editor and the command line tool, not watched.</li>
+</ul>
+<h2 id="updating-the-cursor-connection">Updating the Cursor connection</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Line</th><th scope="col">What to do</th></tr>
+</thead>
+<tbody>
+<tr><td>Cursor: Connected</td><td>Nothing.</td></tr>
+<tr><td>Cursor: Connection Out of Date</td><td><strong>Update Cursor Connection…</strong>. Wingmirror's entries are not what this version writes: one is missing, they were left by another version, or the risky-commands entry does not match the menu. They are replaced; everything else in the file stays.</td></tr>
+<tr><td>Cursor: Not Connected</td><td><strong>Connect Cursor…</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>The app does not ask about this when it opens; the menu line is where it shows. The script the hooks run is brought up to date by itself.</p>
+<h2 id="disconnecting-cursor">Disconnecting Cursor</h2>
+<p>Choose <strong>Disconnect Cursor</strong>. Wingmirror removes its hooks and any empty event lists it added. If the file has no other changes, Wingmirror restores the original bytes or removes the file it created. You can also disconnect from Terminal.</p>
+<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall cursor</code></pre>
+<p>With the app not running, Cursor behaves as if nothing were installed.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/github-copilot/" rel="prev"><span class="label">Previous</span>GitHub Copilot</a>
+<a class="next" href="/docs/other-agents/" rel="next"><span class="label">Next</span>Other agents</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

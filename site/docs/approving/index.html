@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approving and answering · Wingmirror docs</title>
+<meta name="description" content="Approve, Deny and Terminal, the reader, reading every edit first, questions from agents, when nobody taps, and while the Mac is locked.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/approving/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/approving/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Approving and answering · Wingmirror docs">
+<meta property="og:description" content="Approve, Deny and Terminal, the reader, reading every edit first, questions from agents, when nobody taps, and while the Mac is locked.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Approving and answering</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/" aria-current="page">Approving and answering</a>
+<ul>
+<li><a href="#approve-deny-and-terminal">Approve, Deny and Terminal</a>
+</li>
+<li><a href="#the-reader">The reader</a>
+</li>
+<li><a href="#reading-every-edit-first">Reading every edit first</a>
+</li>
+<li><a href="#questions-from-agents">Questions from agents</a>
+</li>
+<li><a href="#the-terminal-button">The Terminal button</a>
+</li>
+<li><a href="#when-nobody-taps">When nobody taps</a>
+</li>
+<li><a href="#while-the-mac-is-locked">While the Mac is locked</a>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/" aria-current="page">Approving and answering</a>
+<ul>
+<li><a href="#approve-deny-and-terminal">Approve, Deny and Terminal</a>
+</li>
+<li><a href="#the-reader">The reader</a>
+</li>
+<li><a href="#reading-every-edit-first">Reading every edit first</a>
+</li>
+<li><a href="#questions-from-agents">Questions from agents</a>
+</li>
+<li><a href="#the-terminal-button">The Terminal button</a>
+</li>
+<li><a href="#when-nobody-taps">When nobody taps</a>
+</li>
+<li><a href="#while-the-mac-is-locked">While the Mac is locked</a>
+</li>
+</ul>
+</li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · The panel</p>
+<article class="doc">
+<h1 id="top">Approving and answering</h1>
+<h2 id="approve-deny-and-terminal">Approve, Deny and Terminal</h2>
+<p>A permission request appears on the session's card in the accent colour. For a Claude Code terminal session's own request, answer on the panel or at the keyboard. The first answer wins. Codex and background helpers can wait for the panel before showing a prompt in the originating client. See <a href="#when-nobody-taps">When nobody taps</a> for the time limits.</p>
+<p>How soon it clears depends on the agent. For <strong>Claude Code in a terminal</strong> the card goes within about a quarter of a second of the key, whether the answer was yes or no and whatever the tool: Claude Code keeps a small record of each running session that says when a prompt is open and when it has gone, and Wingmirror follows the prompt status for Claude sessions on the panel. A second watch tracks the specific request while it waits. It used to wait for the approved command to finish, however long that ran. It still does wait, as before, when two requests of one session are waiting at once, when the same thing is asked twice together, for a request from a helper, and whenever the record is missing or says something unexpected: a card that lingers is a smaller fault than Approve going while the terminal still asks. For <strong>a session in the Claude desktop app</strong> the same watch is in place, but it has not been seen whether the record says anything while the desktop app shows the prompt; if it does not, the card clears when the tool finishes, as it did. <strong>Codex, GitHub Copilot and Cursor</strong>, going by their hooks references, do not ask in their own window while the panel holds a request: each waits for the panel first and asks in its own way only after, so there is no keyboard answer to learn of, and nothing was changed for them.</p>
+<p>Approve is offered only for what you have been shown:</p>
+<ul>
+<li><strong>A command</strong> gets Approve when the whole command is on the card. What the agent says the command is for is shown too when there is room.</li>
+<li><strong>A longer command</strong> gets <strong>Read all</strong> in place of a live Approve.</li>
+<li><strong>A file edit or a new file</strong> can be approved from its card on the file's name and the size of the change. <strong>Read change</strong> beside Approve opens what it removes and adds.</li>
+<li><strong>A request too long for the app to carry whole</strong> (over 20,000 characters) can be read as far as it goes and denied, but not approved from the panel. Both approval widgets direct you to the terminal. <strong>Preview</strong> opens the part that fits. The reader says "Too long to show in full · answer it in the terminal".</li>
+</ul>
+<h2 id="the-reader">The reader</h2>
+<p><strong>Read all</strong> and <strong>Read change</strong> open the request across the whole widget, at the panel's type size, in as many pages as it needs. <strong>Next</strong> turns the page and the reader says "Page 1 of 2". Approve says "Approve after the last page" and comes alive once every page has been on show. <strong>Deny</strong> works on any page, and <strong>Back</strong> returns to the cards without answering.</p>
+<h2 id="reading-every-edit-first">Reading every edit first</h2>
+<p>By default an edit takes one tap. To make every edit and new file be opened and read before it can be approved, tap <strong>Edit</strong>, tap the Agents widget, and switch <strong>Approve edits from the card</strong> off in its panel. Approve on such a card then waits for <strong>Read change</strong> and its last page.</p>
+<h2 id="questions-from-agents">Questions from agents</h2>
+<p>An agent can ask a question with two to four answers of its own, over <a href="/docs/other-agents/">HTTP or MCP</a>. It shows on the Agents widget as a card of its own, with each answer a button when they fit beside the question. When they do not, the card has one <strong>Answer</strong> button, which opens the question and its answers across the widget; <strong>Back</strong> returns without answering. A tap sends that answer to the agent that asked and to nothing else. A session has one question open at a time.</p>
+<h2 id="the-terminal-button">The Terminal button</h2>
+<p><strong>Terminal</strong> brings the session's own terminal forward. In Terminal and iTerm it selects the right tab and raises its window; macOS asks once whether Wingmirror may control the app. In other terminals, and for Codex, it brings the app forward and no more.</p>
+<h2 id="when-nobody-taps">When nobody taps</h2>
+<ul>
+<li><strong>A Claude Code session's own request</strong> is held for twelve hours, less ten seconds. The prompt is in the terminal all that time, so the keyboard answers it whenever you like and the panel answers it for as long as it is held; the first answer wins. (Twelve hours is what the connection tells Claude Code to wait. A connection made by an earlier version says ten minutes: see <a href="/docs/claude-code/#updating-the-claude-code-connection">Updating the Claude Code connection</a>.) After the hold the card's buttons go and only the terminal can answer.</li>
+<li><strong>A request from a helper</strong> (a subagent) is held for five minutes. For a helper working in the background, which is how the Claude Code 2.1.335 session that was watched ran its helper even when asked not to, Claude Code does not put the prompt in the terminal until the panel has let go of the request, so for that long the panel is the only place to answer it; then the prompt comes up in the terminal. <strong>Claude Code ▸ Hold a Helper's Request for</strong> in the menu makes it 30 seconds, 2 minutes, 15 minutes or an hour instead: longer keeps the panel in charge, and is as much longer before someone at the keyboard sees the prompt. A helper working in the foreground has its prompt in the terminal from the start, like the session's own, and the first answer wins; its request is held for the same time all the same, since the request does not say which kind of helper sent it. A helper working in the background keeps its request on the card when the session's own turn ends.</li>
+<li><strong>A Codex request</strong> is held for 590 seconds, under the 600 its hook is given. After that the card's buttons go and Codex asks in its own way.</li>
+<li><strong>A Claude Code session that is waiting always says so.</strong> Claude Code keeps a record of each running session that says when a permission prompt is open in it. Whenever that record says one is, and the panel holds nothing for the session that can be tapped, the card reads "Needs approval" and "Answer this one in the terminal", counts among the sessions that need you, and wakes the panel as a request does, from the moment the prompt opens until the record says it has gone, less than half a second after the key. That covers a hold that ran out, a helper's prompt after its hold, a prompt that never reached the panel as a request, a request lost when the app was restarted, and a session still on the ten-minute timeout it was started with. Nothing its hooks say takes the card out of that state while the record says the prompt is open, and a request that can still be tapped keeps its Approve throughout.</li>
+<li><strong>Without that record</strong> (it cannot be read, its program has gone, it speaks of another session, or Claude Code keeps its files somewhere other than <code>~/.claude</code>), and for Codex, the card reads "Needs approval" after a hold until the prompt is answered: it clears when the tool runs, when the turn ends or a new prompt is sent, when Claude Code reports that the tools called together have all been dealt with or that a helper has finished, when it reports that it is waiting for the next prompt, or when the session ends.</li>
+<li><strong>A request from another agent</strong> is held for the <code>hold_seconds</code> it asked for and then answered with an empty body. The card reads "Needs approval" until that agent reports another state.</li>
+<li><strong>A question</strong> nobody answered is cleared when its time is up (300 seconds unless the agent asked for another), since there is no terminal prompt behind it.</li>
+</ul>
+<p>A tap that lands in the moment after the cards have moved is ignored, so that it cannot approve a request other than the one you meant.</p>
+<h2 id="while-the-mac-is-locked">While the Mac is locked</h2>
+<p>The panel shows a black cover and takes no touches, so nobody can read what your agents are doing or approve a command while you are away. Requests wait, and can be answered at the keyboard once you are back.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/panel-control/" rel="prev"><span class="label">Previous</span>Panel control and rules</a>
+<a class="next" href="/docs/menu/" rel="next"><span class="label">Next</span>The menu</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

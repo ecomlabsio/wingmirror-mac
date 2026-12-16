@@ -1,0 +1,10 @@
+{
+  "cwd": "/private/tmp/wm-demo",
+  "hook_event_name": "Notification",
+  "message": "Claude is waiting for your input",
+  "notification_type": "idle_prompt",
+  "prompt_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "scratchpad_dir": "/private/tmp/claude-501/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555/scratchpad",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555.jsonl"
+}

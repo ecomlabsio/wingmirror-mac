@@ -1,0 +1,71 @@
+{
+  "context_window": {
+    "context_window_size": 1000000,
+    "current_usage": {
+      "cache_creation_input_tokens": 11,
+      "cache_read_input_tokens": 101615,
+      "input_tokens": 4,
+      "output_tokens": 79
+    },
+    "remaining_percentage": 90,
+    "total_input_tokens": 101630,
+    "total_output_tokens": 79,
+    "used_percentage": 10
+  },
+  "cost": {
+    "total_api_duration_ms": 1000,
+    "total_cost_usd": 0.05,
+    "total_duration_ms": 1000,
+    "total_lines_added": 0,
+    "total_lines_removed": 0
+  },
+  "cwd": "/private/tmp/wm-demo",
+  "effort": {
+    "level": "medium"
+  },
+  "exceeds_200k_tokens": false,
+  "fast_mode": false,
+  "model": {
+    "display_name": "Fable 5.2",
+    "id": "claude-fable-5-2"
+  },
+  "output_style": {
+    "name": "default"
+  },
+  "prompt_cache": {
+    "cache_write_tokens": 63334,
+    "caching_observed": true,
+    "expected_rebuilds": 0,
+    "expires_at": 1794848143,
+    "hit_ratio": 0.9107843440986196,
+    "last_miss_at": null,
+    "last_miss_cause": null,
+    "miss_causes": {},
+    "miss_recache_tokens": 0,
+    "misses": 0,
+    "recache_tokens_if_cold": 101630,
+    "requests": 7,
+    "ttl": "1h",
+    "warm": true
+  },
+  "prompt_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "rate_limits": {
+    "seven_day": {
+      "resets_at": 1800000000,
+      "used_percentage": 24
+    }
+  },
+  "scratchpad_dir": "/private/tmp/claude-501/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555/scratchpad",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "session_name": "wm-demo",
+  "thinking": {
+    "enabled": true
+  },
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-wm-demo/11111111-2222-4333-8444-555555555555.jsonl",
+  "version": "2.1.325",
+  "workspace": {
+    "added_dirs": [],
+    "current_dir": "/private/tmp/wm-demo",
+    "project_dir": "/private/tmp/wm-demo"
+  }
+}

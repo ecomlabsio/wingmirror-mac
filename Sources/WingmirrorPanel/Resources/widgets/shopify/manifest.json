@@ -1,0 +1,66 @@
+{
+  "id": "shopify",
+  "name": "Shopify",
+  "description": "A store's sales and orders",
+  "version": "1.0.0",
+  "sizes": [
+    [12, 4],
+    [6, 4],
+    [8, 4],
+    [4, 4],
+    [3, 4],
+    [12, 2],
+    [6, 2],
+    [4, 2],
+    [2, 2]
+  ],
+  "min_size": [2, 2],
+  "data": ["shopify", "clock", "status"],
+  "actions": ["remember"],
+  "network": [],
+  "settings": [
+    {
+      "key": "previous",
+      "type": "toggle",
+      "label": "Draw the period before",
+      "description": "A dashed line for yesterday, or the days before, behind the sales line",
+      "default": true
+    },
+    {
+      "key": "orders",
+      "type": "toggle",
+      "label": "Orders",
+      "default": true
+    },
+    {
+      "key": "sessions",
+      "type": "toggle",
+      "label": "Sessions",
+      "default": true
+    },
+    {
+      "key": "conversion",
+      "type": "toggle",
+      "label": "Conversion",
+      "default": true
+    },
+    {
+      "key": "average",
+      "type": "toggle",
+      "label": "Average order",
+      "default": true
+    },
+    {
+      "key": "sparklines",
+      "type": "toggle",
+      "label": "A small line under each figure",
+      "default": true
+    },
+    {
+      "key": "products",
+      "type": "toggle",
+      "label": "Top products",
+      "default": true
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+/* Design tokens and typefaces for the panel. The host page and every widget load this file,
+   so nothing else needs to name a colour, a font or a size. Values come from docs/mockups. */
+
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: block; src: url("/web/fonts/Barlow-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: block; src: url("/web/fonts/Barlow-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: block; src: url("/web/fonts/Barlow-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; font-display: block; src: url("/web/fonts/BarlowSemiCondensed-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: block; src: url("/web/fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: block; src: url("/web/fonts/JetBrainsMono-Variable.ttf") format("truetype"); }
+
+:root {
+  --wm-bg: #0B0C0E;
+  --wm-surface: #15171B;
+  --wm-track: #1C1F24;
+  --wm-line: #262A30;
+  --wm-border: #3A3F47;
+  --wm-mark: #4A4F57;
+  --wm-dim: #8E96A2;
+  --wm-muted: #B3BAC4;
+  --wm-fg: #F4F5F7;
+  --wm-accent: #FFB020;
+  --wm-accent-pressed: #FFD27A;
+
+  --wm-font-text: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --wm-font-label: "Barlow Semi Condensed", "Barlow", Arial, sans-serif;
+  --wm-font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --wm-tap: 96px;      /* smallest touch target, either direction */
+  --wm-radius: 8px;    /* cards */
+  --wm-radius-button: 6px;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  /* --wm-page is set to transparent when the panel paints its own background behind the widgets. */
+  background: var(--wm-page, var(--wm-bg));
+  color: var(--wm-fg);
+  font-family: var(--wm-font-text);
+  /* The Edge is a 1x panel (about 183 ppi). The system's default smoothing keeps strokes full
+     weight there; "antialiased" thins them and reads as soft. */
+  text-rendering: geometricPrecision;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* Keep the keyboard ring inside a tile, even where it meets a widget boundary. */
+button:focus-visible { outline: 4px solid var(--wm-accent); outline-offset: -6px; }
+button.primary:focus-visible { outline-color: var(--wm-bg); }
+@media (hover: hover) and (pointer: fine) {
+  button:enabled { cursor: pointer; }
+  .wm-button:enabled:where(:not(.primary):hover) { border-color: var(--wm-muted); }
+  .wm-button.primary:enabled:where(:hover) { background: var(--wm-accent-pressed); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wm-button:where(:not(:active, .pressed)) { transition: background-color 140ms ease-out, border-color 140ms ease-out; }
+}
+@media (prefers-contrast: more) {
+  :root { --wm-dim: #B9C0CA; --wm-muted: #D7DCE4; --wm-border: #77808E; --wm-line: #505762; }
+}
+
+/* Shared text roles. */
+.wm-label { font-family: var(--wm-font-label); font-weight: 600; font-size: 26px; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; color: var(--wm-muted); }
+.wm-mono { font-family: var(--wm-font-mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* Buttons: the primary filled with the accent, the rest outlined. The sizes here are for the
+   largest look at full scale; `--wm-button-zoom` brings them down to what the look calls for. */
+.wm-button {
+  height: 112px; min-width: var(--wm-tap); padding: 0 24px; box-sizing: border-box;
+  border: 2px solid var(--wm-border); border-radius: var(--wm-radius-button); background: transparent; color: var(--wm-fg);
+  font-family: var(--wm-font-label); font-weight: 600; font-size: 40px; letter-spacing: 0.06em; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+}
+/* Under a finer look the page is drawn smaller; a button only as far as a finger allows. */
+.wm-button { zoom: var(--wm-button-zoom, 1); }
+.wm-button.primary { border: 0; background: var(--wm-accent); color: var(--wm-bg); }
+.wm-button.primary:active, .wm-button.primary.pressed { background: var(--wm-accent-pressed); box-shadow: inset 0 0 0 4px var(--wm-bg), inset 0 0 0 8px var(--wm-accent); }
+.wm-button:not(.primary):active, .wm-button:not(.primary).pressed { background: var(--wm-surface); border-color: var(--wm-fg); }
+.wm-button:disabled { opacity: 0.45; }
+/* A filled button that cannot be pressed loses its fill, so it does not read as live. */
+.wm-button.primary:disabled { opacity: 1; background: var(--wm-track); color: var(--wm-dim); box-shadow: none; }
+
+/* ---- effects ----
+   A short flourish over a card when its request is answered, when one arrives, or when a turn
+   ends: wm.effect() in the SDK puts the pieces here, in a layer over the widget that takes no
+   touches. Each piece is a box over the card, the button that was pressed or the buttons that
+   were not, and everything in it moves by transform and opacity alone.
+
+   In the plain themes it is quiet: the button fills for a moment and shows a tick or a cross,
+   and a card a request has just reached is outlined once in the accent. */
+#wm-fx { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.wm-fx-set > div { position: absolute; box-sizing: border-box; overflow: hidden; pointer-events: none; }
+.wm-fx-set > div::before, .wm-fx-set > div::after, .wm-fx-word { position: absolute; will-change: transform, opacity; }
+.wm-fx-word { display: none; }
+.wm-fx-button { border-radius: var(--wm-radius-button); }
+.wm-fx-button::before { content: ""; left: 0; top: 0; right: 0; bottom: 0; background: var(--wm-surface); opacity: 0; animation: wm-fx-fill 480ms ease-out both; }
+.granted .wm-fx-button::before { background: var(--wm-accent); }
+/* The tick and the cross are cut out of a block of colour, so they take the theme's own. */
+.wm-fx-button::after { content: ""; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; background: var(--wm-fg); opacity: 0; animation: wm-fx-mark 480ms ease-out both;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M7 21l9 9 17-20' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M7 21l9 9 17-20' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.granted .wm-fx-button::after { background: var(--wm-bg); }
+.refused .wm-fx-button::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M9 9l22 22M31 9L9 31' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M9 9l22 22M31 9L9 31' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E"); }
+.arrival .wm-fx-card { border-radius: var(--wm-radius); box-shadow: inset 0 0 0 4px var(--wm-accent); opacity: 0; animation: wm-fx-blink 600ms ease-out both; }
+/* The card's part follows the way the panel says it: lit as the sweep reaches it, twice with
+   the beacon, and at half strength when it is the reminder. */
+.arrival.st-sweep .wm-fx-card { animation-delay: 520ms; }
+.arrival.st-beacon .wm-fx-card { animation: wm-fx-twice 1400ms linear both; }
+.wm-fx-set.soft { opacity: 0.5; }
+@keyframes wm-fx-twice { 0% { opacity: 0; } 9% { opacity: 1; } 30% { opacity: 1; } 42% { opacity: 0.12; } 52% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wm-fx-fill { 0% { opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wm-fx-mark { 0% { opacity: 0; transform: scale(0.5); } 25% { opacity: 1; transform: scale(1.1); } 40% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes wm-fx-blink { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #wm-fx { display: none; } }
+
+/* ==== Guildhall ==================================================================================
+   Everything from here on belongs to one theme and is under [data-theme="guildhall"], which the
+   host sets on its own page and wm.js on every widget. Nothing below touches another theme.
+
+   The shared pieces are here: the gold, the frames, the leather and its grain, the bars, the
+   buttons and the labels. A widget adds only what is its own. The frames and the grain are small
+   SVG pictures written into this file; nothing is fetched and no picture file is carried.
+
+   Rules for the shared classes are inside :where(), so they weigh no more than the plain rules
+   above and a widget's own rules still have the last word. */
+
+:root[data-theme="guildhall"] {
+  --gh-gold-hi: #FFE9A8;
+  --gh-gold: #E3BC5C;
+  --gh-gold-mid: #B8903A;
+  --gh-gold-lo: #7A5A22;
+  --gh-ink: #0B0805;
+  --gh-label: #D8BB78;
+  --gh-ember: #F2874A;
+  /* One pixel on the glass, whatever the type size: the trim is drawn in these, so a hairline
+     stays a hairline when the widget is drawn smaller. */
+  --gh-px: calc(1px * var(--wm-unzoom, 1));
+  --wm-radius: 2px;
+  --wm-radius-button: 3px;
+
+  /* The grain of the leather: a little noise, tiled. It is drawn once and never moves. */
+  --gh-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .80  0 0 0 0 .62  0 0 0 0 .36  0 0 0 .34 -.12'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  --gh-leather: linear-gradient(180deg, #20170E 0%, #18110A 34%, #120C07 100%);
+
+  /* A frame, cut in nine: a dark edge, a bead of gold, a dark line and a hairline, with a
+     studded plate at each corner and a taper running out of it along each side. 30 units to
+     a corner, one unit to a pixel on the glass. */
+  --gh-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F8E09A'/%3E%3Cstop offset='1' stop-color='%23A97D2C'/%3E%3C/linearGradient%3E%3Cg id='c'%3E%3Crect width='14' height='14' fill='%230B0805'/%3E%3Crect x='1' y='1' width='12' height='12' fill='url(%23g)'/%3E%3Cpath d='M7 3 11 7 7 11 3 7Z' fill='%232A1A08'/%3E%3Cpath d='M7 5 9 7 7 9 5 7Z' fill='%23E3BC5C'/%3E%3Cpath d='M14 8h9l6 1.5-6 1.5h-9z' fill='%23B8903A'/%3E%3Cpath d='M8 14v9l1.5 6 1.5-6v-9z' fill='%23B8903A'/%3E%3C/g%3E%3C/defs%3E%3Crect x='.5' y='.5' width='71' height='71' fill='none' stroke='%230B0805'/%3E%3Crect x='1.5' y='1.5' width='69' height='69' fill='none' stroke='%23F0CD74'/%3E%3Crect x='3' y='3' width='66' height='66' fill='none' stroke='%23B8903A' stroke-width='2'/%3E%3Crect x='4.5' y='4.5' width='63' height='63' fill='none' stroke='%236E5326'/%3E%3Crect x='5.5' y='5.5' width='61' height='61' fill='none' stroke='%230B0805'/%3E%3Crect x='6.5' y='6.5' width='59' height='59' fill='none' stroke='%235A4320'/%3E%3Cuse href='%23c'/%3E%3Cuse href='%23c' transform='translate(72 0) scale(-1 1)'/%3E%3Cuse href='%23c' transform='translate(0 72) scale(1 -1)'/%3E%3Cuse href='%23c' transform='translate(72 72) scale(-1 -1)'/%3E%3C/svg%3E");
+  /* The same for a card that needs the owner: a wider, brighter bead and a red stone in each
+     corner. */
+  --gh-frame-bright: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF6D2'/%3E%3Cstop offset='1' stop-color='%23C4922F'/%3E%3C/linearGradient%3E%3Cg id='c'%3E%3Crect width='15' height='15' fill='%230B0805'/%3E%3Crect x='1' y='1' width='13' height='13' fill='url(%23g)'/%3E%3Cpath d='M7.5 2.5 12.5 7.5 7.5 12.5 2.5 7.5Z' fill='%234E0C08'/%3E%3Cpath d='M7.5 3.5 11.5 7.5 7.5 11.5 3.5 7.5Z' fill='%23C8342A'/%3E%3Cpath d='M7.5 3.5 9.5 5.5 7.5 7.5 5.5 5.5Z' fill='%23F58B78'/%3E%3Cpath d='M15 9h9l6 1.5-6 1.5h-9z' fill='%23F2C14E'/%3E%3Cpath d='M9 15v9l1.5 6 1.5-6v-9z' fill='%23F2C14E'/%3E%3C/g%3E%3C/defs%3E%3Crect x='.5' y='.5' width='71' height='71' fill='none' stroke='%230B0805'/%3E%3Crect x='1.5' y='1.5' width='69' height='69' fill='none' stroke='%23FFF6D2'/%3E%3Crect x='3.5' y='3.5' width='65' height='65' fill='none' stroke='%23F2C14E' stroke-width='3'/%3E%3Crect x='5.5' y='5.5' width='61' height='61' fill='none' stroke='%23A87A22'/%3E%3Crect x='6.5' y='6.5' width='59' height='59' fill='none' stroke='%230B0805'/%3E%3Crect x='7.5' y='7.5' width='57' height='57' fill='none' stroke='%23D9AE4E'/%3E%3Cuse href='%23c'/%3E%3Cuse href='%23c' transform='translate(72 0) scale(-1 1)'/%3E%3Cuse href='%23c' transform='translate(0 72) scale(1 -1)'/%3E%3Cuse href='%23c' transform='translate(72 72) scale(-1 -1)'/%3E%3C/svg%3E");
+
+  /* Bars: a dark trough with a rim, a fill for what is spent or held, and ticks cut across
+     it every tenth. A widget puts these on whatever it draws a bar with. */
+  --gh-trough: linear-gradient(180deg, #080604 0%, #17110A 100%);
+  --gh-trough-rim: 0 0 0 1px #0B0805, 0 0 0 2px #6E5326, 0 1px 0 2px rgba(255, 233, 168, 0.10);
+  --gh-fill-blue: linear-gradient(180deg, #9CCBFF 0%, #4A8FEA 38%, #2A62C0 62%, #1B4490 100%);
+  --gh-fill-gold: linear-gradient(180deg, #FFF0BC 0%, #F2C14E 40%, #C8922C 64%, #8F6418 100%);
+  --gh-fill-pale: linear-gradient(180deg, #FFF8E4 0%, #E6D5AE 45%, #B49F74 100%);
+  --gh-fill-dull: linear-gradient(180deg, #8C7B5E 0%, #5E5038 100%);
+  --gh-ticks: repeating-linear-gradient(90deg, transparent 0, transparent calc(10% - 2px), rgba(11, 8, 5, 0.75) calc(10% - 2px), rgba(11, 8, 5, 0.75) 10%);
+  /* A title on a small dark plate with a gold edge. The plate is drawn around the lettering
+     and takes no room, so nothing a widget lays out moves. */
+  --gh-plate-ground: #0E0A06;
+  --gh-plate: 0 0 0 calc(5 * var(--gh-px)) #0E0A06, 0 0 0 calc(6 * var(--gh-px)) #8C6A2A, 0 0 0 calc(7 * var(--gh-px)) #0B0805;
+  /* A gold rule that fades at both ends, for where a grey line used to divide things. */
+  --gh-rule: linear-gradient(90deg, transparent 0%, #8C6A2A 12%, #C9A050 50%, #8C6A2A 88%, transparent 100%);
+  --gh-rule-down: linear-gradient(180deg, transparent 0%, #8C6A2A 12%, #C9A050 50%, #8C6A2A 88%, transparent 100%);
+}
+
+/* A widget on a card of its own: leather behind, and the frame over its edge. The frame is not
+   in the way of a finger, and takes no room from what the widget lays out. */
+:root[data-theme="guildhall"][data-surface="cards"] { background: var(--gh-grain), var(--gh-leather); }
+:root[data-theme="guildhall"][data-surface="cards"] body { background: transparent; }
+:root[data-theme="guildhall"][data-surface="cards"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  box-shadow: inset 0 0 calc(34 * var(--gh-px)) rgba(0, 0, 0, 0.55);
+}
+:root[data-theme="guildhall"][data-surface="cards"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; box-sizing: border-box;
+  border: calc(30 * var(--gh-px)) solid transparent; border-image: var(--gh-frame) 30;
+}
+
+/* Labels: soft gold, cut into the surface. */
+:where([data-theme="guildhall"]) .wm-label { color: var(--gh-label); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85); }
+
+/* Buttons: bevelled, with a gold rim. The one that says yes is gold all through, its lettering
+   cut dark into it; one being pressed sinks; one that cannot be pressed is flat and dull. */
+:where([data-theme="guildhall"]) .wm-button {
+  border: 2px solid; border-color: #C9A050 #8C6A2A #5E4519 #8C6A2A;
+  background: linear-gradient(180deg, #4B3823 0%, #2F2216 48%, #1F160D 52%, #2B1F13 100%);
+  color: #F6E4B0; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 233, 168, 0.30), inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 2px 0 #050302;
+}
+:where([data-theme="guildhall"]) .wm-button.primary {
+  border: 2px solid; border-color: #FFF6D2 #E9C766 #94691F #E9C766;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wm-accent-pressed) 78%, #FFFFFF) 0%, var(--wm-accent) 46%, color-mix(in srgb, var(--wm-accent) 80%, #5A3200) 54%, color-mix(in srgb, var(--wm-accent) 62%, #3A1E00) 100%);
+  color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(90, 50, 0, 0.3), 0 0 0 1px #0B0805, 0 3px 0 #050302;
+}
+:where([data-theme="guildhall"]) .wm-button:not(.primary):active, :where([data-theme="guildhall"]) .wm-button:not(.primary).pressed {
+  border-color: #5E4519 #8C6A2A #C9A050 #8C6A2A;
+  background: linear-gradient(180deg, #120C07 0%, #2B1F13 100%);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
+}
+:where([data-theme="guildhall"]) .wm-button.primary:active, :where([data-theme="guildhall"]) .wm-button.primary.pressed {
+  border-color: #94691F #E9C766 #FFF6D2 #E9C766;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wm-accent) 62%, #3A1E00) 0%, var(--wm-accent) 100%);
+  box-shadow: inset 0 4px 10px rgba(60, 30, 0, 0.7), 0 0 0 1px #0B0805;
+}
+:where([data-theme="guildhall"]) .wm-button:disabled, :where([data-theme="guildhall"]) .wm-button.primary:disabled {
+  opacity: 1; border-color: #3D2F1C; background: #1C150D; color: #84745A; text-shadow: none; box-shadow: none;
+}
+
+/* ---- the effects, under Guildhall ---- */
+/* Granted: a sheen runs across the button and a gold seal is pressed onto the card. Refused: a
+   red slash is drawn across the card with the word over it. Answered: the answer chosen flares
+   gold and the others go dark. A request arriving: the card's edge flares. A turn ending: a
+   shimmer crosses the card under a small banner. */
+[data-theme="guildhall"] .wm-fx-button::after { content: none; }
+[data-theme="guildhall"] .wm-fx-button::before { left: -60%; right: auto; width: 60%; opacity: 1; animation: wm-fx-sheen 420ms ease-out both;
+  background: linear-gradient(105deg, transparent 0%, #FFFFFF 50%, transparent 100%); }
+[data-theme="guildhall"] .refused .wm-fx-button::before { left: 0; width: auto; right: 0; background: #B3261E; opacity: 0; animation: wm-fx-blink 380ms ease-out both; }
+[data-theme="guildhall"] .answered .wm-fx-button { box-shadow: inset 0 0 0 3px #FFF0BC; animation: wm-fx-blink 600ms ease-out both; }
+[data-theme="guildhall"] .answered .wm-fx-button::before { left: 0; width: auto; right: 0; background: var(--gh-fill-gold); opacity: 0.85; animation: none; }
+[data-theme="guildhall"] .wm-fx-other { background: #0B0805; opacity: 0; animation: wm-fx-shade 600ms ease-out both; }
+/* The word: a seal, a plate or a banner in the middle of the card, where the card has room. */
+[data-theme="guildhall"] .wm-fx-set.short .wm-fx-word, [data-theme="guildhall"] .wm-fx-set.short .wm-fx-card::before { display: none; }
+[data-theme="guildhall"] .wm-fx-word { display: flex; align-items: center; justify-content: center; left: 50%; top: 50%; box-sizing: border-box;
+  font-family: var(--wm-font-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1; white-space: nowrap; }
+[data-theme="guildhall"] .granted .wm-fx-word { --d: min(calc(var(--s) * 0.56), calc(250 * var(--gh-px))); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 48% 52% 50% 50% / 52% 48% 53% 47%; font-size: calc(var(--d) * 0.15); color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.7);
+  background: radial-gradient(circle at 36% 30%, #FFF6D2 0%, #F2C14E 38%, #C8922C 72%, #8F6418 100%);
+  box-shadow: inset 0 0 0 calc(var(--d) * 0.035) rgba(143, 100, 24, 0.9), inset 0 0 0 calc(var(--d) * 0.085) #F2C14E, inset 0 0 0 calc(var(--d) * 0.1) rgba(90, 58, 8, 0.75), 0 calc(var(--d) * 0.03) calc(var(--d) * 0.08) rgba(0, 0, 0, 0.7);
+  opacity: 0; animation: wm-fx-stamp 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+[data-theme="guildhall"] .refused .wm-fx-card::before { content: ""; left: -10%; top: 50%; width: 120%; height: calc(var(--s) * 0.07); margin-top: calc(var(--s) * -0.035); transform-origin: 0 50%;
+  background: linear-gradient(180deg, #F58B78 0%, #C8342A 35%, #7A120D 100%); box-shadow: 0 0 0 calc(2 * var(--gh-px)) #0B0805; animation: wm-fx-slash 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+[data-theme="guildhall"] .refused .wm-fx-word { transform: translate(-50%, -50%) rotate(-9deg); padding: 0.45em 0.8em 0.38em; font-size: min(calc(var(--s) * 0.12), calc(46 * var(--gh-px))); color: #FFE9E2;
+  background: linear-gradient(180deg, #C8342A 0%, #8E1811 100%); box-shadow: 0 0 0 calc(2 * var(--gh-px)) #0B0805, 0 0 0 calc(4 * var(--gh-px)) #C8342A, 0 0 0 calc(5 * var(--gh-px)) #0B0805; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+  opacity: 0; animation: wm-fx-word 800ms ease-out both; }
+[data-theme="guildhall"] .arrival .wm-fx-card { border-radius: 0; box-shadow: inset 0 0 calc(60 * var(--gh-px)) rgba(255, 233, 168, 0.75), inset 0 0 0 calc(5 * var(--gh-px)) #FFF0BC; animation-duration: 700ms; }
+[data-theme="guildhall"] .arrival.st-sweep .wm-fx-card { animation-delay: 380ms; }
+[data-theme="guildhall"] .arrival.st-beacon .wm-fx-card { animation-duration: 1400ms; }
+[data-theme="guildhall"] .finish .wm-fx-card::before { content: ""; left: -45%; top: 0; bottom: 0; width: 45%; background: linear-gradient(90deg, transparent 0%, rgba(255, 233, 168, 0.2) 50%, transparent 100%); animation: wm-fx-sheen 700ms ease-out both; }
+[data-theme="guildhall"] .finish .wm-fx-word { top: 46%; transform: translate(-50%, -50%); padding: 0.5em 1.5em 0.42em; font-size: min(calc(var(--s) * 0.085), calc(30 * var(--gh-px))); color: #2A1806; text-shadow: 0 1px 0 rgba(255, 246, 210, 0.55);
+  background: linear-gradient(180deg, #FFF0BC 0%, #F2C14E 45%, #C8922C 100%); clip-path: polygon(0.7em 0, calc(100% - 0.7em) 0, 100% 50%, calc(100% - 0.7em) 100%, 0.7em 100%, 0 50%);
+  opacity: 0; animation: wm-fx-word 900ms ease-out both; }
+@keyframes wm-fx-sheen { from { transform: translateX(0); } to { transform: translateX(340%); } }
+@keyframes wm-fx-shade { 0% { opacity: 0; } 25% { opacity: 0.7; } 75% { opacity: 0.7; } 100% { opacity: 0; } }
+/* The seal comes down large, lands a touch small, settles, and lifts away. */
+@keyframes wm-fx-stamp { 0% { opacity: 0; transform: rotate(-14deg) scale(2.3); } 22% { opacity: 1; transform: rotate(-11deg) scale(0.93); } 30% { transform: rotate(-11deg) scale(1); } 80% { opacity: 1; transform: rotate(-11deg) scale(1); } 100% { opacity: 0; transform: rotate(-11deg) scale(1.04); } }
+@keyframes wm-fx-slash { 0% { opacity: 1; transform: rotate(-14deg) scaleX(0); } 20% { transform: rotate(-14deg) scaleX(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: rotate(-14deg) scaleX(1); } }
+@keyframes wm-fx-word { 0% { opacity: 0; } 22% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }

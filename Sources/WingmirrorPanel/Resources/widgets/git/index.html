@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Git</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; }
+  .list { display: grid; column-gap: 40px; align-content: start; }
+  .repo { box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .line { display: flex; align-items: baseline; gap: 16px; min-width: 0; white-space: nowrap; font-size: 24px; line-height: 30px; }
+  .name { flex: 0 1 auto; min-width: 0; max-width: 50%; font-size: 30px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .branch { flex: 1 1 0; min-width: 0; color: var(--wm-muted); overflow: hidden; text-overflow: ellipsis; }
+  .sync { flex: none; color: var(--wm-fg); }
+  .sync.split { color: var(--wm-accent); }
+  .pr { flex: none; margin-left: auto; color: var(--wm-muted); }
+  .state { flex: none; font-family: var(--wm-font-text); color: var(--wm-dim); }
+  .pr .state { margin-left: 12px; }
+  .state.busy { color: var(--wm-muted); }
+  .state.failing { color: var(--wm-accent); font-weight: 600; }
+  .changes { flex: none; color: var(--wm-fg); }
+  .changes.clean { color: var(--wm-dim); }
+  .subject { flex: 1 1 0; min-width: 0; color: var(--wm-muted); overflow: hidden; text-overflow: ellipsis; }
+  .age { flex: none; color: var(--wm-dim); }
+  .title { flex: 1 1 0; min-width: 0; color: var(--wm-muted); overflow: hidden; text-overflow: ellipsis; }
+  .more { display: flex; align-items: center; }
+  /* Rows: two lines each, ruled off from the one above. */
+  .rows .repo.ruled, .rows .more.ruled { border-top: 1px solid var(--wm-line); }
+  /* Cards: the same, with the branch and the pull request on lines of their own. */
+  .cards .list { column-gap: 12px; row-gap: 12px; }
+  .cards .repo { padding: 0 20px; border: 1px solid var(--wm-line); border-radius: var(--wm-radius); gap: 6px; }
+  .cards .repo.failing { border-color: var(--wm-accent); }
+  .cards .name { max-width: 75%; font-size: 32px; letter-spacing: -0.01em; }
+  .cards .branch { color: var(--wm-fg); }
+  .cards .changes:not(.clean) { color: var(--wm-muted); }
+  .cards .state:not(.failing) { color: var(--wm-muted); }
+  :root:not([data-theme="guildhall"]) .cards .repo {
+    background: color-mix(in srgb, var(--wm-fg) 3%, transparent);
+  }
+  .cards .sync { margin-left: auto; }
+  .cards .pr { margin-left: 0; }
+  .cards .more { padding: 0 20px; }
+  .none { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"] .rows .repo.ruled, [data-theme="guildhall"] .rows .more.ruled { border-image: var(--gh-rule) 1; }
+  /* A repository on a card of its own is a dark plate with a thin gold edge. */
+  [data-theme="guildhall"] .cards .repo { border-color: #6E5326; background: linear-gradient(180deg, rgba(8, 6, 4, 0.5) 0%, rgba(8, 6, 4, 0.25) 100%); box-shadow: inset 0 1px 0 rgba(255, 233, 168, 0.08), 0 0 0 1px #0B0805; }
+  [data-theme="guildhall"] .cards .repo.failing { border-color: var(--wm-accent); }
+  [data-theme="guildhall"] .name { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, settings } = await wm.ready();
+  // Two ways to draw a repository: a card of four lines, or a row of two, with as many whole
+  // repositories down as fit. Either can be set in one column the width of the widget, or in
+  // as many columns as have room to be read.
+  const room = { width: size.width - 48, height: size.height - 40 };
+  function plan(cards, across) {
+    const gap = cards ? 12 : 0, columnGap = cards ? 12 : 40, tall = cards ? 172 : 84, least = cards ? 560 : 700;
+    const columns = across ? Math.max(1, Math.floor((room.width + columnGap) / (least + columnGap))) : 1;
+    const down = Math.floor((room.height + gap) / (tall + gap));
+    return { cards, columns, down: Math.max(1, down), tall, places: columns * Math.max(0, down) };
+  }
+  // A second column halves the room for a branch's name, so it is used only when one column
+  // cannot hold every repository: cards before rows, and one column before several.
+  const PLANS = [plan(true, false), plan(false, false), plan(true, true), plan(false, true)];
+  let repos = null, drawn = null;
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val; else if (key === "text") node.textContent = val; else node.setAttribute(key, val);
+    }
+    for (const child of children) if (child !== null && child !== undefined) node.append(child);
+    return node;
+  }
+  const count = (value) => (typeof value === "number" && value > 0 ? Math.round(value) : 0);
+
+  function age(at) {
+    const then = Date.parse(at || "");
+    if (isNaN(then)) return "";
+    const minutes = Math.max(0, Math.floor((Date.now() - then) / 60000));
+    return minutes < 1 ? "now" : minutes < 60 ? `${minutes}m` : minutes < 1440 ? `${Math.floor(minutes / 60)}h` : `${Math.floor(minutes / 1440)}d`;
+  }
+
+  // Everything a repository is drawn from, as text, so two readings can be told apart.
+  function describe(repo) {
+    const staged = count(repo.staged), unstaged = count(repo.unstaged), untracked = count(repo.untracked);
+    const ahead = count(repo.ahead), behind = count(repo.behind);
+    const changes = [staged ? `${staged} staged` : "", unstaged ? `${unstaged} changed` : "", untracked ? `${untracked} new` : ""].filter(Boolean).join(" · ");
+    const last = repo.last || {}, pr = repo.pr || null, checks = (pr && pr.checks) || {};
+    const failing = count(checks.failing), pending = count(checks.pending), passing = count(checks.passing);
+    let state = "", tone = "";
+    if (pr && pr.state && pr.state !== "open") state = pr.state;
+    else if (failing) { state = `${failing} failing`; tone = "failing"; }
+    else if (pending) { state = "checks running"; tone = "busy"; }
+    else if (passing) state = "checks pass";
+    if (pr && pr.draft && tone !== "failing") state = state ? `draft · ${state}` : "draft";
+    return {
+      name: repo.name || repo.folder || "", branch: repo.branch || "",
+      sync: [ahead ? `↑${ahead}` : "", behind ? `↓${behind}` : ""].filter(Boolean).join(" "), split: ahead > 0 && behind > 0,
+      changes: changes || "clean", clean: !changes, quiet: !changes && !ahead && !behind && !failing,
+      subject: last.subject || "", age: age(last.at),
+      pr: pr && typeof pr.number === "number" ? { number: `#${pr.number}`, title: pr.title || "", state, tone } : null,
+    };
+  }
+
+  function prState(pr) { return pr.state ? el("span", { class: "state" + (pr.tone ? " " + pr.tone : ""), text: pr.state }) : null; }
+
+  function row(r, ruled) {
+    return el("section", { class: "repo" + (ruled ? " ruled" : "") },
+      el("div", { class: "line" },
+        el("span", { class: "name", text: r.name }), el("span", { class: "branch wm-mono", text: r.branch }),
+        r.sync ? el("span", { class: "sync wm-mono" + (r.split ? " split" : ""), text: r.sync }) : null,
+        r.pr ? el("span", { class: "pr wm-mono" }, r.pr.number, prState(r.pr)) : null),
+      el("div", { class: "line" },
+        el("span", { class: "changes" + (r.clean ? " clean" : ""), text: r.changes }), el("span", { class: "subject", text: r.subject }),
+        r.age ? el("span", { class: "age wm-mono", text: r.age }) : null));
+  }
+
+  function card(r) {
+    return el("section", { class: "repo" + (r.pr && r.pr.tone === "failing" ? " failing" : "") },
+      el("div", { class: "line" },
+        el("span", { class: "name", text: r.name }),
+        r.sync ? el("span", { class: "sync wm-mono" + (r.split ? " split" : ""), text: r.sync }) : null),
+      el("div", { class: "line" }, el("span", { class: "branch wm-mono", text: r.branch }),
+        el("span", { class: "changes" + (r.clean ? " clean" : ""), text: r.changes })),
+      el("div", { class: "line" }, el("span", { class: "subject", text: r.subject }), r.age ? el("span", { class: "age wm-mono", text: r.age }) : null),
+      r.pr ? el("div", { class: "line" }, el("span", { class: "pr wm-mono", text: r.pr.number }), el("span", { class: "title", text: r.pr.title }), prState(r.pr))
+           : el("div", { class: "line" }, el("span", { class: "subject", text: "no pull request" })));
+  }
+
+  function render(all) {
+    const calm = (text) => root.replaceChildren(el("span", { class: "wm-label", text: "Git" }), el("div", { class: "none" }, el("span", { class: "wm-label", text })));
+    if (!all) return calm("No figures yet");
+    if (all.length === 0) return calm("No repositories in use");
+    const shown = settings.hide_clean ? all.filter((r) => !r.quiet) : all;
+    if (shown.length === 0) return calm(all.length === 1 ? "Clean" : `All ${all.length} clean`);
+    // The first arrangement that shows them all; failing that, the one with the most places.
+    const { cards, columns, down, tall } = PLANS.find((one) => one.places >= shown.length) || PLANS[3];
+    root.className = cards ? "cards" : "rows";
+    // Whole repositories only: when there are more than fit, the last place says how many.
+    const places = columns * down;
+    const fit = shown.length > places ? shown.slice(0, places - 1) : shown;
+    const list = el("div", { class: "list" }, ...fit.map((r, index) => (cards ? card(r) : row(r, index >= columns))));
+    if (fit.length < shown.length) list.append(el("div", { class: "more" + (!cards && fit.length >= columns ? " ruled" : "") }, el("span", { class: "wm-label", text: `+${shown.length - fit.length} more` })));
+    list.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+    list.style.gridAutoRows = `${tall}px`;
+    root.replaceChildren(list);
+  }
+
+  // Ages move on with the clock, so the text is what is compared: a redraw a minute at most.
+  function update() {
+    const all = repos ? repos.map(describe) : null;
+    const next = JSON.stringify(all);
+    if (next === drawn) return;
+    drawn = next;
+    render(all);
+  }
+
+  wm.subscribe("git", (value) => { repos = value && Array.isArray(value.repos) ? value.repos : null; update(); });
+  wm.subscribe("clock", update);
+})();
+</script>
+</body>
+</html>

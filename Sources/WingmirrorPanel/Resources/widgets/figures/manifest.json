@@ -1,0 +1,63 @@
+{
+  "id": "figures",
+  "name": "Figures",
+  "description": "Your answers, sessions and time",
+  "version": "1.0.0",
+  "sizes": [
+    [3, 2],
+    [4, 2],
+    [6, 2],
+    [3, 4],
+    [4, 4]
+  ],
+  "min_size": [2, 2],
+  "data": ["tally"],
+  "actions": [],
+  "network": [],
+  "settings": [
+    {
+      "key": "period",
+      "type": "select",
+      "label": "Period",
+      "options": ["Today", "7 days"],
+      "default": "Today"
+    },
+    {
+      "key": "panel",
+      "type": "toggle",
+      "label": "Answered on the panel",
+      "default": true
+    },
+    {
+      "key": "terminal",
+      "type": "toggle",
+      "label": "Answered in the terminal",
+      "default": true
+    },
+    {
+      "key": "sessions",
+      "type": "toggle",
+      "label": "Sessions",
+      "default": true
+    },
+    {
+      "key": "saved",
+      "type": "toggle",
+      "label": "Time saved (an estimate)",
+      "description": "Not measured: a terminal answer can be timed as late as its command finishing, so this errs high",
+      "default": true
+    },
+    {
+      "key": "typical",
+      "type": "toggle",
+      "label": "Typical time to answer",
+      "default": true
+    },
+    {
+      "key": "strip",
+      "type": "toggle",
+      "label": "Show the last 14 days",
+      "default": true
+    }
+  ]
+}

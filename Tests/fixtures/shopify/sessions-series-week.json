@@ -1,0 +1,116 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": {
+    "columns": [
+     {
+      "name": "day",
+      "dataType": "DAY_TIMESTAMP",
+      "displayName": "Day"
+     },
+     {
+      "name": "sessions",
+      "dataType": "INTEGER",
+      "displayName": "Sessions"
+     },
+     {
+      "name": "conversion_rate",
+      "dataType": "PERCENT",
+      "displayName": "Conversion rate"
+     },
+     {
+      "name": "comparison_day__previous_period",
+      "dataType": "DAY_TIMESTAMP",
+      "displayName": "Day (previous_period)"
+     },
+     {
+      "name": "comparison_sessions__previous_period",
+      "dataType": "INTEGER",
+      "displayName": "Sessions (previous_period)"
+     },
+     {
+      "name": "comparison_conversion_rate__previous_period",
+      "dataType": "PERCENT",
+      "displayName": "Conversion rate (previous_period)"
+     }
+    ],
+    "rows": [
+     {
+      "day": "2026-11-21",
+      "sessions": "2799",
+      "conversion_rate": "0.012504465880671669",
+      "comparison_day__previous_period": "2026-11-14",
+      "comparison_sessions__previous_period": "3417",
+      "comparison_conversion_rate__previous_period": "0.012291483757682178"
+     },
+     {
+      "day": "2026-11-22",
+      "sessions": "3528",
+      "conversion_rate": "0.012755102040816327",
+      "comparison_day__previous_period": "2026-11-15",
+      "comparison_sessions__previous_period": "3187",
+      "comparison_conversion_rate__previous_period": "0.011923438970818953"
+     },
+     {
+      "day": "2026-11-23",
+      "sessions": "2411",
+      "conversion_rate": "0.012028204064703443",
+      "comparison_day__previous_period": "2026-11-16",
+      "comparison_sessions__previous_period": "2711",
+      "comparison_conversion_rate__previous_period": "0.011803762449280709"
+     },
+     {
+      "day": "2026-11-24",
+      "sessions": "2974",
+      "conversion_rate": "0.012441156691324815",
+      "comparison_day__previous_period": "2026-11-17",
+      "comparison_sessions__previous_period": "2191",
+      "comparison_conversion_rate__previous_period": "0.010953902327704245"
+     },
+     {
+      "day": "2026-11-25",
+      "sessions": "2326",
+      "conversion_rate": "0.012037833190025795",
+      "comparison_day__previous_period": "2026-11-18",
+      "comparison_sessions__previous_period": "2670",
+      "comparison_conversion_rate__previous_period": "0.011610486891385767"
+     },
+     {
+      "day": "2026-11-26",
+      "sessions": "2430",
+      "conversion_rate": "0.012345679012345678",
+      "comparison_day__previous_period": "2026-11-19",
+      "comparison_sessions__previous_period": "2987",
+      "comparison_conversion_rate__previous_period": "0.012052226314027453"
+     },
+     {
+      "day": "2026-11-27",
+      "sessions": "2904",
+      "conversion_rate": "0.012741046831955923",
+      "comparison_day__previous_period": "2026-11-20",
+      "comparison_sessions__previous_period": "2802",
+      "comparison_conversion_rate__previous_period": "0.011777301927194861"
+     }
+    ]
+   },
+   "parseErrors": []
+  }
+ },
+ "extensions": {
+  "shopifyqlCost": {
+   "requestedQueryCost": 6,
+   "maximumAvailable": 1000,
+   "currentlyAvailable": 956,
+   "windowResetAt": "2026-11-27T15:21:00+00:00"
+  },
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

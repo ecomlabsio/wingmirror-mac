@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and security · Wingmirror docs</title>
+<meta name="description" content="It listens on 127.0.0.1 only. What goes out, what it reads, what it keeps, and what can answer a request.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/privacy/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/privacy/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Privacy and security · Wingmirror docs">
+<meta property="og:description" content="It listens on 127.0.0.1 only. What goes out, what it reads, what it keeps, and what can answer a request.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Privacy and security</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/" aria-current="page">Privacy and security</a>
+</li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/" aria-current="page">Privacy and security</a>
+</li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · The app</p>
+<article class="doc">
+<h1 id="top">Privacy and security</h1>
+<p>Wingmirror handles session and approval data on your Mac. There is no Wingmirror account or telemetry. The built-in network requests, local records and optional integrations are described below.</p>
+<ul>
+<li><strong>It listens on 127.0.0.1 only.</strong> Nothing off the Mac can reach it. It also refuses any request addressed to another host name, and its API, the agents' endpoints and the live stream refuse any request from a web page other than its own, so a page open in your browser cannot read your sessions or post a decision. The panel's own page, fonts and widget files are plain read-only files and are served to anything on the Mac that asks.</li>
+<li><strong>What goes out.</strong> The update check asks <code>api.github.com</code> for the latest release without sending session data. If you enable <strong>Show Pull Requests in the Git Widget</strong>, a Git widget on a page can run <code>gh pr view</code> in each active Claude Code repository at most once a minute. This uses your GitHub CLI credentials. Shopify connection checks, token requests and analytics queries go directly to the store's own <code>myshopify.com</code> address. <a href="/docs/shopify/#what-is-read-and-what-is-not">Automatic refresh</a> requires a connected store and a Shopify widget in the layout. Built-in widgets declare no network hosts. Custom widgets may contact hosts in their manifest, and actions you configure can open URLs or run commands that use the network.</li>
+<li><strong>Only the panel can answer.</strong> Approving, denying, answering a question, changing a setting and reading what the agents are asking to run all need a secret that is made afresh each time the app opens. The live app passes it directly to its own panel page. The native menu has separate credentials. A headless test server on a spare port intentionally accepts local test calls without this secret. Use only synthetic data in that mode. Another program on the Mac, an agent included, cannot approve a request by calling the app.</li>
+<li><strong>What other programs can do.</strong> The endpoints agents report to carry no secret, so any program on your Mac can put a session or a card on the panel, or ask for a decision. None can answer one.</li>
+<li><strong>What it reads.</strong> Claude Code's transcripts under <code>~/.claude/projects/</code>, for the token counts of today's messages and nothing else. The three settings files it connects through, its own hooks file in GitHub Copilot's folder, and Cursor's hooks file. The status updates and hook events the agents send it, which include the commands and file changes they ask permission for. The list of running processes, to find a session's terminal and the folders Claude Code is working in. The Claude desktop app's records of its Claude Code sessions, for which sessions it lists and whether each is archived; a record's other contents, the session's title among them, are not kept, logged or shown. Claude Code's own record of a running session (under <code>~/.claude/sessions/</code>), for each unended Claude session on the panel, to show when its permission prompt opens or closes and clear a request answered at the keyboard; nothing else in it is kept, logged or shown. While a Git widget is on a page, it asks git three questions in those folders every ten seconds (<code>rev-parse</code>, <code>status</code>, <code>log</code>) and changes nothing. While a System widget is on a page, the Mac's own processor, memory, disk and battery figures.</li>
+<li><strong>Shopify credentials.</strong> Wingmirror stores the token or app credentials in the Mac's Keychain. The widget receives store information, product names and analytics without the credentials. <strong>Disconnect</strong> removes the Keychain entry. If removal fails, the connection stays listed so you can retry.</li>
+<li><strong>What it keeps.</strong> Requests, cards, what each session was doing and the day's timeline are held in memory and gone when the app quits. A fortnight of counts and answer times, with no command or project name among them, is kept for the Figures widget. The list of sessions on the panel is kept so that a restart does not empty it: which sessions, the folders they work in, their models, states, times and last figures, in a file only you can read, and never a command, a request, an answer or a prompt. What is on disk is listed under <a href="/docs/files/#where-the-app-keeps-its-files">Where the app keeps its files</a>.</li>
+<li><strong>Diagnostics and developer captures.</strong> Optional <a href="/docs/diagnostics/">diagnostics</a> record taps, times and fixed button and tool names locally. You can copy the report to your clipboard. The separate developer setting <code>WINGMIRROR_CAPTURE_DIR</code> writes raw hook headers and bodies to disk, including potentially sensitive commands and file contents. Leave it unset for ordinary use and use synthetic sessions for fixtures.</li>
+<li><strong>Widgets are boxed in.</strong> Every widget, built-in ones included, runs in a sandboxed frame that can run scripts and nothing more: it cannot see the panel's page, call the app, open a window, or reach the network beyond any hosts its manifest names. It gets the data its manifest lists, through the panel. A widget you added gets the short summary of a request, never its whole text, and cannot approve, deny, answer a question, bring a terminal forward, change the brightness, run one of your actions, or hide or end a session unless you allow it from the menu; Wingmirror serves a verified copy of the files, checks for changes every two seconds and withdraws permissions before serving a changed copy.</li>
+<li><strong>A locked Mac shows nothing.</strong> While the Mac is locked the panel is covered in black and takes no touches.</li>
+<li><strong>Actions are yours alone.</strong> What the action grid's buttons run is defined in a file on the Mac. The panel never sees the commands, only the buttons' names and icons.</li>
+<li><strong>Your logo is shown as a picture only.</strong> An SVG chosen as a logo can run no script and load nothing.</li>
+</ul>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/files/" rel="prev"><span class="label">Previous</span>Files, updating and removing</a>
+<a class="next" href="/docs/own-widgets/" rel="next"><span class="label">Next</span>Writing your own widgets</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

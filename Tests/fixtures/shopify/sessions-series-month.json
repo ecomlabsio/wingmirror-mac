@@ -1,0 +1,300 @@
+{
+ "data": {
+  "shopifyqlQuery": {
+   "tableData": {
+    "columns": [
+     {
+      "name": "day",
+      "dataType": "DAY_TIMESTAMP",
+      "displayName": "Day"
+     },
+     {
+      "name": "sessions",
+      "dataType": "INTEGER",
+      "displayName": "Sessions"
+     },
+     {
+      "name": "conversion_rate",
+      "dataType": "PERCENT",
+      "displayName": "Conversion rate"
+     },
+     {
+      "name": "comparison_day__previous_period",
+      "dataType": "DAY_TIMESTAMP",
+      "displayName": "Day (previous_period)"
+     },
+     {
+      "name": "comparison_sessions__previous_period",
+      "dataType": "INTEGER",
+      "displayName": "Sessions (previous_period)"
+     },
+     {
+      "name": "comparison_conversion_rate__previous_period",
+      "dataType": "PERCENT",
+      "displayName": "Conversion rate (previous_period)"
+     }
+    ],
+    "rows": [
+     {
+      "day": "2026-10-29",
+      "sessions": "2479",
+      "conversion_rate": "0.011294876966518758",
+      "comparison_day__previous_period": "2026-09-29",
+      "comparison_sessions__previous_period": "3012",
+      "comparison_conversion_rate__previous_period": "0.012948207171314742"
+     },
+     {
+      "day": "2026-10-30",
+      "sessions": "3280",
+      "conversion_rate": "0.012195121951219513",
+      "comparison_day__previous_period": "2026-09-30",
+      "comparison_sessions__previous_period": "2672",
+      "comparison_conversion_rate__previous_period": "0.012724550898203593"
+     },
+     {
+      "day": "2026-10-31",
+      "sessions": "3751",
+      "conversion_rate": "0.012263396427619302",
+      "comparison_day__previous_period": "2026-10-01",
+      "comparison_sessions__previous_period": "3136",
+      "comparison_conversion_rate__previous_period": "0.013073979591836735"
+     },
+     {
+      "day": "2026-11-01",
+      "sessions": "3149",
+      "conversion_rate": "0.012067322959669736",
+      "comparison_day__previous_period": "2026-10-02",
+      "comparison_sessions__previous_period": "2857",
+      "comparison_conversion_rate__previous_period": "0.01295064753237662"
+     },
+     {
+      "day": "2026-11-02",
+      "sessions": "3367",
+      "conversion_rate": "0.012177012177012177",
+      "comparison_day__previous_period": "2026-10-03",
+      "comparison_sessions__previous_period": "3135",
+      "comparison_conversion_rate__previous_period": null
+     },
+     {
+      "day": "2026-11-03",
+      "sessions": "2816",
+      "conversion_rate": "0.01171875",
+      "comparison_day__previous_period": "2026-10-04",
+      "comparison_sessions__previous_period": "3833",
+      "comparison_conversion_rate__previous_period": "0.013566397078006782"
+     },
+     {
+      "day": "2026-11-04",
+      "sessions": "2718",
+      "conversion_rate": "0.01177336276674025",
+      "comparison_day__previous_period": "2026-10-05",
+      "comparison_sessions__previous_period": "2457",
+      "comparison_conversion_rate__previous_period": "0.012617012617012617"
+     },
+     {
+      "day": "2026-11-05",
+      "sessions": "2655",
+      "conversion_rate": "0.011676082862523541",
+      "comparison_day__previous_period": "2026-10-06",
+      "comparison_sessions__previous_period": "2454",
+      "comparison_conversion_rate__previous_period": "0.01263243683781581"
+     },
+     {
+      "day": "2026-11-06",
+      "sessions": "3126",
+      "conversion_rate": "0.011836212412028152",
+      "comparison_day__previous_period": "2026-10-07",
+      "comparison_sessions__previous_period": "2633",
+      "comparison_conversion_rate__previous_period": "0.012913026965438662"
+     },
+     {
+      "day": "2026-11-07",
+      "sessions": "4105",
+      "conversion_rate": "0.012423873325213155",
+      "comparison_day__previous_period": "2026-10-08",
+      "comparison_sessions__previous_period": "2819",
+      "comparison_conversion_rate__previous_period": "0.012770485987938986"
+     },
+     {
+      "day": "2026-11-08",
+      "sessions": "3833",
+      "conversion_rate": "0.012261935820506132",
+      "comparison_day__previous_period": "2026-10-09",
+      "comparison_sessions__previous_period": "2977",
+      "comparison_conversion_rate__previous_period": "0.013100436681222707"
+     },
+     {
+      "day": "2026-11-09",
+      "sessions": "2718",
+      "conversion_rate": "0.01177336276674025",
+      "comparison_day__previous_period": "2026-10-10",
+      "comparison_sessions__previous_period": "2742",
+      "comparison_conversion_rate__previous_period": null
+     },
+     {
+      "day": "2026-11-10",
+      "sessions": "2877",
+      "conversion_rate": "0.011817865832464372",
+      "comparison_day__previous_period": "2026-10-11",
+      "comparison_sessions__previous_period": "3116",
+      "comparison_conversion_rate__previous_period": "0.013157894736842105"
+     },
+     {
+      "day": "2026-11-11",
+      "sessions": "2404",
+      "conversion_rate": "0.011231281198003328",
+      "comparison_day__previous_period": "2026-10-12",
+      "comparison_sessions__previous_period": "2317",
+      "comparison_conversion_rate__previous_period": "0.012516184721622789"
+     },
+     {
+      "day": "2026-11-12",
+      "sessions": "2749",
+      "conversion_rate": "0.011640596580574755",
+      "comparison_day__previous_period": "2026-10-13",
+      "comparison_sessions__previous_period": "2273",
+      "comparison_conversion_rate__previous_period": "0.012318521777386713"
+     },
+     {
+      "day": "2026-11-13",
+      "sessions": "3046",
+      "conversion_rate": "0.011818778726198293",
+      "comparison_day__previous_period": "2026-10-14",
+      "comparison_sessions__previous_period": "2100",
+      "comparison_conversion_rate__previous_period": "0.011904761904761904"
+     },
+     {
+      "day": "2026-11-14",
+      "sessions": "3417",
+      "conversion_rate": "0.012291483757682178",
+      "comparison_day__previous_period": "2026-10-15",
+      "comparison_sessions__previous_period": "2317",
+      "comparison_conversion_rate__previous_period": "0.012516184721622789"
+     },
+     {
+      "day": "2026-11-15",
+      "sessions": "3187",
+      "conversion_rate": "0.011923438970818953",
+      "comparison_day__previous_period": "2026-10-16",
+      "comparison_sessions__previous_period": "2542",
+      "comparison_conversion_rate__previous_period": "0.012588512981904013"
+     },
+     {
+      "day": "2026-11-16",
+      "sessions": "2711",
+      "conversion_rate": "0.011803762449280709",
+      "comparison_day__previous_period": "2026-10-17",
+      "comparison_sessions__previous_period": "3100",
+      "comparison_conversion_rate__previous_period": "0.013225806451612903"
+     },
+     {
+      "day": "2026-11-17",
+      "sessions": "2191",
+      "conversion_rate": "0.010953902327704245",
+      "comparison_day__previous_period": "2026-10-18",
+      "comparison_sessions__previous_period": "2854",
+      "comparison_conversion_rate__previous_period": "0.01296426068675543"
+     },
+     {
+      "day": "2026-11-18",
+      "sessions": "2670",
+      "conversion_rate": "0.011610486891385767",
+      "comparison_day__previous_period": "2026-10-19",
+      "comparison_sessions__previous_period": "2777",
+      "comparison_conversion_rate__previous_period": "0.012963629816348578"
+     },
+     {
+      "day": "2026-11-19",
+      "sessions": "2987",
+      "conversion_rate": "0.012052226314027453",
+      "comparison_day__previous_period": "2026-10-20",
+      "comparison_sessions__previous_period": "2652",
+      "comparison_conversion_rate__previous_period": "0.01282051282051282"
+     },
+     {
+      "day": "2026-11-20",
+      "sessions": "2802",
+      "conversion_rate": "0.011777301927194861",
+      "comparison_day__previous_period": "2026-10-21",
+      "comparison_sessions__previous_period": "2583",
+      "comparison_conversion_rate__previous_period": "0.012775842044134728"
+     },
+     {
+      "day": "2026-11-21",
+      "sessions": "2799",
+      "conversion_rate": "0.012504465880671669",
+      "comparison_day__previous_period": "2026-10-22",
+      "comparison_sessions__previous_period": "3062",
+      "comparison_conversion_rate__previous_period": "0.013063357282821686"
+     },
+     {
+      "day": "2026-11-22",
+      "sessions": "3528",
+      "conversion_rate": "0.012755102040816327",
+      "comparison_day__previous_period": "2026-10-23",
+      "comparison_sessions__previous_period": "2889",
+      "comparison_conversion_rate__previous_period": "0.012807199723087574"
+     },
+     {
+      "day": "2026-11-23",
+      "sessions": "2411",
+      "conversion_rate": "0.012028204064703443",
+      "comparison_day__previous_period": "2026-10-24",
+      "comparison_sessions__previous_period": "3125",
+      "comparison_conversion_rate__previous_period": "0.01312"
+     },
+     {
+      "day": "2026-11-24",
+      "sessions": "2974",
+      "conversion_rate": "0.012441156691324815",
+      "comparison_day__previous_period": "2026-10-25",
+      "comparison_sessions__previous_period": "3139",
+      "comparison_conversion_rate__previous_period": "0.013061484549219496"
+     },
+     {
+      "day": "2026-11-25",
+      "sessions": "2326",
+      "conversion_rate": "0.012037833190025795",
+      "comparison_day__previous_period": "2026-10-26",
+      "comparison_sessions__previous_period": "2811",
+      "comparison_conversion_rate__previous_period": "0.012806830309498399"
+     },
+     {
+      "day": "2026-11-26",
+      "sessions": "2430",
+      "conversion_rate": "0.012345679012345678",
+      "comparison_day__previous_period": "2026-10-27",
+      "comparison_sessions__previous_period": "2448",
+      "comparison_conversion_rate__previous_period": "0.012663398692810458"
+     },
+     {
+      "day": "2026-11-27",
+      "sessions": "2904",
+      "conversion_rate": "0.012741046831955923",
+      "comparison_day__previous_period": "2026-10-28",
+      "comparison_sessions__previous_period": "3208",
+      "comparison_conversion_rate__previous_period": "0.013092269326683292"
+     }
+    ]
+   },
+   "parseErrors": []
+  }
+ },
+ "extensions": {
+  "shopifyqlCost": {
+   "requestedQueryCost": 6,
+   "maximumAvailable": 1000,
+   "currentlyAvailable": 934,
+   "windowResetAt": "2026-11-27T15:21:00+00:00"
+  },
+  "cost": {
+   "requestedQueryCost": 3,
+   "actualQueryCost": 3,
+   "throttleStatus": {
+    "maximumAvailable": 4000.0,
+    "currentlyAvailable": 3997,
+    "restoreRate": 200.0
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+name: Checks
+
+# Keep the paid macOS runner opt-in.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check manifests, JavaScript and shell scripts
+        run: python3 tools/check-resources.py
+      - name: Docs pages are up to date
+        run: python3 tools/make-site-docs.py --check
+      - name: Check the whole static site
+        run: python3 tools/check-site.py
+
+  build-and-test:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      # With the tests, so a warning in a test target counts too. pipefail, or a build that fails
+      # would pass this step on the strength of tee.
+      - name: Build
+        run: |
+          set -o pipefail
+          swift build --build-tests 2>&1 | tee build.log
+      - name: No warnings
+        run: "! grep -E 'warning:' build.log"
+      - name: Test
+        run: WINGMIRROR_TEST_PICTURES="$RUNNER_TEMP/wingmirror-tests" swift test
+      - name: Release build
+        run: swift build -c release

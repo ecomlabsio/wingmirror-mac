@@ -1,0 +1,34 @@
+{
+  "id": "grid",
+  "name": "Action Grid",
+  "description": "Your own buttons",
+  "version": "1.0.0",
+  "sizes": [
+    [2, 2],
+    [4, 2],
+    [6, 2],
+    [4, 4],
+    [6, 4],
+    [12, 2],
+    [12, 4]
+  ],
+  "min_size": [1, 1],
+  "data": ["grid"],
+  "actions": ["run_action"],
+  "network": [],
+  "settings": [
+    {
+      "key": "columns",
+      "type": "select",
+      "label": "Columns",
+      "options": ["auto", 2, 3, 4, 5, 6, 7, 8],
+      "default": "auto"
+    },
+    {
+      "key": "labels",
+      "type": "toggle",
+      "label": "Show labels",
+      "default": true
+    }
+  ]
+}

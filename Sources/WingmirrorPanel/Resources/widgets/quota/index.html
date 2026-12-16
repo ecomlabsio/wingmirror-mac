@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quota</title>
+<link rel="stylesheet" href="/web/tokens.css">
+<style>
+  #root { position: absolute; inset: 0; box-sizing: border-box; padding: 24px 32px; display: flex; flex-direction: column; }
+  #root > .wm-label { color: var(--wm-fg); }
+  .windows { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 26px; }
+  .window { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  #root:not(.short) .window { text-align: center; }
+  /* The narrower of the ring's two dimensions sets its diameter and the type inside it.
+     Leave room for a third digit as the limit approaches. */
+  .ring { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; margin: 12px 0; container-type: size; }
+  .ring svg { width: 100%; height: 100%; }
+  .ring .value { position: absolute; display: flex; align-items: baseline; }
+  .ring .number { font-size: min(30cqmin, 120px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
+  .ring .unit { font-size: min(12cqmin, 48px); margin-left: 0.12em; color: var(--wm-muted); }
+  .ring .state { font: 600 min(21cqmin, 54px)/1 var(--wm-font-label); }
+  .resets { font-size: 26px; color: var(--wm-muted); line-height: 1.25; }
+  .resets b { font-weight: 500; color: var(--wm-fg); }
+  .hint { font-family: var(--wm-font-label); font-weight: 500; text-wrap: balance; }
+  .near .number, .near .wm-label { color: var(--wm-accent); }
+  .none { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; text-align: center; font-size: 26px; }
+  /* Two-row sizes: the ring sits beside its text. */
+  .short .windows { margin-top: 10px; gap: 20px; }
+  .short .window { flex-direction: row; align-items: center; gap: 14px; flex-wrap: wrap; align-content: center; }
+  .short .window > .wm-label { flex: 0 0 100%; }
+  .short .ring { flex: 0 0 min(42%, 150px); height: 150px; margin: 0; }
+  .short .ring .unit { font-size: 22px; }
+  .short .resets { flex: 1 1 0; min-width: 0; font-size: 24px; }
+
+  /* ---- Guildhall ----
+     This widget's share of the theme that is more than colours; the gold, the frames, the bars
+     and the buttons are in tokens.css. */
+  [data-theme="guildhall"] .ring .number { text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6); }
+  [data-theme="guildhall"] .near .number, [data-theme="guildhall"] .near .wm-label { color: var(--gh-ember); }
+  [data-theme="guildhall"] #root > .wm-label { align-self: flex-start; background: var(--gh-plate-ground); box-shadow: var(--gh-plate); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/web/sdk/wm.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const root = document.getElementById("root");
+  const { size, theme } = await wm.ready();
+  const ornate = !!theme && theme.id === "guildhall";   // the rings are drawn as dials
+  // The widget can be any height from its least up, at any type size, so it goes by the room
+  // it actually has: the full layout from about three and a half rows, the short one below.
+  let rows = size.height >= 520 ? 4 : 2;
+  const limits = {};
+  let nextRender = 0;
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (key === "class") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else if (val !== null && val !== undefined && val !== false) node.setAttribute(key, val);
+    }
+    for (const child of children) if (child) node.append(child);
+    return node;
+  }
+  const two = (n) => String(n).padStart(2, "0");
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  function resetText(epochSeconds, now) {
+    const at = new Date(epochSeconds * 1000);
+    const left = Math.max(1, Math.round((at - now) / 60000));
+    const sameDay = at.toDateString() === new Date(now).toDateString();
+    const when = `${sameDay ? "" : DAYS[at.getDay()] + " "}${two(at.getHours())}:${two(at.getMinutes())}`;
+    const d = Math.floor(left / 1440), h = Math.floor((left % 1440) / 60), m = left % 60;
+    const inText = d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${two(m)}m` : `${m}m`;
+    return { when, inText };
+  }
+
+  function ring(percent, label) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 200 200");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", label);
+    const radius = 88, around = 2 * Math.PI * radius;
+    const track = document.createElementNS(NS, "circle");
+    const fill = document.createElementNS(NS, "circle");
+    for (const circle of [track, fill]) {
+      circle.setAttribute("cx", "100"); circle.setAttribute("cy", "100"); circle.setAttribute("r", String(radius));
+      circle.setAttribute("fill", "none"); circle.setAttribute("stroke-width", "14");
+    }
+    track.setAttribute("stroke", "var(--wm-track)");
+    fill.setAttribute("stroke", percent !== null && percent >= 90 ? "var(--wm-accent)" : "var(--wm-fg)");
+    fill.setAttribute("stroke-dasharray", `${(around * (percent || 0)) / 100} ${around}`);
+    fill.setAttribute("transform", "rotate(-90 100 100)");
+    svg.append(track, fill);
+    if (ornate) dial(svg, track, fill, percent, around);
+    return svg;
+  }
+
+  // The same ring as a dial: a gold bezel round it, a mark where it starts, and the arc cut
+  // into forty. What it measures and how far round it goes are untouched.
+  function dial(svg, track, fill, percent, around) {
+    const NS = "http://www.w3.org/2000/svg";
+    const make = (tag, attrs) => { const node = document.createElementNS(NS, tag); for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, val); return node; };
+    const defs = make("defs", {});
+    const blend = (id, stops) => { const g = make("linearGradient", { id, x1: "0", y1: "0", x2: "1", y2: "1" }); stops.forEach(([at, colour]) => g.append(make("stop", { offset: at, "stop-color": colour }))); defs.append(g); };
+    blend("dial-gold", [["0", "#F8E09A"], ["0.5", "#B8903A"], ["1", "#6E5326"]]);
+    blend("dial-blue", [["0", "#9CCBFF"], ["0.5", "#4A8FEA"], ["1", "#1F4FA8"]]);
+    blend("dial-ember", [["0", "#FFC27A"], ["0.5", "#F2874A"], ["1", "#B8431C"]]);
+    track.setAttribute("stroke", "#0C0906");
+    fill.setAttribute("stroke", percent !== null && percent >= 90 ? "url(#dial-ember)" : "url(#dial-blue)");
+    const circle = (r, stroke, width, more) => make("circle", Object.assign({ cx: "100", cy: "100", r: String(r), fill: "none", stroke, "stroke-width": String(width) }, more || {}));
+    const step = around / 40;
+    svg.prepend(defs);
+    svg.append(
+      circle(88, "#0C0906", 14, { "stroke-dasharray": `1.2 ${step - 1.2}`, "stroke-dashoffset": "0.6", transform: "rotate(-90 100 100)" }),
+      circle(98, "url(#dial-gold)", 3), circle(99.6, "#0B0805", 0.8), circle(96, "#0B0805", 1),
+      circle(80, "#6E5326", 1.2), circle(81, "#0B0805", 0.8),
+      make("path", { d: "M100 3 106 12 100 21 94 12Z", fill: "url(#dial-gold)", stroke: "#0B0805", "stroke-width": "1" }));
+  }
+
+  function expired(data, now) {
+    return Number.isFinite(data?.resets_at) && data.resets_at * 1000 <= now;
+  }
+
+  function block(title, data, now) {
+    const ended = expired(data, now);
+    const used = data?.used_percentage;
+    const percent = !ended && Number.isFinite(used) && used >= 0 && used <= 100 ? used : null;
+    const value = percent === null ? null : percent > 0 && percent < 1 ? "<1" : String(Math.round(percent));
+    const state = ended ? "Reset" : "Waiting";
+    const reset = percent !== null && Number.isFinite(data.resets_at) ? resetText(data.resets_at, now) : null;
+    if (reset) nextRender = Math.min(nextRender, data.resets_at * 1000);
+    return el("section", { class: "window" + (percent !== null && percent >= 90 ? " near" : "") },
+      el("span", { class: "wm-label", text: title }),
+      el("div", { class: "ring" }, ring(percent, value === null ? state : `${value}% used`),
+        value === null ? el("span", { class: "value state", "aria-hidden": true, text: state })
+          : el("div", { class: "value wm-mono", "aria-hidden": true },
+            el("span", { class: "number", text: value }), el("span", { class: "unit", text: "%" }))),
+      reset ? el("div", { class: "resets wm-mono" },
+        el("div", {}, rows <= 2 ? null : "resets ", el("b", { text: reset.when })), el("div", { text: `in ${reset.inText}` }))
+        : el("div", { class: "resets hint", text: value === null ? "Check after Claude replies" : "Reset time unknown" }));
+  }
+
+  function render() {
+    const now = Date.now();
+    nextRender = now - now % 60000 + 60000;
+    root.className = rows <= 2 ? "short" : "";
+    const head = el("span", { class: "wm-label", text: "Claude quota" });
+    if (!limits.five_hour && !limits.seven_day) {
+      root.replaceChildren(head, el("div", { class: "none" },
+        el("span", { class: "wm-label", text: "No quota reported yet" }),
+        el("span", { class: "hint", text: "Check again after a reply in Claude Code." })));
+      return;
+    }
+    root.replaceChildren(head, el("div", { class: "windows" }, block("Session · 5h", limits.five_hour, now), block("Weekly", limits.seven_day, now)));
+  }
+
+  wm.subscribe("usage", (usage) => {
+    const reported = usage?.raw?.rate_limits;
+    // The bus omits expired windows. Remember an observed reset until the next
+    // reading, without showing its old percentage or guessing what replaced it.
+    for (const key of ["five_hour", "seven_day"]) {
+      const previous = limits[key];
+      limits[key] = reported?.[key] ?? (expired(previous, Date.now()) ? { resets_at: previous.resets_at } : null);
+    }
+    render();
+  });
+  wm.subscribe("clock", () => { if (Date.now() >= nextRender) render(); });
+  wm.onSeen((seen) => { if (seen) render(); });
+  wm.onResize((next) => { rows = next.height >= 520 ? 4 : 2; render(); });
+})();
+</script>
+</body>
+</html>

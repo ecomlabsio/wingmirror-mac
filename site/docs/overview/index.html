@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wingmirror · Wingmirror docs</title>
+<meta name="description" content="What the panel shows: the agents page, approvals, the usage page, the look, the ambient page, widgets and pages, the System and Git widgets and the action grid, a Shopify store, touch and locking.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/overview/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/overview/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Wingmirror · Wingmirror docs">
+<meta property="og:description" content="What the panel shows: the agents page, approvals, the usage page, the look, the ambient page, widgets and pages, the System and Git widgets and the action grid, a Shopify store, touch and locking.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Overview</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/" aria-current="page">Overview</a>
+<ul>
+<li><a href="#quick-start">Quick start</a>
+</li>
+<li><a href="#what-it-does">What it does</a>
+<ul>
+<li><a href="#the-agents-page">The agents page</a></li>
+<li><a href="#approvals">Approvals</a></li>
+<li><a href="#the-usage-page">The usage page</a></li>
+<li><a href="#the-look">The look</a></li>
+<li><a href="#the-ambient-page">The ambient page</a></li>
+<li><a href="#widgets-and-pages">Widgets and pages</a></li>
+<li><a href="#system-git-and-the-action-grid">System, Git and the action grid</a></li>
+<li><a href="#a-shopify-store">A Shopify store</a></li>
+<li><a href="#touch">Touch</a></li>
+<li><a href="#locking">Locking</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/" aria-current="page">Overview</a>
+<ul>
+<li><a href="#quick-start">Quick start</a>
+</li>
+<li><a href="#what-it-does">What it does</a>
+<ul>
+<li><a href="#the-agents-page">The agents page</a></li>
+<li><a href="#approvals">Approvals</a></li>
+<li><a href="#the-usage-page">The usage page</a></li>
+<li><a href="#the-look">The look</a></li>
+<li><a href="#the-ambient-page">The ambient page</a></li>
+<li><a href="#widgets-and-pages">Widgets and pages</a></li>
+<li><a href="#system-git-and-the-action-grid">System, Git and the action grid</a></li>
+<li><a href="#a-shopify-store">A Shopify store</a></li>
+<li><a href="#touch">Touch</a></li>
+<li><a href="#locking">Locking</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Start</p>
+<article class="doc">
+<h1 id="top">Wingmirror</h1>
+<p>Wingmirror is a macOS menu bar app that shows which coding sessions are working and which need your attention. Read a proposed change, approve a command or bring the session's terminal forward from one panel.</p>
+<p><a href="https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.0">Wingmirror v1.0.0</a> · <a href="/">Website</a> · <a href="/docs/">Documentation</a> · <a href="#quick-start">Quick start</a> · <a href="/docs/status/">Known limits</a> · <a href="/docs/roadmap/">Roadmap</a> · <a href="/docs/licence/#mit-licence">MIT licence</a></p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/panel-attention.png" width="2560" height="720" alt="The Agents page with four sample sessions. One needs approval, one is waiting for a reply and two are working.">
+</div>
+</figure>
+<p>Claude Code and Codex can send permission requests to the panel. GitHub Copilot and Cursor show activity by default. Their connections are <a href="/docs/status/">still awaiting tests with real sessions</a>. Other local agents can <a href="/docs/other-agents/">report over HTTP</a>.</p>
+<p>Use a window on any display with the mouse, or tap the panel on a Corsair Xeneon Edge. Wingmirror starts with <strong>Agents</strong> and <strong>Usage</strong> pages. You can <a href="/docs/arranging-the-panel/">arrange your own widgets</a> and optionally <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">show Shopify sales beside your sessions</a>.</p>
+<p><strong>v1.0.0 · 16 December 2026.</strong> Build from source and choose <strong>Show Demo</strong> in the menu bar to try the panel with sample sessions and store figures. Open <strong>Wingmirror v1.0.0 Release Notes</strong> in the menu for current issues and planned upgrades.</p>
+<ul>
+<li><strong>Known issues.</strong> Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See <a href="/docs/status/">current limits</a>.</li>
+<li><strong>Up next.</strong> A signed and notarised Mac download, keeping reviews open across page changes, then live tests for Copilot and Cursor. See the <a href="/docs/roadmap/">roadmap</a>.</li>
+</ul>
+<h2 id="quick-start">Quick start</h2>
+<p><strong>Build from source</strong> on an Apple Silicon Mac running macOS 14 or later. Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. There is no prebuilt app to download yet.</p>
+<p>For a first install, open Terminal in your projects folder and run the following commands. Each step runs only if the previous one succeeds. If you already have a checkout, see <a href="/docs/files/#updating">Updating</a>.</p>
+<pre tabindex="0"><code>git clone https://github.com/ecomlabsio/wingmirror-mac.git &amp;&amp;
+cd wingmirror-mac &amp;&amp;
+tools/make-app.sh &amp;&amp;
+open "$HOME/Applications/Wingmirror.app"</code></pre>
+<ol>
+<li>Look for the dotted “w” in the Mac menu bar. <strong>Setup</strong> opens on first launch. Choose <strong>Setup…</strong> from the menu to reopen it.</li>
+<li>Use the mouse, or <a href="/docs/install/#permissions-it-asks-for">enable touch</a> on a Xeneon Edge. For touch, allow <strong>Input Monitoring</strong> and choose <strong>Reopen Wingmirror</strong>.</li>
+<li>On the <strong>Agents</strong> page, try <strong>Send Test</strong> from Setup. Answer the sample question within a minute and check that Setup says <strong>Answered on the panel</strong>. The test runs no commands and needs no agent or store.</li>
+<li>Review the <a href="/docs/install/#the-setup-window">settings changes</a> beside your agent, then choose <strong>Connect</strong>. For Codex, <a href="/docs/codex/#2-trust-the-hooks-in-codex">review the hooks</a> in <strong>Settings → Hooks</strong> or with <code>/hooks</code> in the terminal.</li>
+<li>Open a new local session and send a prompt. Look for its card and a recent <strong>Last event</strong> in Setup. If either is missing, see <a href="/docs/troubleshooting/#sessions-that-are-missing-or-incomplete">Sessions that are missing or incomplete</a>.</li>
+</ol>
+<p>To read file changes before approving them, choose <strong>Edit</strong>, select <strong>Agents</strong>, turn off <strong>Approve edits from the card</strong> and choose <strong>Done</strong>. Review oversized changes in the originating client.</p>
+<p><a href="/docs/install/#install">Install and set up</a> · <a href="/docs/troubleshooting/">Troubleshooting</a> · <a href="/docs/privacy/">Privacy and security</a> · <a href="/docs/building/">Build and test</a></p>
+<h2 id="what-it-does">What it does</h2>
+<p>When the app opens, the panel comes up behind its name: "wingmirror" in dot-matrix letters rises into view, the cursor block after it blinks, and the opening lifts away once every widget on the page has loaded, after two seconds at least and five at most. With the name hidden from the bar, the opening shows the mark alone: the first letter and the block.</p>
+<h3 id="the-agents-page">The agents page</h3>
+<p>Choose 3, 4, 5, 6 or 8 columns. Each session card shows the project, agent and current state. Additional details depend on what the agent reports. Claude Code's terminal status line supplies context use, cost and lines changed. Codex reports the model and tool activity but supplies no context percentage.</p>
+<p>What you decide on the panel is on the card too, among the tools: "Approved" or "Denied" with the command, or "Answered" with the answer you tapped and the question. A command you denied is struck through, since it did not run, and an approval followed at once by the command itself is one line. The latest of them stays on the card for two minutes however much the session gets through meanwhile.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/decision.png" width="2560" height="720" loading="lazy" alt="One command approved and one denied, each on its card among the tools, and a helper&#x27;s request with under half a minute left">
+</div>
+</figure>
+<p>While a session works, one line on its card says what it is doing this moment and for how long: the tool that is running ("Running npm test", "Editing cart.js"), that it is thinking, or, when it has handed work to helpers, how many are at it and what the latest is doing.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/agents-working.png" width="2560" height="720" loading="lazy" alt="Four sessions at work, each with a line saying what it is doing">
+</div>
+</figure>
+<p>A session that is idle or done says in the same place when it last did something: "Last active 14 min ago", then hours, then days. It is counted from the end of its last turn or stretch of work, or its last finished tool if that is later. A session that was already open and at rest when the app started says nothing there until it has worked: the app does not know when it last did.</p>
+<p><strong>After the app has been restarted</strong> the cards that were on the panel are there again, each as it was left: the app keeps a short list of its sessions on disk for this. A session that was in the middle of a turn, or asking for approval, when the app stopped comes back at rest and says "Was working when Wingmirror restarted" until one of its hooks is heard, since whether it is still at work is not known and a request the app was holding went with it; answer such a request in its terminal. A Claude Code session that is still sitting at that prompt says so: its card reads "Needs approval" and "Answer this one in the terminal" as soon as the app is open again, however long it was away (see <a href="/docs/approving/#when-nobody-taps">When nobody taps</a>). A session whose time ran out while the app was away (ten minutes of silence for one in a terminal, and so on) is not put back, and one in a terminal that does not report again goes quiet and then goes, as it would have.</p>
+<p>A session that needs you turns into a card in the accent colour in the place it has, and no other card moves for it. (With <strong>Keep cards in place</strong> switched off the cards order themselves, and it moves to the front.) With more sessions than columns the cards go to two rows, and anything beyond that is listed in the last cell, as many as fit on lines large enough to tap; a listed session that needs you is outlined in the accent colour at the head of that list, and a tap on its line opens the request across the widget. A project name too long for its card is set a size smaller, and if it is still too long it loses its middle, not its end. Idle sessions can be hidden. Where there is no card, the widget shows a slow starfield, or another picture of your choosing, or nothing: see <strong>Empty space</strong> under <a href="/docs/arranging-the-panel/#the-built-in-widgets">the built-in widgets</a>.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/empty-space.png" width="2560" height="720" loading="lazy" alt="Two sessions with room beside them, and stars in the room">
+</div>
+</figure>
+<h3 id="approvals">Approvals</h3>
+<p>A permission request appears on the session's card with <strong>Approve</strong>, <strong>Deny</strong> and <strong>Terminal</strong>. The card counts how long it has waited. A request is held for only so long (twelve hours for a Claude Code session's own; see <a href="/docs/approving/#when-nobody-taps">When nobody taps</a>), and in its last minute the card also says how long is left ("0:45 left") while a thin bar drains along its bottom edge; a helper’s request waits five minutes by default. You can change that wait in the menu. The same is on a question and on a request opened to read; the picture above has one. A file edit can be approved on its file name, or opened and read first; a long command is read in pages before Approve comes alive. See <a href="/docs/approving/">Approving and answering</a>.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/edit-card.png" width="2560" height="720" loading="lazy" alt="A file edit on its card, with Approve, Read change, Deny and Terminal">
+</div>
+</figure>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/reader.png" width="2560" height="720" loading="lazy" alt="The same edit opened in the reader, page one of two, with Approve waiting for the last page">
+</div>
+</figure>
+<h3 id="the-usage-page">The usage page</h3>
+<p>Claude Code's five-hour and weekly quota as rings (in the accent colour from 90%), today's token totals, and a timeline with one bar per session marking the moments it needed you. The sessions in this picture are a few seconds old, so their bars are still empty.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/usage.png" width="2560" height="720" loading="lazy" alt="The usage page: quota rings, today&#x27;s token totals and the activity timeline">
+</div>
+</figure>
+<p>Claude Code reports each quota window separately through its <a href="https://code.claude.com/docs/en/statusline">status line</a> on eligible plans. The rings show the percentage used. Token totals are an estimate read from Claude Code's transcripts on this Mac.</p>
+<h3 id="the-look">The look</h3>
+<p>The type size, the accent colour, flat widgets or cards, and what is behind them can be set for the whole panel or for one page. The bar can go along the top or the bottom, lose its name, show your own logo in place of the mark, and carry a button for the ambient page. See <a href="/docs/arranging-the-panel/#look-display-and-pages">Look, Display and Pages</a>.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/look-cards.png" width="2560" height="720" loading="lazy" alt="Twelve sessions at the fine type size, on cards, with a cyan accent">
+</div>
+</figure>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/look-own.png" width="1920" height="540" loading="lazy" alt="A page with its own look: a green accent of the owner&#x27;s choosing, the glow background, the bar along the top, and six widgets">
+</div>
+</figure>
+<h3 id="the-ambient-page">The ambient page</h3>
+<p>The time over drifting lights, flowing lines or stars, with a few figures and, if you like, a short line to work by. It takes the panel after a few quiet minutes (2, 5 or 15; off by default) or from a button on the bar, and goes at a touch or the moment a session starts work or needs you. The clock moves slowly about the page so that it does not sit on the same pixels all day; it can be told to keep still.</p>
+<p>It is arranged like any other page. The clock and the figures are a widget, <strong>Ambient</strong>, which starts as large as the panel; make it smaller or take it off, and any other widget can stand beside it or in its place over the same backdrop: a clock with seconds, the quota, the Mac's figures, one of your own. See <a href="/docs/arranging-the-panel/">Arranging the panel</a>.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/ambient.png" width="2560" height="720" loading="lazy" alt="The ambient page: the time, the date, a line to work by and three figures over drifting lights">
+</div>
+</figure>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/docs/images/ambient-arranged.png" width="2560" height="720" loading="lazy" alt="The ambient page arranged: the Ambient widget on the left, and a clock with seconds, the Mac&#x27;s figures and the quota beside it over the stars">
+</div>
+</figure>
+<h3 id="widgets-and-pages">Widgets and pages</h3>
+<p>The panel is a grid of 24 columns by 8 rows, and everything on it is a widget. A settings area on the panel itself, made for a finger, moves and resizes them, changes their settings, adds pages, and sets the look and the brightness. See <a href="/docs/arranging-the-panel/">Arranging the panel</a>.</p>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/editor.png" width="2560" height="720" loading="lazy" alt="The settings area on Layout, with the Agents widget chosen and its panel open">
+</div>
+</figure>
+<h3 id="system-git-and-the-action-grid">System, Git and the action grid</h3>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/desk.png" width="2560" height="720" loading="lazy" alt="A page of the action grid, the Git widget and the System widget">
+</div>
+</figure>
+<p>The System widget shows the Mac's own figures. The Git widget shows the state of each repository a Claude Code session is working in. The action grid is a set of buttons you define in a file on the Mac: each opens a file, folder, app or web address, runs a shortcut from the Shortcuts app, or runs a command.</p>
+<h3 id="a-shopify-store">A Shopify store</h3>
+<figure class="strip">
+<div class="strip-frame" tabindex="0" role="group" aria-label="Picture of the panel. On a small screen it scrolls sideways.">
+<img src="/images/store.png" width="2560" height="720" loading="lazy" alt="The Shopify widget across the whole panel: total sales today with the line through the day against yesterday&#x27;s, the top three products, and orders, sessions, conversion and the average order">
+</div>
+</figure>
+<p>The optional Shopify widget compares sales today, over the last seven days or over the last thirty days with the preceding period. It shows the top three products, orders, sessions, conversion and average order value. Wingmirror reads store analytics and product names without changing the store. <a href="/docs/shopify/#connecting-a-store">Connect a store</a> and <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">add its widget to the panel</a>.</p>
+<h3 id="touch">Touch</h3>
+<p>Taps go to the panel and nowhere else: the Mac's pointer does not move and nothing on another display reacts. Without the app, macOS treats the Edge's touch layer as a mouse aimed at whichever display holds the pointer.</p>
+<h3 id="locking">Locking</h3>
+<p>While the Mac is locked the panel shows a black cover and takes no touches.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="next" href="/docs/install/" rel="next"><span class="label">Next</span>Install and set up</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>
