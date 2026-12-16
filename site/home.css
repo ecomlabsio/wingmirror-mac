@@ -99,6 +99,20 @@ figure > .caption { margin-top: 22px; }
 .tri--down { clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 /* The recording and stills share one native 32:9 frame. */
+.edge-setup { display: grid; grid-template-columns: minmax(96px, 27%) 1fr; align-items: center; gap: 22px; color: var(--soft); font-size: 16px; }
+.edge-setup svg { width: 100%; height: auto; color: var(--muted); }
+.edge-setup h3 { font-size: 21px; margin-bottom: 6px; }
+.edge-setup p { text-wrap: pretty; }
+.edge-setup a { display: inline-block; padding-block: 11px; margin-bottom: -11px; color: var(--accent); font: 400 14px/1.6 var(--mono); }
+.edge-setup a:hover { color: var(--accent-pressed); }
+@media (max-width: 979px) {
+  .edge-setup { grid-template-columns: min(24%, 124px) 1fr; gap: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .edge-setup { display: block; }
+  .edge-setup svg { float: right; width: 25%; margin: 0 0 8px 12px; }
+  .edge-setup h3 { font-size: 19px; }
+}
 .tour-views { display: flex; gap: 0 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .tour-views a { display: grid; grid-auto-flow: column; place-content: center; gap: 9px; min-height: 44px; padding: 0 18px; border-bottom: 2px solid var(--line); color: var(--soft); text-decoration: none; font: 500 14px/1.2 var(--mono); }
 .tour-views a:hover { color: var(--fg); border-color: var(--muted); }
