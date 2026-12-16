@@ -1,6 +1,6 @@
 # Grok Build terminal sessions
 
-**Wingmirror v1.1 preview.** This optional connection shows local Grok Build terminal sessions in the Agents widget. Its hooks have been exercised with synthetic events. A live Grok Build terminal still needs verification. Grok Bot is a separate product.
+**Wingmirror v1.1 preview.** This optional connection shows local Grok Build terminal sessions in the Agents widget. We’ve seen a live Grok Build 2.0.21 terminal appear as idle on the Mac. Automated tests cover the other session states. We still need to check a complete turn and exit on a live account. Grok Bot is a separate product.
 
 ## Connect
 

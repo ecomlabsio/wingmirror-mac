@@ -40,6 +40,25 @@ final class AgentsPlacesTests: XCTestCase {
         script.objectForKeyedSubscript("reset").call(withArguments: [columns, fill, memory])
     }
 
+    func testRecentIdleSessionsReachTheVisibleCardsWithoutDisplacingRequestsOrActiveWork() {
+        let order = script.evaluateScript("""
+        (() => {
+          const time = day => "2026-12-" + String(day).padStart(2, "0") + "T12:00:00Z";
+          const cards = Array.from({length: 8}, (_, i) => ({
+            id: "rest" + i, state: "idle", started_at: time(1), last_active: time(i + 1), updated_at: time(25)
+          }));
+          cards.push({id: "fresh", state: "idle", started_at: time(11), state_since: time(11)},
+                     {id: "resumed", state: "idle", started_at: time(1), last_active: time(10)},
+                     {id: "busy", state: "running", started_at: time(2)},
+                     {id: "ask", state: "needs_input", state_since: time(9)},
+                     {id: "approve", state: "waiting_permission", pending_action: {created_at: time(10)}});
+          return cards.sort(byAttention).slice(0, 6).map(s => s.id).join(" ");
+        })()
+        """)
+        XCTAssertEqual(order?.toString(), "approve ask busy fresh resumed rest7")
+        XCTAssertTrue(page.contains("if (!pinned) list.sort(byAttention)"))
+    }
+
     private func names(_ count: Int) -> [String] { (1...count).map { "s\($0)" } }
 
     /// The bug: with two rows, a request arriving and being answered moved the cards around it.

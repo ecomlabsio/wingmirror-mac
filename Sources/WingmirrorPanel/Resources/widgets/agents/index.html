@@ -656,6 +656,21 @@
     const moved = !!was.across && (was.across !== across || was.rows !== rows || Array.from(was.seats).some(([id, seat]) => seats.has(id) && seats.get(id) !== seat));
     return { seats, across, rows, columns, fill: now.fill, tall: now.tall, more: rest.length ? across * rows - 1 : -1, rest, memory: memory.slice(0, 60), owed, moved };
   }
+
+  const needsYou = (s) => s.state === "waiting_permission" || s.state === "needs_input";
+  const age = (a, b) => Date.parse(a.started_at) - Date.parse(b.started_at) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const rank = (s) => (s.pending_action ? 0 : needsYou(s) ? 1 : s.state === "running" ? 2 : 3);
+  const waited = (s) => Date.parse((s.pending_action || {}).created_at || s.state_since);
+  // Prefer recent work when idle cards overflow. A fresh terminal may have no
+  // tools yet. Don't let a heartbeat on an older session bring it to the front.
+  const activeAt = (s) => Date.parse(s.last_active || s.state_since || s.updated_at || s.started_at);
+  function byAttention(a, b) {
+    const priority = rank(a) - rank(b);
+    if (priority) return priority;
+    if (needsYou(a) && needsYou(b)) return waited(a) - waited(b) || age(a, b);
+    if (rank(a) === 3) return activeAt(b) - activeAt(a) || age(a, b);
+    return age(a, b);
+  }
   /* places:end */
 
   const AGENTS = { claude: "claude code", codex: "codex cli", copilot: "github copilot", cursor: "cursor", "grok-build": "grok build" };
@@ -678,7 +693,6 @@
   const say = (words) => { const own = WORDS[words]; return !own || pinched ? words : Array.isArray(own) ? own[tight ? 1 : 0] : own; };
   const STATES = { running: "Running", idle: "Idle", completed: "Done", waiting_permission: "Needs approval", needs_input: "Needs input" };
   const stateOf = (s) => (STATES[s.state] ? say(STATES[s.state]) : s.state);
-  const needsYou = (s) => s.state === "waiting_permission" || s.state === "needs_input";
   // A session that has stopped reporting is not known to be doing what it last said. Its card
   // says that it has gone quiet and for how long, in whole minutes, in place of its state.
   function quietText(since) {
@@ -2014,13 +2028,8 @@
 
   function draw() {
     if (held || moving) { owed = true; return; }
-    const age = (a, b) => Date.parse(a.started_at) - Date.parse(b.started_at) || (a.id < b.id ? -1 : 1);
-    // What can be answered with a tap comes first, then other questions by how long they have
-    // waited, then sessions at work, then the idle ones.
-    const rank = (s) => (s.pending_action ? 0 : needsYou(s) ? 1 : s.state === "running" ? 2 : 3);
-    const waited = (s) => Date.parse((s.pending_action || {}).created_at || s.state_since);
-    const list = sessions.filter((s) => needsYou(s) || showIdle || s.state === "running")
-      .sort((a, b) => rank(a) - rank(b) || (needsYou(a) && needsYou(b) ? waited(a) - waited(b) : age(a, b)));
+    const list = sessions.filter((s) => needsYou(s) || showIdle || s.state === "running");
+    if (!pinned) list.sort(byAttention);
     if (pinned) {
       // Kept in place: every session keeps the place it has, and one with no place yet is
       // given one, in the order last remembered and then oldest first. What any of them is
