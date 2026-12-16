@@ -1,6 +1,6 @@
 # Wingmirror · v1.1 preview
 
-See which Claude Code or Codex session needs you. Read a proposed change, answer a question or approve a command from a single panel on your Mac.
+Wingmirror is a free Mac app that brings your AI coding tasks into one window. When Claude Code or Codex pauses to ask a question or change a file, you can see what it needs, review the change and answer from the panel.
 
 [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Stable release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
 
@@ -12,7 +12,7 @@ Use a window on any display, or tap the panel on a Corsair Xeneon Edge. A second
 
 This branch is for testing. [Use the stable release](https://github.com/ecomlabsio/wingmirror-mac) for everyday work. The following features have passed local simulations and still need trials with real provider accounts.
 
-- [ChatGPT Dot](docs/assistant-progress.md) can send a progress message from a connected Mac. Try **Assistant Updates… → Send Sample** before installing the optional skill.
+- [ChatGPT Dot](docs/assistant-progress.md) can send a progress message from a connected Mac. Try **Assistant Updates… → Send Sample**. Dot and Grok Bot can also [report tasks to Agents](docs/assistant-progress.md#report-tasks-without-asking-every-time) if they follow a saved instruction on your Mac. Updates can be missed.
 - [Grok Build](docs/grok-build.md) can report local terminal activity through status hooks. Permission prompts stay in Grok.
 - [Grok Bot and Claude Duet](docs/assistant-progress.md#grok-bot-and-claude-duet) have optional launch buttons and explicit local reports. Wingmirror cannot see their cloud sessions.
 

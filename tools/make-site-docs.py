@@ -900,7 +900,7 @@ class Builder:
             '<meta property="og:image" content="%s/images/share.png">' % ADDRESS,
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
-            '<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">',
+            '<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">',
             '<meta name="twitter:card" content="summary_large_image">',
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
             '<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>',

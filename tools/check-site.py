@@ -89,7 +89,7 @@ class Page(HTMLParser):
             self.errors.append(f"{self.path}: include the complete first install commands in order")
         if url == "/":
             links = {link for _, link, anchor in self.links if anchor}
-            for link in ("#install", "#release", SOURCE, RELEASE, ISSUES, PREVIEW, "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
+            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, ISSUES, PREVIEW, "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
                 if link not in links:
                     self.errors.append(f"{self.path}: missing source launch link {link}")
         noindex = "noindex" in self.meta.get("robots", "").lower()

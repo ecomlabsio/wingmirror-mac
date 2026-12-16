@@ -1,6 +1,6 @@
 # Wingmirror
 
-Wingmirror is a macOS menu bar app that shows which coding sessions are working and which need your attention. Read a proposed change, approve a command or bring the session's terminal forward from one panel.
+Wingmirror is a free Mac app that brings your AI coding tasks into one window. When Claude Code or Codex pauses to ask a question or change a file, you can see what it needs, review the change and answer from the panel.
 
 [Wingmirror v1.0.1](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1) · [Website](https://wingmirror.app/) · [Documentation](https://wingmirror.app/docs/) · [Quick start](#quick-start) · [Known limits](#status-and-known-limits) · [Roadmap](ROADMAP.md) · [MIT licence](../LICENSE)
 
