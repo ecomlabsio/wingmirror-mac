@@ -25,20 +25,22 @@ async function render() {
       .hero { width: 100%; padding: 0 72px; height: 630px; gap: 54px; grid-template-columns: 1fr 370px; }
       .intro { gap: 40px; }
       .intro img { width: 270px; height: auto; }
-      .intro h1 { font-size: 81px; }
+      .intro h1 { font-size: 70px; }
       .intro .tag { display: block; font-size: 19px; color: var(--soft); }
       .example { --u: 18px; }
       .example .glass { grid-template-columns: 1fr; padding: 16px; }
       .example .session { padding: 22px; gap: 26px; }
-      .example .s-what, .example .s-what code, .choices button { font-size: 20px; }
+      .example .s-what, .example .wording, .choices button { font-size: 20px; }
       .choices button { min-height: 54px; }
     `});
     await page.evaluate(async () => {
       const intro = document.querySelector('.intro');
       intro.prepend(document.querySelector('.brand img'));
       intro.append(intro.querySelector('.tag'));
-      intro.querySelector('.tag').textContent = 'Coding agents on macOS';
+      intro.querySelector('.tag').textContent = 'Free Mac app for Claude Code and Codex';
       await document.fonts.ready;
+      const title = intro.querySelector("h1");
+      if (title.offsetHeight > 145 || title.scrollWidth > title.clientWidth) throw Error("Share title does not fit");
     });
     await page.screenshot({path: path.join(root, 'images/share.png')});
   } finally {

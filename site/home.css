@@ -47,13 +47,15 @@ figure > .caption { margin-top: 22px; }
 
 .hero { padding-block: 66px 22px; display: grid; grid-template-columns: 1.08fr 1fr; gap: 56px; align-items: center; }
 .intro { display: grid; gap: 24px; min-width: 0; }
-.intro h1 { font-size: min(6vw, 76px); line-height: 1; }
+.intro h1 { font-size: min(5.15vw, 65px); line-height: 1; }
 .intro .tag span { color: var(--accent); padding: 0 4px; }
 .intro .lede { max-width: 48ch; font-size: 19px; }
 .intro .release { margin-top: -10px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .release { font: 400 13px/1.55 var(--mono); color: var(--muted); }
 .release a { color: var(--accent); }
+.release .platform { display: inline-block; }
+.release .platform::before { content: "· "; }
 .release-columns { width: 100%; }
 .release-columns h3 { font: 600 24px/1.2 var(--text); }
 #release > .links { width: 100%; border-top: 1px solid var(--line); }
@@ -65,8 +67,11 @@ figure > .caption { margin-top: 22px; }
 .example .glass { padding: 14px; gap: 12px; grid-template-columns: 0.9fr 1.1fr; }
 .example .session { padding: 16px; gap: 18px; }
 .example .s-log { line-height: 1.65; }
-.example .s-what { gap: 6px; font-size: 14px; }
-.example .s-what code { font-size: 15px; color: var(--accent); }
+.example .s-what { gap: 6px; font: 500 17px/1.35 var(--text); min-height: 66px; }
+.example .wording, .example .s-what strong { font: 500 15px/1.45 var(--mono); }
+.example .wording del { color: var(--p-muted); }
+.example .wording ins { color: var(--accent); text-decoration: none; }
+.example .choices { min-height: 94px; align-content: end; }
 .example .statusbar { grid-column: 1 / -1; font-size: 11px; }
 .example .statusbar .mark { font-size: 19px; }
 .example .badge { background: var(--p-track); color: var(--p-fg); }
@@ -330,7 +335,7 @@ html:has(#tour-viewer[open]) { overflow: hidden; }
   .scroll-hint span { color: var(--accent); }
   .wall-cards .session--ask { order: -1; }
   .hero { gap: 32px; grid-template-columns: 1fr 1.1fr; }
-  .intro h1 { font-size: 5.5vw; }
+  .intro h1 { font-size: 4.66vw; }
   .example { --u: 13px; }
   .example .glass { grid-template-columns: 1fr 1.15fr; padding: 10px; gap: 10px; }
   .example .session { padding: 12px; }
@@ -340,7 +345,7 @@ html:has(#tour-viewer[open]) { overflow: hidden; }
 /* Make the sample request the focus where only one full session fits. */
 @media (max-width: 980px) {
   .hero { grid-template-columns: 1.25fr 1fr; }
-  .intro h1 { font-size: 6.25vw; }
+  .intro h1 { font-size: 5.45vw; }
   .intro .lede { font-size: 17px; }
   .example .glass { grid-template-columns: 1fr; }
   .example-running { display: none; }
@@ -362,7 +367,7 @@ html:has(#tour-viewer[open]) { overflow: hidden; }
   .nav { gap: 12px; font-size: 12px; }
   .nav .get { padding: 15px 9px; }
   .intro { gap: 16px; }
-  .intro h1 { font-size: min(11vw, 64px); }
+  .intro h1 { font-size: min(9.65vw, 64px); }
   .intro .tag, .release { font-size: 12px; letter-spacing: .02em; }
   .intro .release { margin-top: -4px; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 28px 0; gap: 28px; }
@@ -396,6 +401,9 @@ html:has(#tour-viewer[open]) { overflow: hidden; }
 }
 
 @media (max-width: 525px) {
+  .release .platform { display: block; }
+  .release .platform::before { content: none; }
+  .example .choices { min-height: 44px; }
   .example .glass { grid-template-columns: minmax(0, 1fr); }
   .example-running { display: none; }
   .choices:not([hidden]) { grid-template-columns: 1.5fr 1fr; }
@@ -410,7 +418,8 @@ html:has(#tour-viewer[open]) { overflow: hidden; }
 @media (max-width: 374px) {
   .nav { gap: 8px; font-size: 11px; }
   .nav .get { padding-inline: 6px; }
-  .cta .btn { font-size: 12px; padding-inline: 10px; }
+  .cta .btn { font-size: 12px; padding-inline: 8px; }
+  .cta .btn span { display: none; }
   .intro .tag, .release { font-size: 11px; }
   .fig--col .st-total b { font-size: 16vw; }
   .fig--col .st-head { flex-wrap: wrap; gap: 5px; }
@@ -418,3 +427,13 @@ html:has(#tour-viewer[open]) { overflow: hidden; }
   .fig--col .statusbar { font-size: 11px; letter-spacing: 0; }
   .tag.scroll-hint { font-size: 11px; }
 }
+
+/* Explain the handoff between the coding tool and the Mac before showing the optional widgets. */
+.walkthrough { margin-top: clamp(40px, 5vw, 72px); }
+.walkthrough ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 42px; margin-top: 18px; list-style: none; counter-reset: stage; }
+.walkthrough li { counter-increment: stage; padding-top: 18px; border-top: 1px solid var(--border); }
+.walkthrough h3 { font: 600 22px/1.24 var(--text); letter-spacing: -.02em; }
+.walkthrough h3::before { content: counter(stage, decimal-leading-zero); font: 500 14px var(--mono); margin-right: 12px; color: var(--accent); vertical-align: 2px; }
+.walkthrough p { font-size: 16px; color: var(--soft); margin-top: 8px; }
+@media (max-width: 980px) { .walkthrough ol { gap: 22px; } .walkthrough h3 { font-size: 19px; } }
+@media (max-width: 760px) { .walkthrough ol { grid-template-columns: 1fr; gap: 18px; } }

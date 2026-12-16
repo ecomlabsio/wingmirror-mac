@@ -1,6 +1,6 @@
 # Wingmirror
 
-See which Claude Code or Codex session needs you. Read a proposed change, answer a question or approve a command from a single panel on your Mac.
+Wingmirror is a free Mac app that brings your AI coding tasks into one window. When Claude Code or Codex pauses to ask a question or change a file, you can see what it needs, review the change and answer from the panel.
 
 [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
 

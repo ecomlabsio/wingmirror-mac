@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wingmirror · Monitor coding agents and approve requests on Mac</title>
-<meta name="description" content="See which coding session needs you, review changes and answer requests from one panel on your Mac. Free and open source for Apple silicon.">
+<title>Wingmirror · One Mac window for your AI coding tasks</title>
+<meta name="description" content="See what Claude Code and Codex are working on, review changes and answer questions in one window. Wingmirror is a free, open-source Mac app.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wingmirror.app/">
 <meta property="og:site_name" content="Wingmirror">
-<meta property="og:title" content="Wingmirror · Monitor coding agents and approve requests on Mac">
-<meta property="og:description" content="See which coding session needs you. Review changes and answer requests from one panel on your Mac. Free and open source.">
+<meta property="og:title" content="Wingmirror · One Mac window for your AI coding tasks">
+<meta property="og:description" content="When Claude Code or Codex pauses to ask for permission, see what it wants to change and answer right there. Try the demo in your browser.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/doto-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,10 +32,10 @@
 <div class="wrap top-inner">
 <a class="brand" href="#top" aria-label="Wingmirror, top of the page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
 <nav class="nav" aria-label="The site">
-<a class="wide-only" href="#panel">watch the demo</a>
+<a class="wide-only" href="#how">how it works</a>
 <a class="wide-only" href="#privacy">privacy</a>
 <a href="/docs/">docs</a>
-<a class="get" href="#install">[ build on Mac ]</a>
+<a class="get" href="#install">[ get started ]</a>
 </nav>
 </div>
 </header>
@@ -44,29 +44,28 @@
 
 <section id="top" class="wrap hero" aria-labelledby="promise">
 <div class="intro">
-<p class="tag">macOS menu bar app <span aria-hidden="true">/</span> Apple silicon</p>
-<h1 id="promise" class="doto">Five running<br><span class="c-agents">One needs you</span></h1>
-<p class="lede">See which Claude Code or Codex session is waiting. Review changes and answer requests from one panel on your Mac.</p>
+<p class="tag">Free Mac app <span aria-hidden="true">/</span> Open source</p>
+<h1 id="promise" class="doto">One window for<br><span class="c-agents">AI coding tasks</span></h1>
+<p class="lede">Wingmirror shows what Claude Code and Codex are doing as they build your app or website. When one pauses for permission, you can review the change and reply without hunting through windows.</p>
 <div class="cta">
-<a class="btn btn--solid" href="#install">build from source <span aria-hidden="true">↓</span></a>
-<a class="btn btn--line" href="https://github.com/ecomlabsio/wingmirror-mac">GitHub <span aria-hidden="true">↗</span></a>
+<a class="btn btn--solid" href="#panel">Watch the demo <span aria-hidden="true">↓</span></a>
+<a class="btn btn--line" href="#install">Build on Mac <span aria-hidden="true">↓</span></a>
 </div>
-<p class="release"><a href="#release">v1.0.1 release notes</a> · MIT licence · macOS 14+</p>
+<p class="release"><a href="#release">v1.0.1 release notes</a> · <a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub ↗</a> <span class="platform">Apple silicon · macOS 14+</span></p>
 </div>
 
-<figure class="example" aria-label="Sample coding sessions" aria-describedby="demo-caption">
+<figure class="example" aria-label="Try a sample decision on a shop website" aria-describedby="demo-caption">
 <div class="glass">
 <div class="session example-running">
 <div class="s-head pl"><span><i class="dot"></i>Running</span><span>00:03:12</span></div>
-<div class="s-title"><b>orders-api</b><span>claude code · opus</span></div>
-<ul class="s-log"><li>› Read OrderCard.swift</li><li>› Bash git status</li><li>› Edit OrderCard.swift</li><li class="now"><i class="dot"></i>Running tests</li></ul>
-<div class="s-meta push"><span>+533 −164</span><span>$4.51</span></div>
-<div class="s-ctx"><span class="pl">Context</span><b>41%</b><i style="--v: 41%"></i></div>
+<div class="s-title"><b>Checkout</b><span>Codex</span></div>
+<ul class="s-log"><li>✓ Order totals</li><li>✓ Discount codes</li><li>✓ Delivery options</li><li class="now"><i class="dot"></i>Testing payments</li></ul>
+<div class="s-ctx push"><span class="pl">Context</span><b>41%</b><i style="--v: 41%"></i></div>
 </div>
 <div class="session session--ask" id="demo">
 <div class="s-head pl"><span class="badge">Needs approval</span><span class="timer">00:02</span></div>
-<div class="s-title"><b>storefront</b><span>claude code · sonnet</span></div>
-<div class="s-what"><span class="pl">Bash</span><span>Build the storefront</span><code>npm run build</code></div>
+<div class="s-title"><b>Online shop</b><span>Claude Code</span></div>
+<div class="s-what"><span class="demo-question">Change the button text?</span><div class="wording"><del>Buy</del><span aria-hidden="true"> → </span><ins>Add to basket</ins></div></div>
 <div class="choices push" hidden>
 <button type="button" data-answer="Approved">Approve</button>
 <button type="button" data-answer="Denied">Deny</button>
@@ -74,19 +73,28 @@
 </div>
 <noscript><div class="s-btns push"><span class="full go">Approve</span><span class="full">Deny</span></div></noscript>
 </div>
-<div class="statusbar statusbar--ruled"><span class="mark">wingmirror</span><span><span class="c-agents" id="waiting">1 needs you</span> <span class="dim">· 5 agents</span></span></div>
+<div class="statusbar statusbar--ruled"><span class="mark">wingmirror</span><span><span class="c-agents" id="waiting">1 needs you</span> <span class="dim">· demo</span></span></div>
 </div>
-<figcaption class="caption" role="status" id="demo-caption">Sample sessions. No commands run here.</figcaption>
+<figcaption class="caption" role="status" id="demo-caption">Demo only. No changes are made to a real shop.</figcaption>
 </figure>
+</section>
+
+<section id="how" class="wrap walkthrough" aria-labelledby="how-title">
+<h2 class="tag c-agents" id="how-title">How it works</h2>
+<ol>
+<li><h3>Connect your coding tool</h3><p>Choose Claude Code or Codex in Wingmirror’s setup. Start work in that tool as usual.</p></li>
+<li><h3>See what’s waiting</h3><p>Your coding tool sends updates to Wingmirror on your Mac. Each task gets a card that turns amber when it needs you.</p></li>
+<li><h3>Decide on the panel</h3><p>Read the proposed change, then approve or deny it. Wingmirror sends your answer back to the tool.</p></li>
+</ol>
 </section>
 
 <section class="wrap section stack stack--loose" id="panel" aria-labelledby="panel-title">
 <div class="head-row">
 <div class="stack">
-<p class="tag c-agents">Recorded in Demo mode</p>
+<p class="tag c-agents">22-second tour · Sample data</p>
 <h2 class="h2" id="panel-title">See the panel in action.</h2>
 </div>
-<p class="lede">Read a change, approve it and answer a question. Then switch to sales, usage and your Mac’s stats. All the data here is fictional.</p>
+<p class="lede">Claude Code asks to show 50 orders per page instead of 20. Codex asks how to group a stock report. Watch both get an answer, then see the optional sales and usage screens.</p>
 </div>
 <figure class="tour">
 <div class="tour-views" aria-label="Panel video and screenshots" role="group">
@@ -102,7 +110,7 @@
 <a id="tour-still" href="/panel/agents.png" hidden><img src="/panel/agents.png" width="2560" height="720" loading="lazy" alt="Six coding sessions on the Agents page"></a>
 </div>
 <figcaption class="tour-caption">
-<span role="status">22 seconds · Silent · Amber rings show taps</span>
+<span role="status">Silent · Amber rings show taps</span>
 <a href="/panel/tour.mp4">Open video <span aria-hidden="true">↗</span></a>
 </figcaption>
 <details class="tour-description">
@@ -140,7 +148,7 @@
 <div class="split">
 
 <div id="agents" class="stack">
-<p class="tag c-agents">A / The agents</p>
+<p class="tag c-agents">A / Coding tools and approvals</p>
 <h2 class="h2">Review a change before you approve it.</h2>
 <div class="fig fig--col" role="img" aria-label="The gift-cards session asks to edit cart-drawer.js, removing six lines and adding twenty-one. You can approve, read the change, deny or open Terminal.">
 <div class="glass">
@@ -155,16 +163,16 @@
 </div>
 <p class="lede"><a href="/docs/claude-code/">Claude Code</a> and <a href="/docs/codex/">Codex</a> can ask for approval on the panel. For a file edit, open the change to see what the agent wants to add or remove.</p>
 <dl class="spec">
-<div><dt>Ask here</dt><dd>Claude Code · Codex</dd></div>
+<div><dt>Approvals</dt><dd>Claude Code · Codex</dd></div>
 <div><dt>Experimental</dt><dd><a href="/docs/github-copilot/">GitHub Copilot</a> · <a href="/docs/cursor/">Cursor</a> activity</dd></div>
-<div><dt>Anything else</dt><dd><a href="/docs/other-agents/">Can report over HTTP</a></dd></div>
+<div><dt>Other tools</dt><dd><a href="/docs/other-agents/">Send progress updates to the panel</a></dd></div>
 <div><dt>Your answer</dt><dd>Approve · read change · deny · terminal</dd></div>
 </dl>
 <a class="link c-agents" href="/docs/approving/">Approving and answering</a>
 </div>
 
 <div id="store" class="stack">
-<p class="tag c-store">B / The store</p>
+<p class="tag c-store">B / Optional Shopify connection</p>
 <h2 class="h2">Check sales against the previous period.</h2>
 <div class="fig fig--col" role="img" aria-label="The Shopify widget shows £4,210 in sales today, up 18.5 percent on yesterday, plus the top three products and order metrics.">
 <div class="glass">
@@ -202,10 +210,10 @@
 </section>
 
 <section class="wrap section stack stack--loose" aria-labelledby="agents-close-title">
-<p class="tag c-agents">A / The agents, up close</p>
+<p class="tag c-agents">A closer look at the cards</p>
 <div class="head-row">
-<h2 id="agents-close-title" class="h2">Follow your connected sessions.</h2>
-<p class="lede">An amber card means a session needs you. Codex and some background helpers may wait for your answer here before prompting in the terminal. <a href="/docs/approving/#when-nobody-taps">How long do requests wait?</a></p>
+<h2 id="agents-close-title" class="h2">Spot the task that needs you.</h2>
+<p class="lede">Four tasks are running. The fifth needs permission to edit a file. Some requests appear on the panel before they appear in your coding tool. <a href="/docs/approving/#when-nobody-taps">How long do requests wait?</a></p>
 </div>
 <div class="wall">
 <p class="tag scroll-hint">Scroll sideways for all five cards <span aria-hidden="true">→</span></p>
@@ -283,9 +291,9 @@
 
 <section id="widgets" class="wrap section two" aria-labelledby="widgets-title">
 <div class="stack">
-<p class="tag">C / Widgets and pages</p>
+<p class="tag">C / Customise your panel</p>
 <h2 id="widgets-title" class="h2">Make room for what matters.</h2>
-<p class="lede">Move and resize widgets with your mouse or a finger. You can use up to six pages. Keep sessions on one, put usage on another, or write a widget of your own.</p>
+<p class="lede">Use a window on your Mac or move the panel to a second screen. Arrange up to six pages with a mouse or trackpad, or tap and drag on a Corsair Xeneon Edge touchscreen.</p>
 <p class="links"><a class="link" href="/docs/arranging-the-panel/">Arranging the panel</a><a class="link" href="/docs/own-widgets/">Writing your own widgets</a></p>
 </div>
 <div class="layout" role="img" aria-label="Arranging a page: a clock widget being dropped into a dashed slot beside the Agents, Shopify, Panel and Action Grid widgets.">
@@ -301,7 +309,7 @@
 <p class="tag">D / Privacy</p>
 <h2 id="privacy-title" class="h2">Private by design.</h2>
 <div class="cells">
-<div><p class="tag">On your Mac</p><p class="big">local sessions</p><p>Wingmirror listens on 127.0.0.1. It reads agent events, commands, file changes and local session records to show activity and requests. No Wingmirror account or telemetry.</p></div>
+<div><p class="tag">On your Mac</p><p class="big">local sessions</p><p>Your coding tools send updates to Wingmirror on this Mac. It reads commands, file changes and local activity records to show you what’s happening. No Wingmirror account or tracking.</p></div>
 <div><p class="tag">Shopify</p><p class="big">read only</p><p>Connect a store to show its details, sales totals and top products. Credentials stay in Keychain. The widget never requests individual orders, addresses or payment details.</p></div>
 <div><p class="tag">Connections</p><p class="big">what goes out</p><p>Update checks contact GitHub. Optional pull request checks also use GitHub. Shopify requests go to your store. Custom widgets can contact hosts listed in their manifest.</p></div>
 </div>
@@ -313,7 +321,7 @@
 <section id="install" class="stack" aria-labelledby="install-title">
 <p class="tag c-agents">E / Install</p>
 <h2 id="install-title" class="h2">Build from source.</h2>
-<p class="lede">Wingmirror is available as <a href="https://github.com/ecomlabsio/wingmirror-mac">source code on GitHub</a>. There’s no prebuilt app yet. Already installed it? <a href="/docs/files/#updating">Update your copy</a>.</p>
+<p class="lede">For now, you’ll need Apple’s developer tools to build the app from <a href="https://github.com/ecomlabsio/wingmirror-mac">source code on GitHub</a>. A ready-to-install download is planned. Already installed it? <a href="/docs/files/#updating">Update your copy</a>.</p>
 <ol class="steps">
 <li><div><span>Build and open Wingmirror</span><p>Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. In Terminal, run this in your projects folder.</p>
 <pre tabindex="0" aria-label="First install commands"><code id="install-commands">git clone https://github.com/ecomlabsio/wingmirror-mac.git &amp;&amp;
@@ -335,8 +343,8 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <h2 id="requirements-title" class="h2">What you need.</h2>
 <dl class="spec spec--plain">
 <div><dt>A Mac</dt><dd>macOS 14 or later on Apple silicon, with a <a href="/docs/building/">current Swift toolchain and macOS SDK</a>.</dd></div>
-<div><dt>A Corsair Xeneon Edge</dt><dd>Optional for touch. Use the mouse on any other display.</dd></div>
-<div><dt>A coding agent</dt><dd>Use Claude Code or Codex for approvals. GitHub Copilot and Cursor support is experimental. Try Show Demo or Send Test without an agent.</dd></div>
+<div><dt>A screen</dt><dd>Your Mac’s screen and mouse or trackpad are enough. For touch, use a Corsair Xeneon Edge.</dd></div>
+<div><dt>A coding tool</dt><dd>Use Claude Code or Codex for approvals. GitHub Copilot and Cursor support is experimental. Try Show Demo or Send Test without an agent.</dd></div>
 <div><dt>A Shopify store</dt><dd>Optional. <a href="/docs/shopify/#connecting-a-store">Connect a store</a>, then <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">add its widget</a> under Edit.</dd></div>
 </dl>
 <a class="link" href="/docs/install/#requirements">Requirements in full</a>

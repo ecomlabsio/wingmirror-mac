@@ -6,7 +6,11 @@
   const waiting = document.getElementById('waiting');
   const decisions = card.querySelectorAll('[data-answer]');
   const replay = document.getElementById('replay');
-  const prompt = 'Try Approve or Deny. This demo runs no commands.';
+  const prompt = 'Try Approve or Deny. This is a demo.';
+
+  const result = document.createElement('strong');
+  result.hidden = true;
+  card.querySelector('.s-what').append(result);
 
   function show(answer) {
     const done = Boolean(answer);
@@ -14,7 +18,16 @@
     card.classList.toggle('session--ask', !done);
     card.querySelector('.timer').hidden = done;
     waiting.textContent = done ? 'All clear' : '1 needs you';
-    caption.textContent = done ? answer + ' in the demo. No command ran.' : prompt;
+    const allowed = answer === 'Approved';
+    card.querySelector('.demo-question').textContent = done
+      ? (allowed ? 'The new button reads' : 'The button still reads')
+      : 'Change the button text?';
+    card.querySelector('.wording').hidden = done;
+    result.textContent = allowed ? 'Add to basket' : 'Buy';
+    result.hidden = !done;
+    caption.textContent = done
+      ? (allowed ? 'In this demo, Claude Code makes the change.' : 'In this demo, Claude Code leaves the button alone.')
+      : prompt;
     for (const button of decisions) button.hidden = done;
     replay.hidden = !done;
     (done ? replay : decisions[0]).focus({preventScroll: true});
