@@ -1,6 +1,6 @@
 # Wingmirror
 
-Wingmirror is a free Mac app that shows your AI coding tasks in one window. When Claude Code or Codex needs permission to run a command or edit a file, you can review the request and approve or deny it there.
+Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. When Claude Code or Codex needs permission to edit a file or run a command, glance down, review the request and tap **Approve** or **Deny**. Your pointer stays in place on your main screen.
 
 [Wingmirror v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start) · [Website](https://wingmirror.app/) · [Stable documentation](https://wingmirror.app/docs/) · [Quick start](#quick-start) · [Known limits](#status-and-known-limits) · [Roadmap](ROADMAP.md) · [MIT licence](../LICENSE)
 
@@ -8,7 +8,7 @@ Wingmirror is a free Mac app that shows your AI coding tasks in one window. When
 
 [Multiple-choice questions](#questions-from-agents) need a tool that uses the optional [HTTP or MCP connection](#other-agents). GitHub Copilot and Cursor can show activity. Both [still need testing with live sessions](#status-and-known-limits).
 
-Use a window on your usual screen with a mouse or trackpad. For touch, put the panel on an optional [Corsair Xeneon Edge](#corsair-xeneon-edge). Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
+The [Edge](#corsair-xeneon-edge) is optional. Wingmirror currently supports touch on this display only. On other displays, use a mouse or trackpad in a [Mac window](#without-an-edge). Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
 
 **v1.1 preview · 16 December 2026.** [Build this preview](#from-source) and choose **Show Demo** in the menu bar to try sample sessions and store figures. See [preview test results](#status-and-known-limits) and the [roadmap](ROADMAP.md).
 
@@ -158,7 +158,7 @@ While the Mac is locked the panel shows a black cover and takes no touches.
 
 ### Corsair Xeneon Edge
 
-This [14.5-inch touchscreen from Corsair](https://www.corsair.com/uk/en/p/monitors/cc-9011306-ww/xeneon-edge) is optional. You can use [your usual screen](#without-an-edge) with a mouse or trackpad. The Edge adds touch, brightness, blanking and sleep controls.
+Wingmirror was designed around this [14.5-inch touchscreen from Corsair](https://www.corsair.com/uk/en/p/monitors/cc-9011306-ww/xeneon-edge). Review requests by touch without switching windows. The Edge also supports brightness, blanking and sleep controls. You can use [your usual screen](#without-an-edge) with a mouse or trackpad instead.
 
 1. Place the Edge horizontally below or beside your monitor. Connect it to a USB-C port that supports video and power. If you use HDMI for video, also connect USB-C for power and touch.
 2. Open Wingmirror. Choose **Panel → Panel On → Automatic** in the menu bar to put the panel on the Edge.

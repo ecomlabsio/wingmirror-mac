@@ -1,12 +1,12 @@
 # Wingmirror · v1.1 preview
 
-Wingmirror is a free Mac app that shows your AI coding tasks in one window. When Claude Code or Codex needs permission to run a command or edit a file, you can review the request and approve or deny it there.
+Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. When Claude Code or Codex needs permission to edit a file or run a command, glance down, review the request and tap **Approve** or **Deny**. Your pointer stays in place on your main screen.
 
 [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Preview setup](docs/manual.md#from-source) · [Stable release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
 
 ![Wingmirror showing four sample coding sessions with a request for approval and a question](docs/images/panel-attention.png)
 
-Use your usual screen and mouse or trackpad. For touch, you can put the panel on an optional [Corsair Xeneon Edge](docs/manual.md#corsair-xeneon-edge). Wingmirror runs on Apple silicon Macs with macOS 14 or later.
+The display is optional. Use a mouse or trackpad in a Mac window, or [set up touch on the Edge](docs/manual.md#corsair-xeneon-edge). We plan to [support more touchscreens](docs/ROADMAP.md) in future. Wingmirror runs on Apple silicon Macs with macOS 14 or later.
 
 ## Try the integrations
 

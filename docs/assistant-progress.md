@@ -25,7 +25,7 @@ If the skill is missing, check that the task is on the connected Mac and that lo
 
 ## Grok Bot and Claude Duet
 
-In **Assistant Updates…**, turn on the shortcuts you want. Add **Action Grid** from **Edit → Widgets** to see them. ChatGPT and Grok Bot need their Mac apps in `/Applications` or `~/Applications`. If Claude Duet is missing, its button opens [the web app](https://claude.ai/duet). No prompt is submitted. Your own buttons take priority on duplicate IDs and count first towards the 48-button limit. The switches leave `actions.json` untouched.
+In **Assistant Updates…**, turn on the shortcuts you want. Add **Action Grid** from **Edit → Widgets** to see them. ChatGPT and Grok Bot need their Mac apps in `/Applications` or `~/Applications`. If Claude Duet is missing, its button tries to open the web app at `claude.ai/duet`. Access depends on your account. No prompt is submitted. Your own buttons take priority on duplicate IDs and count first towards the 48-button limit. The switches leave `actions.json` untouched.
 
 If you installed the skill above, an authorised local task can also run its helper. Try either command yourself in Terminal for a local test.
 

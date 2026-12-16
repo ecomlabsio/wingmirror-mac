@@ -53,7 +53,7 @@ PAGES = [
     ("Start", [
         dict(slug="overview", label="Overview", source=MANUAL,
              sections=["Wingmirror", "Quick start", "What it does"],
-             about="Review Claude Code and Codex requests in one Mac window. Try sample tasks, arrange your panel and learn what the optional touchscreen adds."),
+             about="See how to review Claude Code and Codex requests by touch on the Corsair Xeneon Edge or with a mouse or trackpad in a Mac window."),
         dict(slug="install", label="Install and set up", title="Install and set up", source=MANUAL,
              sections=["Requirements", "Install"],
              about="Build Wingmirror from source, open Setup and connect your first agent."),
@@ -143,7 +143,7 @@ PAGES = [
 ]
 
 INDEX_TITLE = "Docs"
-INDEX_LEDE = "Wingmirror puts Claude Code and Codex requests in one window on your Mac. Use your usual screen or an optional Corsair Xeneon Edge touchscreen."
+INDEX_LEDE = "Review Claude Code and Codex requests without switching windows. Wingmirror is designed for touch on the Corsair Xeneon Edge. You can also use a mouse or trackpad in a Mac window."
 SHORTCUTS = [
     ("Start here", "overview", "quick-start"),
     ("Build from source", "install", "from-source"),
@@ -152,7 +152,7 @@ SHORTCUTS = [
     ("Update Wingmirror", "files", "updating"),
 ]
 INDEX_ABOUT = ("Build Wingmirror from source for your Mac, connect Claude Code or Codex, "
-               "review permission requests and troubleshoot missing sessions. No extra screen required.")
+               "set up the optional Corsair Xeneon Edge for touch and troubleshoot missing sessions.")
 
 
 class Stop(Exception):

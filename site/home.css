@@ -50,6 +50,7 @@ figure > .caption { margin-top: 22px; }
 .intro h1 { font-size: min(5.15vw, 65px); line-height: 1; }
 .intro .tag span { color: var(--accent); padding: 0 4px; }
 .intro .lede { max-width: 48ch; font-size: 19px; }
+.intro .screen-option { color: var(--soft); font-size: 16px; max-width: 53ch; margin-top: -8px; text-wrap: pretty; }
 .intro .release { margin-top: -10px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .release { font: 400 13px/1.55 var(--mono); color: var(--muted); }
