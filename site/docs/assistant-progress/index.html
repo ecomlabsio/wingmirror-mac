@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assistant updates · Preview · Wingmirror docs</title>
-<meta name="description" content="Try the local progress skill for ChatGPT Dot. Add buttons for ChatGPT, Grok Bot and Claude Duet.">
+<meta name="description" content="Set up optional local task updates from Dot and Grok Bot and add shortcuts, including Claude Duet.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/docs/assistant-progress/">
@@ -12,11 +12,11 @@
 <meta property="og:url" content="https://wingmirror.app/docs/assistant-progress/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Assistant updates · Preview · Wingmirror docs">
-<meta property="og:description" content="Try the local progress skill for ChatGPT Dot. Add buttons for ChatGPT, Grok Bot and Claude Duet.">
+<meta property="og:description" content="Set up optional local task updates from Dot and Grok Bot and add shortcuts, including Claude Duet.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -185,13 +185,19 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
 <article class="doc">
 <h1 id="top">Assistant updates · Preview</h1>
-<p>Use <strong>Messages</strong> for short updates and <strong>Action Grid</strong> to open the original app. For a task card in <strong>Agents</strong>, try <a href="#report-tasks-without-asking-every-time">a standing instruction</a>. You choose both in Wingmirror’s <strong>Assistant Updates…</strong> menu. An update says what a task reported at that moment. It can go out of date. Check the original app for the current state, sign-in requests and approvals.</p>
+<p>Start with the <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">v1.1 preview build</a>. Quit the stable app and exit Demo before testing. Choose what you want to see on the panel.</p>
+<ul>
+<li><strong>Agents</strong> can show tasks reported by Dot or Grok Bot. <a href="#report-tasks-without-asking-every-time">Save a standing instruction</a> in the assistant. You can skip the skill installation.</li>
+<li><strong>Messages</strong> shows short updates sent on request. Open <strong>Assistant Updates…</strong> in Wingmirror’s Mac menu to try a sample or install the local skill.</li>
+<li><strong>Action Grid</strong> opens ChatGPT, Grok Bot or Claude Duet. Enable the <a href="#grok-bot-and-claude-duet">shortcuts</a> you want in <strong>Assistant Updates…</strong>.</li>
+</ul>
+<p>Updates can go out of date. Check the original app for the current state, sign-in requests and approvals.</p>
 <h2 id="try-a-card-first">Try a card first</h2>
 <ol>
-<li>On a regular panel page with room, choose <strong>Edit → Widgets → Messages</strong>. Add the widget and choose <strong>Done</strong>. Leave this page visible.</li>
+<li>On a regular panel page, choose <strong>Edit → Widgets → Messages → Add</strong>. If the page is full, choose <strong>Add to a new page</strong> or resize an existing widget to make room. Choose <strong>Done</strong> and leave the Messages page visible.</li>
 <li>From the Wingmirror menu on the Mac, open <strong>Assistant Updates… → Send Sample</strong>. Look for a <strong>Sample update</strong> card at 50%. It disappears after 30 seconds.</li>
 </ol>
-<p>This checks the bundled helper and the local panel. It works without a provider account. Exit Demo first.</p>
+<p>This checks the bundled helper and the local panel. It works without a provider account.</p>
 <h2 id="chatgpt-dot">ChatGPT Dot</h2>
 <ol>
 <li>Choose <strong>Install Local Skill</strong>. The app copies the skill and its helper to <code>~/.agents/skills/wingmirror-progress/</code>. Other local tools that read this folder can also discover the skill.</li>
@@ -200,7 +206,7 @@
 </ol>
 <p>If the skill is missing, check that the task is on the connected Mac and that local skills are available to your account. Restart ChatGPT if needed. The <a href="https://learn.chatgpt.com/docs/build-skills">local skills folder</a> is separate from cloud execution. <a href="https://learn.chatgpt.com/docs/hooks#hooks-with-cloud-orchestration">Cloud tasks skip local hooks</a>, so Wingmirror cannot automatically follow Dot’s Activity feed.</p>
 <h2 id="grok-bot-and-claude-duet">Grok Bot and Claude Duet</h2>
-<p>In <strong>Assistant Updates…</strong>, turn on the shortcuts you want. Add <strong>Action Grid</strong> from <strong>Edit → Widgets</strong> to see them. Buttons open the Mac apps in Applications. If Claude Duet is missing, its button opens <a href="https://claude.ai/duet">the web app</a>. No prompt is submitted. Your own buttons take priority on duplicate IDs and count first towards the 48-button limit. The switches leave <code>actions.json</code> untouched.</p>
+<p>In <strong>Assistant Updates…</strong>, turn on the shortcuts you want. Add <strong>Action Grid</strong> from <strong>Edit → Widgets</strong> to see them. ChatGPT and Grok Bot need their Mac apps in <code>/Applications</code> or <code>~/Applications</code>. If Claude Duet is missing, its button opens <a href="https://claude.ai/duet">the web app</a>. No prompt is submitted. Your own buttons take priority on duplicate IDs and count first towards the 48-button limit. The switches leave <code>actions.json</code> untouched.</p>
 <p>If you installed the skill above, an authorised local task can also run its helper. Try either command yourself in Terminal for a local test.</p>
 <pre tabindex="0"><code class="language-sh">/bin/sh "$HOME/.agents/skills/wingmirror-progress/scripts/progress.sh" grok-bot check-42 working 50
 /bin/sh "$HOME/.agents/skills/wingmirror-progress/scripts/progress.sh" duet check-42 done</code></pre>
@@ -210,27 +216,30 @@
 </ul>
 <h2 id="report-tasks-without-asking-every-time">Report tasks without asking every time</h2>
 <p><strong>Personal accounts · experimental.</strong> You can give <a href="https://learn.chatgpt.com/docs/dots/controls">your dot</a> or <a href="https://docs.grok.com/grok-bot/bots">one Grok Bot</a> a standing instruction. A task that follows the instruction on your Mac can appear under <strong>Agents</strong>. Wingmirror labels it <strong>Reported</strong>. It only knows the last update the assistant sent.</p>
-<p>This uses the preview checkout’s <code>tools/assistant-session.sh</code> script. It is separate from the optional Messages skill. Keep the checkout on the Mac and review the script before using it. Leave command approvals on. Dot needs <a href="https://learn.chatgpt.com/docs/dots/computers-and-apps">access to this Mac</a>. Grok Bot needs <a href="https://docs.grok.com/grok-bot/settings-and-notifications">local execution</a>. Use the original app for decisions.</p>
+<p><strong>Verified on macOS 27.2.1 with Wingmirror 1.1.0 preview, build 44.</strong> Dot and Grok Bot (Primary) each saved the instruction and then reported <strong>Running</strong> and <strong>Done</strong> for a new read-only Mac task without a reminder. Dot needed one-time approval for the local command to reach Wingmirror. Other states have been tested with simulated updates.</p>
+<p>Dot needs <a href="https://learn.chatgpt.com/docs/dots/computers-and-apps">access to this Mac</a>. Grok Bot needs <a href="https://docs.grok.com/grok-bot/settings-and-notifications">local execution</a>. Keep the preview checkout on your Mac and review the reporting script before using it. Leave command approvals on.</p>
 <ol>
-<li>From the preview checkout, run <code>pwd</code> to get the folder path. Make sure the Agents widget is visible. If space is tight, turn off <strong>Keep cards in place</strong> for that widget.</li>
-<li>Replace <code>/path/to/wingmirror-mac</code> below with that path. For Grok Bot, replace <code>dot</code> in the command with <code>grok-bot</code>.</li>
+<li>Add <strong>Agents</strong> from <strong>Edit → Widgets</strong> if needed. In <strong>Edit → Layout</strong>, tap <strong>Agents</strong> and turn on <strong>Show idle sessions</strong> so completed tasks stay visible. Choose <strong>Done</strong>.</li>
+<li>In Terminal, run <code>pwd</code> from the preview checkout created in <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start">Quick start</a>. Replace <code>/path/to/wingmirror-preview</code> below with that folder path. For Grok Bot, replace <code>dot</code> in the command with <code>grok-bot</code>.</li>
 <li>Send this instruction once to the assistant you want to test. Check that it saved the preference.</li>
 </ol>
 <pre tabindex="0"><code class="language-text">Remember this for future tasks that already run on my Mac.
 Report each task to Wingmirror at the start and when its status changes.
 Run this on my Mac, keeping the normal approval rules in place.
-/bin/sh "/path/to/wingmirror-mac/tools/assistant-session.sh" dot JOB STATE
+/bin/sh "/path/to/wingmirror-preview/tools/assistant-session.sh" dot JOB STATE
 Replace JOB with a new short, neutral label like task-42. Use the same
 label until this task ends. Never include names, prompts or filenames.
 Replace STATE with working, needs-input, done or stopped as appropriate.
-If this Mac is unavailable or a command fails, skip the report.
+If the command needs approval, ask me for one-time permission.
+If this Mac is unavailable, permission is denied or delivery fails,
+skip the report and continue the task.
 Never use a cloud shell for this or change permissions to make it work.
 Confirm that you saved the instruction.</code></pre>
-<p>Ask for a small local task without mentioning Wingmirror. Check for a matching <strong>Reported</strong> card. A very short task may already show as completed. <strong>Needs input</strong> leaves an idle session and a temporary reminder in Messages. After two minutes without updates a running card goes quiet. After ten minutes of silence it disappears. A later update can bring it back.</p>
+<p>Try a fresh task, such as “Check the macOS version on my Mac.” Look for a <strong>Reported</strong> card. A short task may already show <strong>Done</strong>. <code>stopped</code> leaves the session idle. <code>needs-input</code> also leaves it idle and adds a reminder to <strong>Messages</strong> for up to ten minutes. The next update clears the reminder. After two minutes without updates a card goes quiet. After ten minutes of silence it disappears. A later update can bring it back.</p>
 <p>A saved instruction can be missed, and local commands can still require approval. Cloud-only chats are outside this connection. Personal dots do not run <a href="https://learn.chatgpt.com/docs/hooks#hooks-with-cloud-orchestration">local lifecycle hooks</a> for cloud tasks, and <a href="https://docs.grok.com/grok-bot/mcp">Grok Bot MCP</a> does not provide a session subscription.</p>
 <p>To stop reporting, ask that assistant to forget the Wingmirror instruction. To remove one card immediately, run the command with the same provider and job label and the state <code>clear</code>. Revoke Mac access separately in the assistant’s settings if desired.</p>
 <h2 id="what-the-messages-helper-sends">What the Messages helper sends</h2>
-<p>Each provider and job label identifies one card. Use a different label for each task. Keep it to 1–32 lowercase letters, digits and hyphens, starting with a letter or digit. Use a neutral name rather than a client name or secret.</p>
+<p>The Messages helper and the Agents script both take a provider and a job label. Use a different label for each task. Keep it to 1–32 lowercase letters, digits and hyphens, starting with a letter or digit. Never include client names or secrets. These options apply to the Messages helper.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
 <table class="cols-2">
 <thead>
@@ -245,9 +254,9 @@ Confirm that you saved the instruction.</code></pre>
 </table>
 </div>
 <p>The helper posts only to the Mac’s loopback address. It uses fixed text and sends no transcript, path or credentials. These are self-reported messages. Local programs can also post messages. The helper cannot make a permission decision.</p>
-<p>This preview was tested with synthetic messages. Live Dot discovery, Grok Bot execution and Duet handoffs still need verification on the corresponding accounts.</p>
+<p>We tested the Messages helper with sample data. We still need to verify Dot finding this skill, Grok Bot using this helper and Duet handing off to Claude Code on live accounts.</p>
 <h2 id="turn-it-off">Turn it off</h2>
-<p>Turn off any shortcuts, then choose <strong>Remove Skill…</strong> to move the unmodified skill folder to the Trash. The app leaves changed folders and symbolic links alone. Use <strong>Show Files</strong> to inspect them. If you granted Dot computer access, revoke it separately in ChatGPT. Removing a widget only hides it.</p>
+<p>If you saved a standing instruction, remove it in each assistant. Removing the Messages skill leaves that instruction active. In <strong>Assistant Updates…</strong>, turn off any shortcuts, then choose <strong>Remove Skill…</strong> to move the unmodified skill folder to the Trash. The app leaves changed folders and symbolic links alone. Use <strong>Show Files</strong> to inspect them. If you granted Dot computer access, revoke it separately in ChatGPT. Removing a widget only hides it.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">
 <a class="prev" href="/docs/grok-build/" rel="prev"><span class="label">Previous</span>Grok Build preview</a>

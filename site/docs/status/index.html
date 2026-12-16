@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -177,7 +177,7 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Help and status</p>
 <article class="doc">
 <h1 id="top">Status and known limits</h1>
-<p>Wingmirror is available as <a href="/docs/install/#from-source">source code</a> for Apple silicon Macs running macOS 14 or later. A <a href="/docs/roadmap/">Mac download is planned</a>.</p>
+<p>The <a href="/docs/install/#from-source">v1.1 preview</a> is available as source code for Apple silicon Macs running macOS 14 or later. See <a href="/docs/files/#updating">how to update the preview</a> or <a href="/docs/files/#removing-it">return to the stable version</a>.</p>
 <h2 id="common-issues">Common issues</h2>
 <ul>
 <li><strong>An open review disappears when you switch pages.</strong> Return to Agents and reopen the pending request. Session cards can survive a restart, but unanswered requests cannot. Answer them before quitting.</li>
@@ -187,6 +187,8 @@
 </ul>
 <h2 id="sessions-and-approvals">Sessions and approvals</h2>
 <ul>
+<li><strong><a href="/docs/assistant-progress/#report-tasks-without-asking-every-time">Dot and Grok Bot</a>.</strong> Only local tasks that follow a saved instruction can appear. Updates can be missed and may need approval. Wingmirror cannot monitor cloud chats.</li>
+<li><strong><a href="/docs/grok-build/">Grok Build</a>.</strong> Only local terminal sessions can appear. Answer approval requests in Grok.</li>
 <li><strong>Claude Code.</strong> Waiting status and prompt dismissal depend on local session records. If Wingmirror cannot read them, a card may stay open until the tool finishes. The same can happen with simultaneous requests. Desktop sessions are local only, omit context, cost and lines changed, and cannot be stopped with End session.</li>
 <li><strong>Time limits.</strong> A session request can stay on the panel for up to 12 hours while Wingmirror runs. Older sessions may still use 10 minutes. Helper requests default to five minutes. A background helper may wait that long before prompting in the terminal.</li>
 <li><strong>Codex.</strong> Trust the hooks in Codex and check them again after updates. Cloud tasks, context usage and token totals are unavailable. The Terminal button cannot select a specific Codex tab.</li>
@@ -202,6 +204,7 @@
 </ul>
 <h2 id="what-weve-tested">What we’ve tested</h2>
 <p>Hands-on testing covers one Mac and one Xeneon Edge in landscape. We’ve used touch to approve Claude Code requests and checked Codex sessions, local messages, the System widget, brightness, sleep and wake. We checked Shopify figures and date ranges with a real store in a test window.</p>
+<p>On one Mac, Dot and the primary Grok Bot each reported <strong>Running</strong> and <strong>Done</strong> for one local task after saving an instruction. A live Grok Build session appeared as idle. We’ve tested the other states in simulations. We still need to run a full Grok Build task, close the session and test a Claude Duet handoff with live accounts.</p>
 <p>Automated tests and simulated sessions cover more cases than we’ve tried on hardware. We’re still checking the following areas.</p>
 <ul>
 <li><strong>On the display</strong> — test the latest layout editor, questions, card controls, progress indicators and store widgets by touch. Check display changes, automatic wake, overnight sleep, HDMI brightness and other screen sizes.</li>

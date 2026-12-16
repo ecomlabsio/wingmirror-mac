@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -221,7 +221,8 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Guides</p>
 <article class="doc">
 <h1 id="top">Connecting coding agents</h1>
-<p>Wingmirror connects to Claude Code, Codex, GitHub Copilot and Cursor. The v1.1 preview adds local Grok Build session status. This guide also covers using Gemini CLI and OpenCode through Wingmirror’s local HTTP interface. See the <a href="/docs/other-agents/">manual</a> for the HTTP API and <a href="/docs/overview/#quick-start">Quick start</a> for setup.</p>
+<p>The <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">v1.1 preview</a> adds local Grok Build terminal status to the connections for Claude Code, Codex, GitHub Copilot and Cursor. This guide also covers using Gemini CLI and OpenCode through Wingmirror’s <a href="/docs/other-agents/">local HTTP interface</a>.</p>
+<p>For ChatGPT Dot, Grok Bot and Claude Duet, see <a href="/docs/assistant-progress/">Assistant updates</a>. Dot and Grok Bot can report local tasks when they follow a saved instruction. Wingmirror cannot follow their cloud conversations.</p>
 <p>The agents were chosen from those developers reported using in the <a href="https://survey.stackoverflow.co/2026/ai/data/ai-code-agent">2026 Stack Overflow Developer Survey</a> (read 17 Nov 2026). The survey lists Google's Antigravity and Gemini Code Assist, not Gemini CLI; Gemini CLI is covered because it has a documented hook system. Antigravity is not covered. Grok Build is not in the survey; it is included because its hooks are documented.</p>
 <h2 id="contents">Contents</h2>
 <ul>
@@ -241,12 +242,12 @@
 <li><a href="#sources">Sources</a></li>
 </ul>
 <h2 id="how-much-of-this-has-been-tried">How much of this has been tried</h2>
-<p>Only the Claude Code and Codex connections have been used with a real install; the manual’s <a href="/docs/status/">Status and known limits</a> says what was seen working.</p>
+<p>We’ve used the Claude Code and Codex connections with live sessions. See <a href="/docs/status/">Status and known limits</a> for current limitations.</p>
 <p>The following connections still need verification with real clients.</p>
 <ul>
 <li><strong>GitHub Copilot.</strong> The built-in connection is written from GitHub's hooks reference and has not been run against a real Copilot install.</li>
 <li><strong>Cursor.</strong> The built-in connection is written from Cursor's hooks reference and from reading the code of an installed Cursor. No Cursor session was run with it.</li>
-<li><strong>Grok Build.</strong> The v1.1 preview follows the terminal hook reference checked on 16 December 2026. Tests use simulated events.</li>
+<li><strong>Grok Build.</strong> A live 2.0.21 terminal session appeared as idle on the Mac. We tested other states with simulated events. A full turn and exit still need a live check.</li>
 <li><strong>Gemini CLI and OpenCode.</strong> Neither was run. Every snippet for them is marked untested. Where the documentation does not say something, the text says so and does not guess.</li>
 <li><strong>The MCP server</strong> has not been tried with a real client, so every MCP command on this page is untested too, Claude Code's included.</li>
 <li><strong>The bridge script</strong> was run against a spare-port instance of the app with made-up events in the documented shapes: Approve, Deny, no answer, no match, and nothing listening. It was not run under any agent.</li>
@@ -260,17 +261,17 @@
 </ol>
 <p>Three things to know about route 2:</p>
 <ul>
-<li>Send <code>"reports_end": true</code> if the agent has a hook for a session ending. The card is then kept through the agent's silences until it reports <code>"ended": true</code>, or for a day without a word. Without it, a quiet session is dimmed after two minutes and removed after ten.</li>
+<li>Send <code>"reports_end": true</code> if the agent has a hook for a session ending. The card stays until the agent reports <code>"ended": true</code> or a day passes without an update. Otherwise, a running, idle or completed card goes quiet after two minutes and disappears after ten. Waiting states can persist, so send a new state when the request is resolved.</li>
 <li><code>activity</code> (up to 120 characters) is the line on a running card that says what the session is doing. It stands until the next one is sent; an empty string, or any state but <code>running</code>, clears it.</li>
 <li>A request through <code>/hooks/agent/&lt;name&gt;/permission</code> is badged <strong>Advisory approval</strong> on the panel, always. The app cannot tell whether the agent will obey the answer. Where the request comes from a hook the agent waits on, a Deny does block the call, but that is the hook's doing; keep the agent's own permission settings as the real guard.</li>
 </ul>
 <p>All three routes run on the same Mac as Wingmirror. Open the app before testing the connection.</p>
-<p><strong>Finding the executable.</strong> These commands assume the <a href="/docs/install/#from-source">default source install</a>. If you chose a different folder, substitute its path. To check the installed version and print the full path for an MCP client, run these commands in Terminal.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
-printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code></pre>
-<p>Shell commands expand <code>$HOME</code>. In JSON and JSONC, replace <code>/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror</code> with the full path printed above. Keep existing server entries and add only the <code>wingmirror</code> entry. For Claude Code you can use <strong>Copy MCP Setup Command</strong> from the menu.</p>
+<p><strong>Finding the executable.</strong> Run the commands in this guide from the preview checkout created in <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start">Quick start</a>. The preview is built inside <code>dist</code>. If you moved it, substitute its path. To check the version and print the full path for an MCP client, run these commands in Terminal.</p>
+<pre tabindex="0"><code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" --version
+printf '%s\n' "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror"</code></pre>
+<p>Shell commands expand <code>$PWD</code> to the current folder. In JSON and JSONC, replace <code>/Users/YOU/wingmirror-preview/dist/Wingmirror.app/Contents/MacOS/Wingmirror</code> with the full path printed above. Keep existing server entries and add only the <code>wingmirror</code> entry. For Claude Code you can use <strong>Copy MCP Setup Command</strong> from the menu.</p>
 <h2 id="comparison">Comparison</h2>
-<p>"Documented" means the tool's documentation says so; none of the rows below Codex has been run.</p>
+<p>“Documented” means the tool’s reference describes the behaviour. See <a href="#how-much-of-this-has-been-tried">what we’ve tried</a> for live and simulated checks.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
 <table class="cols-6">
 <thead>
@@ -283,7 +284,7 @@ printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</cod
 <tr><td>Cursor</td><td>Built in, untested</td><td>Yes</td><td>Yes</td><td>Off by default; opt-in for destructive-looking shell commands. Deny blocks. Approve leaves the command to Cursor's own rules.</td><td>Model only</td></tr>
 <tr><td>Gemini CLI</td><td>Hooks + bridge script</td><td>Documented</td><td>The approved command only</td><td>Deny blocks. Approve does not replace Gemini's own confirmation.</td><td>Neither</td></tr>
 <tr><td>OpenCode</td><td>A small plugin</td><td>From the first permission request</td><td>No</td><td>Documented, only when it would ask</td><td>Not established</td></tr>
-<tr><td>Grok Build terminal</td><td>Built in (v1.1 preview)</td><td>Simulated events tested</td><td>Running or idle</td><td>Approvals stay in Grok Build</td><td>Neither</td></tr>
+<tr><td>Grok Build terminal</td><td>Built in (v1.1 preview)</td><td>Idle verified live</td><td>Running or idle</td><td>Approvals stay in Grok Build</td><td>Neither</td></tr>
 </tbody>
 </table>
 </div>
@@ -297,7 +298,7 @@ printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</cod
 <p><strong>On the panel</strong> you can follow activity, see the model and approve or deny requests. If the panel receives no answer within 590 seconds, Codex handles the prompt itself.</p>
 <p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect Codex…</strong> in the menu. Then trust the hooks in Codex: <code>/hooks</code> in the terminal, or <strong>Settings → Hooks</strong> in the desktop app. Until you do, the hooks send nothing. Details: <a href="/docs/codex/">Connecting Codex</a>.</p>
 <p>For notes and questions, in Codex's documented form (untested):</p>
-<pre tabindex="0"><code>codex mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>codex mcp add wingmirror -- "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p><strong>Limits:</strong></p>
 <ul>
 <li>No context figure: nothing Codex sends is a percentage or a window size.</li>
@@ -310,12 +311,12 @@ printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</cod
 <p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect GitHub Copilot…</strong> in the menu. Both are shown only if <code>~/.copilot</code> exists. One file is written, <code>~/.copilot/hooks/wingmirror.json</code>, and nothing else of Copilot's is touched. Do not edit that file by hand: the menu then shows the connection as out of date, and updating it writes the file again. Details: <a href="/docs/github-copilot/">Connecting GitHub Copilot</a>.</p>
 <p><strong>Approve and Deny</strong> are off as connected: a request is answered in Copilot and the card only says one is waiting. Tick <strong>Ask on the Panel Before Risky Commands</strong>, under <strong>GitHub Copilot</strong> in the menu, to register Copilot's permission hook as well. Copilot puts every request through that hook before its own rules, so the app answers at once, leaving the request to Copilot, unless the command looks destructive (<code>rm</code>, <code>sudo</code>, <code>git push</code>, <code>git reset --hard</code>, <code>--force</code>, a deploy or publish, <code>terraform apply</code>, <code>kubectl delete</code> and the like). Those wait up to five minutes for a tap. With no answer Copilot asks in its own way.</p>
 <p>For notes and questions, in Copilot's documented form (untested):</p>
-<pre tabindex="0"><code>copilot mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>copilot mcp add wingmirror -- "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p><strong>Limits:</strong></p>
 <ul>
 <li>No model, no context figure and no helpers line. A tool shows once it has finished, not while it runs.</li>
 <li>A turn that is interrupted may go on reading as running until the next prompt.</li>
-<li>With <code>COPILOT_HOME</code> set in a shell only, connect from that shell: <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code>.</li>
+<li>With <code>COPILOT_HOME</code> set in a shell only, connect from that shell: <code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code>.</li>
 </ul>
 <p><strong>Not verified against a real install:</strong> whether Copilot loads the file and runs the hooks without asking you to trust them; whether the notification names its session as the other events do; what a tool's arguments look like; how hooks behave in a sandboxed session. What the permission hook is sent is not laid out in GitHub's reference, so the opt-in approvals are the least certain part.</p>
 <h2 id="the-bridge-script">The bridge script</h2>
@@ -434,7 +435,7 @@ if out:
   "mcpServers": {
     "wingmirror": {
       "type": "stdio",
-      "command": "/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror",
+      "command": "/Users/YOU/wingmirror-preview/dist/Wingmirror.app/Contents/MacOS/Wingmirror",
       "args": ["mcp"]
     }
   }
@@ -482,7 +483,7 @@ if out:
   }
 }</code></pre>
 <p>Timeouts here are in milliseconds. For notes and questions (untested):</p>
-<pre tabindex="0"><code>gemini mcp add wingmirror "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>gemini mcp add wingmirror "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p><strong>Limits:</strong></p>
 <ul>
 <li>Deny blocks the tool. Approve only lets it continue to Gemini's own confirmation, which may ask again at the keyboard; nothing in the documentation says an <code>allow</code> skips it. The panel is a gate before Gemini's own, not a replacement, and after Approve the card reads as running while Gemini may still be asking.</li>
@@ -538,7 +539,7 @@ export default Plugin.define({
     "servers": {
       "wingmirror": {
         "type": "local",
-        "command": ["/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
+        "command": ["/Users/YOU/wingmirror-preview/dist/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
       }
     }
   }
@@ -551,11 +552,11 @@ export default Plugin.define({
 <li>A plugin runs inside OpenCode, so a fault in it is a fault in your agent.</li>
 </ul>
 <h2 id="grok-build">Grok Build</h2>
-<p><strong>Wingmirror v1.1 preview.</strong> The Grok Build terminal client can report local session status. Grok Bot runs separately. This preview has been tested with synthetic events and awaits verification in the terminal client.</p>
+<p><strong>Wingmirror v1.1 preview.</strong> This connection reports local Grok Build terminal sessions. For the separate Grok Bot app, see <a href="/docs/assistant-progress/#grok-bot-and-claude-duet">Assistant updates</a>.</p>
 <ol>
-<li>Start <code>grok</code> once. In Wingmirror’s menu choose <strong>Grok Build (preview)</strong>, then <strong>Connect Grok Build</strong>.</li>
-<li>Restart the terminal client and check <code>/hooks</code>. Remove any old Wingmirror bridge registration before using the new connection.</li>
-<li>Send a short prompt. The Agents card should show the workspace and change from running to idle. Exiting the session removes the card. Use <strong>Disconnect Grok Build</strong> to remove Wingmirror’s files.</li>
+<li>Start <code>grok</code> once. Move any old Wingmirror bridge registration out of <code>~/.grok/hooks/</code> before connecting. Both integrations use the same filename.</li>
+<li>In Wingmirror’s menu choose <strong>Grok Build (preview) → Connect Grok Build…</strong>. Start a new terminal session and check <code>/hooks</code> for duplicate commands.</li>
+<li>With <strong>Show idle sessions</strong> on in Agents, send a short prompt. Look for the workspace to change from running to idle. On exit, check that the card disappears. Use <strong>Disconnect Grok Build…</strong> to remove Wingmirror’s hooks.</li>
 </ol>
 <p>The connection uses <code>~/.grok/hooks/wingmirror.json</code> and a helper beside it. It sends the event name, session ID and workspace root to the local panel. Approvals stay in Grok Build. Model and context figures are unavailable. See the <a href="/docs/grok-build/">Grok Build setup guide</a> for terminal commands and troubleshooting.</p>
 <h2 id="any-other-agent">Any other agent</h2>
@@ -564,7 +565,7 @@ export default Plugin.define({
 <li><strong>It has hooks but none can block:</strong> route 2 for the session card only.</li>
 <li><strong>No hooks, but it runs local MCP servers:</strong> route 3. Give it the full <a href="#which-route-to-choose">path to the executable</a> and the single argument <code>mcp</code>.</li>
 </ul>
-<p>Use a name of the agent's own in the address. <code>/hooks/claude/*</code>, <code>/hooks/codex/*</code>, <code>/hooks/copilot/*</code> and <code>/hooks/cursor/*</code> expect those agents' own payloads and label the session as theirs.</p>
+<p>Use a name of the agent's own in the address. <code>/hooks/claude/*</code>, <code>/hooks/codex/*</code>, <code>/hooks/copilot/*</code>, <code>/hooks/cursor/*</code> and <code>/hooks/grok/status</code> expect those agents' own payloads and label the session as theirs.</p>
 <h2 id="not-built-yet-notes-for-contributors">Not built yet: notes for contributors</h2>
 <p>None of this exists in the app. The details come from the documentation listed under <a href="#sources">Sources</a> and need confirming on a real install before anything is built on them.</p>
 <p><strong>Claude Code.</strong> Events the connection does not use, as candidates: <code>SessionStart</code> (a card before the first status line), <code>SubagentStart</code>, <code>StopFailure</code>, <code>PermissionDenied</code>, and <code>Elicitation</code> (a question raised by an MCP server; not investigated).</p>
@@ -574,7 +575,7 @@ export default Plugin.define({
 <p><strong>Gemini CLI (medium).</strong> Merge into <code>~/.gemini/settings.json</code> with a backup. The payload is close to Claude Code's, with Gemini's own tool names and a <code>{"decision": …}</code> reply. The model is in <code>BeforeModel</code>, at the cost of a hook on every model request; context has no clean source. Approvals cannot replace Gemini's own prompt. How much applies to Antigravity is unknown.</p>
 <p><strong>OpenCode (medium to large).</strong> Copy a plugin into <code>~/.config/opencode/plugins/</code> and remove it again; no merging. The mapping would live in the plugin, which is a second language to ship against an API that has just been replaced, and possibly two versions to support. Unknown: which version most people run, the session event names, and whether <code>ctx.session.get</code> gives a model or context figure.</p>
 <p><strong>Grok Build status line.</strong> Check whether the command receives a stable session ID before trying to associate <code>model.display_name</code> or <code>context_window.used_percentage</code> with a card. Leave the owner’s status line alone.</p>
-<p><strong>Cross-loading.</strong> Cursor's documentation says it loads Claude Code's hooks from <code>~/.claude/settings.json</code> by default. Wingmirror's Claude Code hooks are HTTP hooks, and the code of the Cursor that was read (the editor 3.30.14 and the command line tool 2026.01.23) keeps only entries of type <code>prompt</code> or with a <code>command</code> when it converts that file, so they are dropped and a Cursor session is not also posted to <code>/hooks/claude/*</code>. That was read, not watched: to confirm it, run the app with <code>WINGMIRROR_CAPTURE_DIR</code> set while Cursor works and check that nothing arrives under <code>/hooks/claude/</code> with a <code>cursor_version</code> in it. Grok Build's documentation says it reads Claude Code's and Cursor's hook files; with the Cursor connection in place its sessions could be posted to <code>/hooks/cursor/*</code> and show as Cursor's. That has not been looked at, and is the thing to test before connecting Grok Build.</p>
+<p><strong>Imported hooks.</strong> Grok Build can import hooks from Claude Code and Cursor. Check <code>/hooks</code> in a new Grok Build session for extra commands or HTTP hooks, especially if you see duplicate or mislabelled cards. Test with a harmless prompt and review the origin of each hook before changing any registration. We haven’t verified how every client handles imported hooks.</p>
 <h2 id="sources">Sources</h2>
 <p>All read 17 Nov 2026, and Cursor's hooks and third-party hooks pages again on 18 Nov 2026.</p>
 <ul>

@@ -53,7 +53,7 @@ PAGES = [
     ("Start", [
         dict(slug="overview", label="Overview", source=MANUAL,
              sections=["Wingmirror", "Quick start", "What it does"],
-             about="What the panel shows: the agents page, approvals, the usage page, the look, the ambient page, widgets and pages, the System and Git widgets and the action grid, a Shopify store, touch and locking."),
+             about="Review Claude Code and Codex requests in one Mac window. Try sample tasks, arrange your panel and learn what the optional touchscreen adds."),
         dict(slug="install", label="Install and set up", title="Install and set up", source=MANUAL,
              sections=["Requirements", "Install"],
              about="Build Wingmirror from source, open Setup and connect your first agent."),
@@ -74,7 +74,7 @@ PAGES = [
         dict(slug="grok-build", label="Grok Build preview", source="docs/grok-build.md",
              about="Connect and disconnect the local Grok Build terminal client. Which events reach the panel."),
         dict(slug="assistant-progress", label="Assistant updates", source="docs/assistant-progress.md",
-             about="Try the local progress skill for ChatGPT Dot. Add buttons for ChatGPT, Grok Bot and Claude Duet."),
+             about="Set up optional local task updates from Dot and Grok Bot and add shortcuts, including Claude Duet."),
         dict(slug="other-agents", label="Other agents", source=MANUAL,
              sections=["Other agents"],
              about="The HTTP addresses for sessions, permission requests, cards and questions, and the MCP server for agents that call tools."),
@@ -88,7 +88,7 @@ PAGES = [
              about="A set of buttons you define in a file on the Mac. Each opens a file, folder, app or web address, runs a shortcut from the Shortcuts app, or runs a command."),
         dict(slug="pull-requests", label="Pull requests in the Git widget", source=MANUAL,
              sections=["Pull requests in the Git widget"],
-             about="The Git widget works without any setup. Pull requests are off by default, because showing them means asking GitHub."),
+             about="See local changes in active Claude Code repositories. Turn on optional GitHub checks to include pull requests."),
         dict(slug="shopify", label="Shopify", source=MANUAL,
              sections=["Shopify"],
              about="A store's sales on the panel: what the widget shows, connecting a store with a token or with an app's client ID and secret, what is read and what is not, and how often it asks."),
@@ -97,7 +97,7 @@ PAGES = [
              about="Brightness, blank, sleep and wake, the two rules that dim and wake the panel, and sleeping on a schedule or after idle time."),
         dict(slug="approving", label="Approving and answering", source=MANUAL,
              sections=["Approving and answering"],
-             about="Approve, Deny and Terminal, the reader, reading every edit first, questions from agents, when nobody taps, and while the Mac is locked."),
+             about="Review an edit, approve or deny a request, and see how optional questions via HTTP or MCP work. Learn what happens if you leave a request unanswered."),
     ]),
     ("The app", [
         dict(slug="menu", label="The menu", source=MANUAL,
@@ -143,16 +143,16 @@ PAGES = [
 ]
 
 INDEX_TITLE = "Docs"
-INDEX_LEDE = "Choose a task, search the manual or browse the guides below."
+INDEX_LEDE = "Wingmirror puts Claude Code and Codex requests in one window on your Mac. Use your usual screen or an optional Corsair Xeneon Edge touchscreen."
 SHORTCUTS = [
     ("Start here", "overview", "quick-start"),
-    ("Install the app", "install", "from-source"),
+    ("Build from source", "install", "from-source"),
     ("Find a missing session", "troubleshooting", "sessions-that-are-missing-or-incomplete"),
     ("Connect Shopify", "shopify", "connecting-a-store"),
     ("Update Wingmirror", "files", "updating"),
 ]
-INDEX_ABOUT = ("The Wingmirror manual: installing it, connecting each coding agent, arranging the panel, "
-               "approving and answering, writing a widget, troubleshooting, and what is known to work.")
+INDEX_ABOUT = ("Build Wingmirror from source for your Mac, connect Claude Code or Codex, "
+               "review permission requests and troubleshoot missing sessions. No extra screen required.")
 
 
 class Stop(Exception):
@@ -900,7 +900,7 @@ class Builder:
             '<meta property="og:image" content="%s/images/share.png">' % ADDRESS,
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
-            '<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">',
+            '<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">',
             '<meta name="twitter:card" content="summary_large_image">',
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
             '<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>',

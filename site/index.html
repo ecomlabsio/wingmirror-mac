@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wingmirror · One Mac window for your AI coding tasks</title>
-<meta name="description" content="See what Claude Code and Codex are working on, review changes and answer questions in one window. Wingmirror is a free, open-source Mac app.">
+<meta name="description" content="See which Claude Code or Codex task needs your approval. Review requests in one window on your Mac. Free and open source. No extra display needed.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/">
@@ -12,11 +12,11 @@
 <meta property="og:url" content="https://wingmirror.app/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Wingmirror · One Mac window for your AI coding tasks">
-<meta property="og:description" content="When Claude Code or Codex pauses to ask for permission, see what it wants to change and answer right there. Try the demo in your browser.">
+<meta property="og:description" content="Review Claude Code and Codex requests on your usual Mac screen. The Corsair Xeneon Edge touchscreen is optional. Try the demo in your browser.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/doto-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,7 +46,7 @@
 <div class="intro">
 <p class="tag">Free Mac app <span aria-hidden="true">/</span> Open source</p>
 <h1 id="promise" class="doto">One window for<br><span class="c-agents">AI coding tasks</span></h1>
-<p class="lede">Wingmirror shows what Claude Code and Codex are doing as they build your app or website. When they need your approval, click in a window on your Mac or tap the optional <a href="#panel">Corsair Xeneon Edge</a> touchscreen.</p>
+<p class="lede">Building an app or website with Claude Code or Codex? Wingmirror shows which task is waiting for you. Review the request and click Approve or Deny on your Mac’s usual screen. The <a href="#panel">Corsair Xeneon Edge</a> touchscreen is optional.</p>
 <div class="cta">
 <a class="btn btn--solid" href="#panel">Watch the demo <span aria-hidden="true">↓</span></a>
 <a class="btn btn--line" href="#install">Build on Mac <span aria-hidden="true">↓</span></a>
@@ -59,7 +59,7 @@
 <img src="/images/wingmirror-edge.webp" width="1536" height="1024" alt="A wide touchscreen between a keyboard and the main monitor" fetchpriority="high" draggable="false">
 <img class="edge-screen" src="/panel/agents.png" width="2560" height="720" alt="Wingmirror shows six tasks with two waiting for an answer" draggable="false">
 </div>
-<figcaption>Wingmirror on a Corsair Xeneon Edge · Mockup
+<figcaption>Mockup · Optional Corsair Xeneon Edge
 <button type="button" hidden aria-haspopup="dialog" aria-label="Enlarge the Corsair Xeneon Edge mockup">⤢</button>
 </figcaption>
 </figure>
@@ -69,7 +69,7 @@
 <section id="how" aria-labelledby="how-title">
 <h2 class="tag c-agents" id="how-title">How it works</h2>
 <ol>
-<li><h3>Connect your coding tool</h3><p>Choose Claude Code or Codex in Wingmirror’s setup. Start work in that tool as usual.</p></li>
+<li><h3>Connect your coding tool</h3><p>Connect Claude Code or Codex in Setup. For Codex, review and trust the <a href="/docs/codex/">hooks</a> in Settings. Then start a new local session.</p></li>
 <li><h3>See what’s waiting</h3><p>Your coding tool sends updates to Wingmirror on your Mac. Each task gets a card that turns amber when it needs you.</p></li>
 <li><h3>Try it here</h3><p>Should the shop button say “Add to basket”? Try Approve or Deny. In the app, Wingmirror sends your answer back to the coding tool.</p></li>
 </ol>
@@ -80,7 +80,6 @@
 <div class="s-head pl"><span><i class="dot"></i>Running</span><span>00:03:12</span></div>
 <div class="s-title"><b>Checkout</b><span>Codex</span></div>
 <ul class="s-log"><li>✓ Order totals</li><li>✓ Discount codes</li><li>✓ Delivery options</li><li class="now"><i class="dot"></i>Testing payments</li></ul>
-<div class="s-ctx push"><span class="pl">Context</span><b>41%</b><i style="--v: 41%"></i></div>
 </div>
 <div class="session session--ask" id="demo">
 <div class="s-head pl"><span class="badge">Needs approval</span><span class="timer">00:02</span></div>
@@ -104,7 +103,7 @@
 <div class="stack">
 <p class="tag c-agents">22-second tour · Sample data</p>
 <h2 class="h2" id="panel-title">See the panel in action.</h2>
-<p class="lede">Claude Code asks to show 50 orders per page instead of 20. Codex asks how to group a stock report. Watch both get an answer without switching windows.</p>
+<p class="lede">Claude Code asks to show 50 orders per page instead of 20. That’s a standard approval. The stock report question in the demo needs an <a href="/docs/other-agents/#cards-and-questions">extra connection via HTTP or MCP</a> in live use.</p>
 </div>
 <div class="edge-setup">
 <svg viewBox="0 0 160 118" width="160" height="118" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -120,7 +119,7 @@
 </svg>
 <div>
 <h3>Corsair Xeneon Edge</h3>
-<p>Wingmirror fits the full width of this 14.5-inch touchscreen. Place it below your monitor and tap to approve changes without moving your mouse.</p>
+<p>Use a mouse or trackpad on your usual screen. For touch controls, you can put this optional 14.5-inch display below your monitor and tap to approve changes.</p>
 <a href="/docs/install/#corsair-xeneon-edge">Set up the display</a>
 </div>
 </div>
@@ -128,23 +127,23 @@
 <figure class="tour">
 <div class="tour-views" aria-label="Panel video and screenshots" role="group">
 <a href="#tour-video" aria-current="true"><span aria-hidden="true">▶</span> Tour</a>
-<a href="/panel/agents.png" data-description="Two of six sessions need a decision. Review a file edit or answer an inventory question.">Agents</a>
+<a href="/panel/agents.png" data-description="Two of six sample sessions need a decision. The stock question uses the optional questions feature.">Agents</a>
 <a href="/panel/review.png" data-description="Read the proposed change before deciding whether to allow the edit.">Review</a>
 <a href="/panel/store.png" data-description="See Shopify sales alongside the sessions you’re working on.">Store</a>
-<a href="/panel/usage.png" data-description="Check model limits, token counts and recent activity.">Usage</a>
-<a href="/panel/desk.png" data-description="Check your Mac and follow changes in your repositories.">Desk</a>
+<a href="/panel/usage.png" data-description="Check Claude Code quota, estimated token use and recent activity.">Usage</a>
+<a href="/panel/desk.png" data-description="Check your Mac and follow changes in active Claude Code repositories.">Desk</a>
 </div>
 <div class="tour-stage">
 <video id="tour-video" width="2560" height="720" controls muted playsinline preload="none" src="/panel/tour.mp4" poster="/panel/poster.png" aria-label="Wingmirror panel tour, silent" aria-describedby="tour-text">Your browser cannot play this video. <a href="/panel/tour.mp4">Open the MP4</a>.</video>
 <a id="tour-still" href="/panel/agents.png" hidden><img src="/panel/agents.png" width="2560" height="720" loading="lazy" alt="Six coding sessions on the Agents page"></a>
 </div>
 <figcaption class="tour-caption">
-<span role="status">Silent · Amber rings show taps</span>
+<span role="status">Silent · Amber rings simulate taps</span>
 <a href="/panel/tour.mp4">Open video <span aria-hidden="true">↗</span></a>
 </figcaption>
 <details class="tour-description">
 <summary>What happens in the video</summary>
-<p id="tour-text">Two sessions need attention. The change in orders.ts raises the page size from 20 to 50. The user approves the edit and chooses “By location” for the stock report. On Store, they switch from today’s sales to the last seven days. On Usage, they check quota and token counts. Desk shows repository changes, CPU and memory use.</p>
+<p id="tour-text">Two sample sessions need attention. Claude Code’s proposed edit to orders.ts raises the page size from 20 to 50. The user approves the edit and chooses “By location” for the sample Codex stock report. Live multiple-choice questions require HTTP or MCP. On Store, they switch from today’s sales to the last seven days. On Usage, they check Claude Code quota and token estimates. Desk shows repository changes, CPU and memory use.</p>
 </details>
 </figure>
 <dialog id="tour-viewer" aria-labelledby="viewer-title" aria-describedby="viewer-caption">
@@ -225,7 +224,7 @@
 </div>
 </div>
 </div>
-<p class="lede">Compare today with yesterday at the same time, or look back over seven or thirty days. The Shopify widget reads figures directly from your store.</p>
+<p class="lede">Compare today’s sales, orders and visits with yesterday at the same time. Conversion and average order value use all of yesterday. You can also look back over seven or thirty days.</p>
 <dl class="spec">
 <div><dt>Span</dt><dd>Today · Last 7 days · Last 30 days</dd></div>
 <div><dt>Compares</dt><dd>Total sales against the same span before</dd></div>
@@ -308,10 +307,10 @@
 <div>
 <p class="tag">More for agents</p>
 <dl class="rows rows--kv">
-<div><dt>Quota</dt><dd>Claude Code's five-hour and weekly quota</dd></div>
-<div><dt>Tokens</dt><dd>Today's input, output and cache-read totals</dd></div>
+<div><dt>Quota</dt><dd>Claude Code’s five-hour and weekly quota when reported</dd></div>
+<div><dt>Tokens</dt><dd>Today’s estimated Claude Code tokens on this Mac</dd></div>
 <div><dt>Activity</dt><dd>The day's timeline, a bar per session</dd></div>
-<div><dt>Git</dt><dd>Branch and change status for each repo</dd></div>
+<div><dt>Git</dt><dd>Branches and changes in active Claude Code repositories</dd></div>
 <div><dt>Messages</dt><dd>Cards your agents have posted</dd></div>
 </dl>
 </div>
@@ -363,7 +362,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 </div>
 <span id="copy-status" role="status"></span></div></li>
 <li><div><span>Try a sample request</span><p>Open Setup from the menu bar. With the Agents page visible, choose Send Test and answer the question on the panel. The test runs no commands.</p></div></li>
-<li><div><span>Connect an agent</span><p>Review the changes in Setup and choose Connect. For Codex, review Settings → Hooks. Start a new session and send a prompt to see its card.</p>
+<li><div><span>Connect an agent</span><p>Read the changes in Setup and choose Connect. For Codex, review and trust the hooks in <strong>Settings → Hooks</strong> or use <code>/hooks</code> in the terminal. Start a new local session and send a prompt to see its card.</p>
 <a href="/docs/overview/#quick-start">Quick start</a></div></li>
 </ol>
 </section>
@@ -404,7 +403,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <ol class="steps">
 <li><div><span>A Mac download</span><p>Install Wingmirror without having to build it yourself.</p></div></li>
 <li><div><span>Keep your place</span><p>Return to the open review after switching panel pages.</p></div></li>
-<li><div><span>Try the v1.1 preview</span><p>Test local Grok Build sessions, Dot progress messages and shortcuts for Grok Bot and Duet in the <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">separate preview</a>.</p></div></li>
+<li><div><span>Try the v1.1 preview</span><p>The <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">separate preview</a> adds local Grok Build status and a Duet shortcut. With saved instructions, Dot and Grok Bot can report tasks on this Mac. Updates can be missed. Approvals stay in the original apps.</p></div></li>
 </ol>
 <a class="link" href="/docs/roadmap/">Full roadmap</a>
 </div>

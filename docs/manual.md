@@ -1,37 +1,37 @@
 # Wingmirror
 
-Wingmirror is a free Mac app that brings your AI coding tasks into one window. When Claude Code or Codex pauses to ask a question or change a file, you can see what it needs, review the change and answer from the panel.
+Wingmirror is a free Mac app that shows your AI coding tasks in one window. When Claude Code or Codex needs permission to run a command or edit a file, you can review the request and approve or deny it there.
 
-[Wingmirror v1.0.1](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1) · [Website](https://wingmirror.app/) · [Documentation](https://wingmirror.app/docs/) · [Quick start](#quick-start) · [Known limits](#status-and-known-limits) · [Roadmap](ROADMAP.md) · [MIT licence](../LICENSE)
+[Wingmirror v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start) · [Website](https://wingmirror.app/) · [Stable documentation](https://wingmirror.app/docs/) · [Quick start](#quick-start) · [Known limits](#status-and-known-limits) · [Roadmap](ROADMAP.md) · [MIT licence](../LICENSE)
 
 ![The Agents page with four sample sessions. One needs approval, one is waiting for a reply and two are working.](images/panel-attention.png)
 
-Claude Code and Codex can send permission requests to the panel. GitHub Copilot and Cursor show activity by default. Both of those integrations [still need testing with live sessions](#status-and-known-limits). Other local agents can [report over HTTP](#other-agents).
+[Multiple-choice questions](#questions-from-agents) need a tool that uses the optional [HTTP or MCP connection](#other-agents). GitHub Copilot and Cursor can show activity. Both [still need testing with live sessions](#status-and-known-limits).
 
-Use a window on any display with the mouse, or tap the panel on a Corsair Xeneon Edge. Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
+Use a window on your usual screen with a mouse or trackpad. For touch, put the panel on an optional [Corsair Xeneon Edge](#corsair-xeneon-edge). Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
 
-**v1.1 preview · 16 December 2026.** For this preview, follow the [preview build instructions](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1). The general installation instructions below are for the stable app. Build from source and choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open the release notes in the menu for current issues and planned upgrades.
+**v1.1 preview · 16 December 2026.** [Build this preview](#from-source) and choose **Show Demo** in the menu bar to try sample sessions and store figures. See [preview test results](#status-and-known-limits) and the [roadmap](ROADMAP.md).
 
 - **Known issues.** Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See [current limits](#status-and-known-limits).
-- **Up next.** Verify the Dot skill and Grok Build hooks with live tasks. Both are preview features. See the [roadmap](ROADMAP.md).
+- **New in the preview.** Try [local reports from Dot and Grok Bot](assistant-progress.md#report-tasks-without-asking-every-time), [Grok Build sessions](grok-build.md) and [app shortcuts](assistant-progress.md).
 
 ## Quick start
 
 **Build from source** on an Apple silicon Mac running macOS 14 or later. Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. There is no prebuilt app to download yet.
 
-For a first install, open Terminal in your projects folder and run the following commands. Each step runs only if the previous one succeeds. If you already have a checkout, see [Updating](#updating).
+**v1.1 preview.** Quit Wingmirror before switching versions. Both versions share settings and only one can run at a time. In Terminal, open your projects folder and run the following commands. For an existing preview, see [Updating](#updating).
 
 ```
-git clone https://github.com/ecomlabsio/wingmirror-mac.git &&
-cd wingmirror-mac &&
-tools/make-app.sh &&
-open "$HOME/Applications/Wingmirror.app"
+git clone --branch preview/v1.1 https://github.com/ecomlabsio/wingmirror-mac.git wingmirror-preview &&
+cd wingmirror-preview &&
+tools/make-app.sh "$PWD/dist" &&
+open "$PWD/dist/Wingmirror.app"
 ```
 
 1. Look for the dotted “w” in the Mac menu bar. **Setup** opens on first launch. Choose **Setup…** from the menu to reopen it.
 2. Use the mouse, or [enable touch](#permissions-it-asks-for) on a Xeneon Edge. For touch, allow **Input Monitoring** and choose **Reopen Wingmirror**.
 3. On the **Agents** page, try **Send Test** from Setup. Answer the sample question within a minute and check that Setup says **Answered on the panel**. The test runs no commands and needs no agent or store.
-4. Review the [settings changes](#the-setup-window) beside your agent, then choose **Connect**. For Codex, [review the hooks](#2-trust-the-hooks-in-codex) in **Settings → Hooks** or with `/hooks` in the terminal.
+4. Review the [settings changes](#the-setup-window) beside your agent, then choose **Connect**. For Codex, [review and trust the hooks](#2-trust-the-hooks-in-codex) in **Settings → Hooks** or with `/hooks` in the terminal before starting a session.
 5. Open a new local session and send a prompt. Look for its card and a recent **Last event** in Setup. If either is missing, see [Sessions that are missing or incomplete](#sessions-that-are-missing-or-incomplete).
 
 To read file changes before approving them, choose **Edit**, select **Agents**, turn off **Approve edits from the card** and choose **Done**. Review oversized changes in the originating client.
@@ -99,9 +99,9 @@ A permission request appears on the session's card with **Approve**, **Deny** an
 
 ### The usage page
 
-Claude Code's five-hour and weekly quota as rings (in the accent colour from 90%), today's token totals, and a timeline with one bar per session marking the moments it needed you. The sessions in this picture are a few seconds old, so their bars are still empty.
+Claude Code's five-hour and weekly quota as rings (in the accent colour from 90%), today’s estimated Claude Code tokens, and a timeline with one bar per session marking the moments it needed you. The sessions in this picture are a few seconds old, so their bars are still empty.
 
-![The usage page: quota rings, today's token totals and the activity timeline](images/usage.png)
+![The usage page: quota rings, today’s estimated Claude Code tokens and the activity timeline](images/usage.png)
 
 Claude Code reports each quota window separately through its [status line](https://code.claude.com/docs/en/statusline) on eligible plans. The rings show the percentage used. Token totals are an estimate read from Claude Code's transcripts on this Mac.
 
@@ -188,7 +188,7 @@ What needs the Edge:
 - **Brightness, blanking, sleep and Reset Picture**, and the two rules that dim and wake the panel. The menu's **Display** group says "Brightness, blanking and sleep need a Xeneon Edge", and the **Display** screen of the settings area says the same in place of its controls. The Panel widget, if it is on a page, says "Controls unavailable".
 - With an Edge attached and the panel on some other display, those controls still act on the Edge, and the menu says so above them. Blanking then also covers the panel where it is, as it does on the Edge, until a click or **Wake Panel**.
 
-No display other than the Edge has had the panel on it in front of a person: this is checked by tests and by pictures drawn off screen, as [Status and known limits](#status-and-known-limits) says.
+We’ve checked other screen sizes with automated tests and screenshots. See [what we’ve tested on hardware](#status-and-known-limits).
 
 ## Install
 
@@ -198,16 +198,16 @@ Wingmirror is available as source code. There is no downloadable app or disk ima
 
 ### From source
 
-For a first install, open Terminal in the folder where you want to keep the source. With the [build tools](#building-from-source) installed, run the following commands together. If you already have a checkout, follow [Updating](#updating).
+**v1.1 preview.** Quit Wingmirror before switching versions. Both versions share settings and only one can run at a time. In Terminal, open your projects folder and run the following commands. For an existing preview, see [Updating](#updating).
 
 ```
-git clone https://github.com/ecomlabsio/wingmirror-mac.git &&
-cd wingmirror-mac &&
-tools/make-app.sh &&
-open "$HOME/Applications/Wingmirror.app"
+git clone --branch preview/v1.1 https://github.com/ecomlabsio/wingmirror-mac.git wingmirror-preview &&
+cd wingmirror-preview &&
+tools/make-app.sh "$PWD/dist" &&
+open "$PWD/dist/Wingmirror.app"
 ```
 
-The script installs `~/Applications/Wingmirror.app`. The last command opens the app. If a step fails, see [startup help](#starting-and-updating-problems) or the [build guide](#building-from-source).
+The last command opens the preview in `wingmirror-preview/dist/Wingmirror.app`. For the stable app in `~/Applications`, use the [stable setup guide on GitHub](https://github.com/ecomlabsio/wingmirror-mac). Run the preview commands in the rest of this manual from the `wingmirror-preview` folder. If a step fails, see [startup help](#starting-and-updating-problems) or the [build guide](#building-from-source).
 
 ### First launch
 
@@ -270,7 +270,7 @@ Press **Connect** in the setup window, or choose **Connect Claude Code…** in t
 To connect from Terminal instead, use the installed app.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install
 ```
 
 **Sessions in the Claude desktop app.** A Claude Code session run on this Mac from the Claude desktop app's Code tab uses the same settings file, so its hooks reach the panel: its card appears with its first prompt, and its requests show on it. Such a session sends no status line, so its card has no context figure, cost or lines changed, and the desktop app stops the session's program a couple of minutes after each turn and starts it again for the next. Its card stays through that, at rest, until the next turn. It goes when you archive or delete the session in the desktop app (within half a minute), or after six hours with nothing heard from it, and comes back with its next prompt. Wingmirror knows which sessions these are by reading the desktop app's own records of them in `~/Library/Application Support/Claude/claude-code-sessions/`: which session, and whether it is archived, and nothing else. A session that runs in the cloud, or in the desktop app's sandbox, cannot appear at all: its hooks never run on this Mac. **End session** does nothing to one of these; end or archive it in the desktop app.
@@ -305,7 +305,7 @@ Sessions that were already open pick the new hooks up when they are restarted. U
 Claude Code sessions inherit the timeout in effect when they start. Restart any session that still uses the old ten-minute limit. To check the installed timeout and see whether the connection needs an update, run the following command.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks status
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks status
 ```
 
 ### Disconnecting Claude Code
@@ -313,7 +313,7 @@ Claude Code sessions inherit the timeout in effect when they start. Restart any 
 Choose **Disconnect Claude Code** in the menu. Wingmirror backs up the settings file and removes its hooks and any allow-list entry it added. If its status line is still in place, it restores the previous one or removes the line it created. You can also disconnect from Terminal.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall
 ```
 
 With the app not running, Claude Code behaves as if nothing were installed: the forward fails quietly and nothing waits on it.
@@ -329,7 +329,7 @@ Press **Connect** in the setup window, or choose **Connect Codex…** in the men
 To connect from Terminal instead, use the installed app. Then [review the hooks in Codex](#2-trust-the-hooks-in-codex).
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install codex
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install codex
 ```
 
 **In `~/.codex/hooks.json`**, one entry is added for each of nine events. Each runs `/bin/sh '~/Library/Application Support/Wingmirror/hooks/codex-hook.sh' <path>` (with the full path written out), which posts the event to `http://127.0.0.1:7317/hooks/codex/<path>`.
@@ -388,7 +388,7 @@ In the second and third cases the app also asks **"Update the Codex connection?"
 Choose **Disconnect Codex**. Wingmirror removes its entries from `hooks.json` and deletes that file if Wingmirror created it and it is now empty. It removes its own script from the start of `notify` in `config.toml`, preserving the rest of the command, including later edits. Existing files are backed up before changes. You can also disconnect from Terminal.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall codex
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall codex
 ```
 
 With the app not running, Codex behaves as if nothing were installed.
@@ -406,7 +406,7 @@ Press **Connect** in the setup window, or choose **Connect GitHub Copilot…** i
 To connect from Terminal instead, use the installed app.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot
 ```
 
 The file holds one entry for each of eight events. Each runs `/bin/sh '~/Library/Application Support/Wingmirror/hooks/copilot-hook.sh' <path>` (with the full path written out), which posts the event to `http://127.0.0.1:7317/hooks/copilot/<path>`, gives up after a second, prints nothing and always succeeds. Copilot is told to give each five seconds.
@@ -460,7 +460,7 @@ The app does not ask about this when it opens; the menu line is where it shows. 
 Choose **Disconnect GitHub Copilot** to remove `wingmirror.json`. Wingmirror removes the `hooks` folder too if it created the folder and it is empty. You can also disconnect from Terminal.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall copilot
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall copilot
 ```
 
 With the app not running, Copilot behaves as if nothing were installed.
@@ -478,7 +478,7 @@ Press **Connect** in the setup window, or choose **Connect Cursor…** in the me
 To connect from Terminal instead, use the installed app.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install cursor
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install cursor
 ```
 
 Before every change a copy of the file is kept in Wingmirror's `hooks` folder, never in Cursor's. While connected the file is rewritten with its keys sorted, so its layout changes; nothing in it is lost. A file that is not valid JSON, or whose `hooks` is not laid out as Cursor reads it, is refused and left alone.
@@ -533,7 +533,7 @@ The app does not ask about this when it opens; the menu line is where it shows. 
 Choose **Disconnect Cursor**. Wingmirror removes its hooks and any empty event lists it added. If the file has no other changes, Wingmirror restores the original bytes or removes the file it created. You can also disconnect from Terminal.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall cursor
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall cursor
 ```
 
 With the app not running, Cursor behaves as if nothing were installed.
@@ -605,7 +605,7 @@ The app is also a Model Context Protocol server, so an agent that can call tools
 For the default source build, the equivalent command in Terminal is shown below.
 
 ```
-claude mcp add --scope user wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+claude mcp add --scope user wingmirror -- "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 If you installed elsewhere, use the command copied from the menu. It includes the full path to the running app.
@@ -689,7 +689,7 @@ Sizes are in the editor's cells, columns by rows. "Least" is the smallest a widg
 | System | The Mac's processor and memory use, with the last two minutes as lines, free disk space, the battery, load and uptime | 6 × 4, 8 × 4, 6 × 8, 8 × 8 | 4 × 3 | Show the last two minutes (on). Show disk space (on). Show the battery (on). |
 | Git | For each repository a Claude Code session is working in: the branch, how far ahead and behind it is, what is staged, changed and new, the last commit and, if switched on, the branch's pull request with its checks | 8 × 4, 12 × 4, 8 × 8, 12 × 8, 24 × 4 | 6 × 3 | Hide clean repositories (off) |
 | Quota | Claude Code's five-hour and weekly quota as rings | 6 × 8, 8 × 8, 8 × 4, 12 × 4 | 6 × 4 | None |
-| Tokens | Today's input, output and cache-read totals | 6 × 8, 8 × 8, 6 × 4, 8 × 4 | 4 × 4 | None |
+| Tokens | Estimated Claude Code input, output and cache-read tokens for today on this Mac | 6 × 8, 8 × 8, 6 × 4, 8 × 4 | 4 × 4 | None |
 | Activity | The day's timeline, one bar per session | 10 × 8, 12 × 8, 16 × 8, 24 × 8, 12 × 4, 16 × 4 | 8 × 4 | None |
 | Shopify | A connected store's total sales for today, the last seven days or the last thirty, chosen on the widget itself, with the change against the span before; a line of sales against the period before; the top three products; and orders, sessions, conversion and the average order, each with a small line. See [Shopify](#shopify). | 24 × 8, 12 × 8, 16 × 8, 8 × 8, 6 × 8, 24 × 4, 12 × 4, 8 × 4, 4 × 4 | 4 × 4 | Draw the period before (on). Orders (on). Sessions (on). Conversion (on). Average order (on). A small line under each figure (on). Top products (on). |
 | Figures | Your own figures for today or the last seven days: what you answered on the panel, what was answered in the terminal or ran out unanswered, the sessions heard from, how long an answer typically took, an estimate of the time the panel saved, and a bar for each of the last fourteen days | 6 × 4, 8 × 4, 12 × 4, 6 × 8, 8 × 8 | 4 × 4 | Period: Today or 7 days (Today). Answered on the panel (on). Answered in the terminal (on). Sessions (on). Time saved, an estimate (on). Typical time to answer (on). Show the last 14 days (on). |
@@ -1121,7 +1121,7 @@ Every line is rebuilt each time the menu opens, so it is the state at that momen
 
 The icon itself says when you are needed: while a session is waiting for a decision or an answer, a dot stands beside the mark, and it goes when nothing is waiting. The app asks its own bus every five seconds, so the dot can be that far behind the panel. A session you have hidden from the panel is not counted.
 
-Eight kinds of line ask before they act, because one click cannot take them back: the four agents' **Disconnect** lines, **Disconnect** with the store's name for a Shopify store, **Remove Logo**, **Import Layout…** (once a file is picked) and **Reset Picture**. **Full Screen on** your main display asks too, because it covers the desktop you are working on. Each question says what will happen and what is kept, such as where the backup of a settings file goes. **Cancel** is the button Return presses.
+The app asks for confirmation before disconnecting an agent or Shopify store and when you choose **Remove Logo**, **Import Layout…** (once a file is picked) or **Reset Picture**. **Full Screen on** your main display asks too, because it covers the desktop you are working on. Each question says what will happen and what is kept, such as where the backup of a settings file goes. **Cancel** is the button Return presses.
 
 | Line | What it is |
 | --- | --- |
@@ -1131,6 +1131,8 @@ Eight kinds of line ask before they act, because one click cannot take them back
 | Brightness: … | The level as a percentage, "blanked" or "asleep", and a slider. Shown when the Edge answers. |
 | Claude Code: … ▸ | Connected, Partly Connected or Not Connected. Inside: **Connect Claude Code…**, **Repair Claude Code Connection** or **Disconnect Claude Code**; when connected, **Hold a Helper's Request for** (30 Seconds, 2 Minutes, 5 Minutes, 15 Minutes or 1 Hour: see [When nobody taps](#when-nobody-taps)); and, when connected and running as an app, **Copy MCP Setup Command** (see [For agents that call tools (MCP)](#for-agents-that-call-tools-mcp)). |
 | Codex: … ▸ | Shown only when `~/.codex` exists. One of the four states under [Connecting Codex](#connecting-codex). Inside: **Connect Codex…**, **Repair Codex Connection**, **Update Codex Connection…** or **Disconnect Codex**. |
+| Grok Build (preview): … ▸ | Connect or disconnect [local Grok Build sessions](grok-build.md). |
+| Assistant Updates… | [Send a sample, manage the local skill and choose app shortcuts](assistant-progress.md). |
 | GitHub Copilot: … ▸ | Shown only when `~/.copilot` exists. One of the three states under [Connecting GitHub Copilot](#connecting-github-copilot). Inside: **Connect GitHub Copilot…**, **Update GitHub Copilot Connection…** or **Disconnect GitHub Copilot**, **Ask on the Panel Before Risky Commands**, ticked when on, and **Edit Your Risky Commands…**. |
 | Cursor: … ▸ | Shown only when `~/.cursor` exists. One of the three states under [Connecting Cursor](#connecting-cursor). Inside: **Connect Cursor…**, **Update Cursor Connection…** or **Disconnect Cursor**, and **Ask on the Panel Before Risky Commands**, ticked when on, and **Edit Your Risky Commands…**. |
 | Panel ▸ | **Hide Panel** / **Show Panel** (hiding also hands touch back to macOS) and **Reload Panel**. **Panel On ▸**: **Automatic (the Edge when attached, otherwise a window)**, **Full Screen on** each attached display, and **In a Window**, with the one in use ticked (see [Without an Edge](#without-an-edge)). The Touch line: on; waiting for the Edge's touch controller; refused, with the reason, **Open Input Monitoring Settings…** and **Retry Touch**; off because the panel is not on the Edge, with **Retry Touch**; "needs a Xeneon Edge" when none is attached; or switched off, with **Turn Touch On**. While it is on or waiting the next line is **Turn Touch Off**. **Export Layout…** / **Import Layout…** (see [Moving a layout to another Mac](#moving-a-layout-to-another-mac)). **Choose Logo…** / **Remove Logo** (see [Your logo](#your-logo)). |
@@ -1141,8 +1143,9 @@ Eight kinds of line ask before they act, because one click cannot take them back
 | Open at Login | Shown when running as an app. |
 | Setup… | The setup window. |
 | Show Demo | Opens a temporary panel with sample sessions and figures. See [Recording a demo](#recording-a-demo). |
-| Check for Updates… | Asks GitHub for the latest release. |
-| Wingmirror *version* · bus on 127.0.0.1:7317 | The version, and the address the app listens on. |
+| Wingmirror v1.1.0 Release Notes | Shows the running version in the menu. Opens the website’s stable release notes. |
+| Check for Updates… | Asks GitHub for the latest stable release. |
+| Bus on 127.0.0.1:7317 | The local address Wingmirror listens on. |
 | Quit Wingmirror | Lights the panel again if it was blanked, and hands touch back. |
 
 ### Recording a demo
@@ -1224,32 +1227,38 @@ Requests, cards, what each session was doing and had done, and the day's timelin
 
 ### Updating
 
-**Update from source.** Answer pending requests before restarting. Wingmirror drops unanswered requests when it quits. In Terminal, return to the `wingmirror-mac` folder you cloned and check `git status`. If you are on the default branch with no local changes, run each line in order. Stop if a command fails.
+**Update the preview.** Finish pending requests, then quit Wingmirror. In Terminal, return to the `wingmirror-preview` folder and check `git status`. If you are on `preview/v1.1` with no local changes, run these commands.
 
 ```
 git pull --ff-only &&
-tools/make-app.sh --restart &&
-open "$HOME/Applications/Wingmirror.app"
+tools/make-app.sh "$PWD/dist" &&
+open "$PWD/dist/Wingmirror.app"
 ```
 
-The script reopens the menu app if it was running at the destination. The final command covers the case where it was closed. If you used a custom folder, pass that same folder after `--restart` and open the app there. Reconnect any MCP clients when you want their helpers to use the new build.
+This keeps the preview separate from the stable app in `~/Applications`. See the [stable README](https://github.com/ecomlabsio/wingmirror-mac) for its update instructions. Reconnect MCP clients to pick up a replacement build.
 
 1. **Touch.** If the build was signed ad hoc and you use an Edge, [check Input Monitoring](#permissions-it-asks-for).
 2. **Connections.** Review any request to update the Claude Code or Codex connection. If you accept the changes, choose **Update**. Check the menu for **Connection Out of Date** beside Copilot or Cursor.
 3. **Codex.** Review changed hooks in **Settings → Hooks** or with `/hooks` in the terminal.
-4. **Verify the update.** Check the version at the bottom of the Wingmirror menu, run **Send Test** in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.
+4. **Verify the update.** Check the version on the **Release Notes** line in the Wingmirror menu, run **Send Test** in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.
 
 An update preserves your layout, logo, actions, widgets and rules. The stronger widget fingerprint in this version invalidates earlier custom widget permissions. Review the files and grant only the actions you still want under **Widget Permissions**.
 
-**Check for Updates…** looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. Open the release notes in the menu for known issues and planned upgrades. Wingmirror never installs updates itself.
+**Check for Updates…** looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. The menu links to stable release notes. See [preview test results](#status-and-known-limits) and the [roadmap](ROADMAP.md) for this branch. Wingmirror never installs updates itself.
 
 ### Removing it
 
-1. If enabled, disconnect Grok Build in the menu. Open **Assistant Updates…**, turn off shortcuts and remove the local skill if installed. Then choose **Disconnect Claude Code**, **Disconnect Codex**, **Disconnect GitHub Copilot** and **Disconnect Cursor** in the menu, and disconnect each Shopify store under **Shopify**, which takes its secret out of the Keychain.
+**Remove the preview connections first.** If you connected Grok Build, choose **Disconnect Grok Build…** and restart Grok Build. In **Assistant Updates…**, turn off shortcuts and choose **Remove Skill…** if you installed the local skill. Ask Dot and each Grok Bot you configured to forget the Wingmirror reporting instruction. Removing the skill alone leaves those instructions in place. Review Mac access separately in each assistant’s settings.
+
+If you’re keeping the stable version, turn off **Open at Login** for the preview, quit it and delete only `wingmirror-preview/dist/Wingmirror.app`. Point any MCP clients back to the stable app. Keep shared settings and connections. You can now reopen the stable app.
+
+**To remove Wingmirror completely**, follow the steps below after disconnecting the preview features.
+
+1. Disconnect any connected coding tools in the menu. Disconnect each store under **Shopify** to remove its secret from Keychain.
 2. If you added the MCP server to a client, remove the `wingmirror` server there.
 3. Untick **Open at Login**, then **Quit Wingmirror**.
-4. Delete the app.
-5. Delete what it kept:
+4. Delete both copies of the app if installed.
+5. To remove saved layouts, actions, widgets and settings shared by both versions and reset Input Monitoring permission, run the following commands. Back up anything you need first.
 
 ```
 rm -r ~/Library/Application\ Support/Wingmirror
@@ -1283,7 +1292,7 @@ A widget is a folder with two files, `manifest.json` and `index.html`, in `~/Lib
 To create a starter widget with the installed app, run this command in Terminal.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" widget new needs-me "Needs Me"
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" widget new needs-me "Needs Me"
 ```
 
 From a checkout, you can use Swift Package Manager instead.
@@ -1386,14 +1395,14 @@ swift build
 swift test
 ```
 
-Build the app bundle from that same folder. If the menu app is already running, follow [Updating](#updating) instead.
+Build the preview in that same folder. If the menu app is already running, follow [Updating](#updating) instead.
 
 ```
-tools/make-app.sh
-open "$HOME/Applications/Wingmirror.app"
+tools/make-app.sh "$PWD/dist" &&
+open "$PWD/dist/Wingmirror.app"
 ```
 
-The script installs to `~/Applications` by default. Pass a different destination folder as the last argument if needed. It stages the bundle on the same volume, checks the signature before and after replacement and attempts to restore the old bundle if the final check fails. Without `--restart`, an open app keeps running its old executable and can load resources from the new bundle. Quit and reopen it before testing.
+The preview command puts the app in `dist`. Omitting the folder installs to `~/Applications`, where it could replace your stable copy. Pass a different destination folder as the last argument if needed. It stages the bundle on the same volume, checks the signature before and after replacement and attempts to restore the old bundle if the final check fails. Without `--restart`, an open app keeps running its old executable and can load resources from the new bundle. Quit and reopen it before testing.
 
 The last line beginning with `built` shows how the bundle was signed. Signing affects [Input Monitoring](#permissions-it-asks-for) for Edge touch.
 
@@ -1508,7 +1517,7 @@ The six folders and files given as "for a spare port" are followed by a run on 7
 
 ### The command line
 
-In this reference, `Wingmirror` stands for `"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"` with the default install, or `swift run Wingmirror` from a checkout. Choose one subcommand at a time.
+In this reference, `Wingmirror` stands for `"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror"` from the preview folder, or `swift run Wingmirror` from a checkout. Choose one subcommand at a time.
 
 ```
 Wingmirror --version                              print the version and exit
@@ -1577,7 +1586,7 @@ The panel is plain HTML, CSS and JavaScript served by the app, with no build ste
 
 ### Making a release
 
-This is a packaging step for maintainers. For a local install, use [From source](#from-source). The following example creates `dist/Wingmirror-1.0.1.dmg` with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.
+This is a packaging step for maintainers. For a local preview, use [From source](#from-source). The example below is for the **stable v1.0.1 source only**. Run it from that tag to create `dist/Wingmirror-1.0.1.dmg` with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.
 
 ```
 tools/make-release.sh 1.0.1
@@ -1633,7 +1642,7 @@ Without a Developer ID, the image is unsigned and the app uses the local develop
 
 - Check the menu says "GitHub Copilot: Connected", and start a new session: one that was open before may not have the hooks.
 - If Copilot prints "Invalid hook configuration" naming `wingmirror.json` when it starts, it does not accept the file as this version writes it.
-- If `COPILOT_HOME` is set in your shell, the file may have gone to `~/.copilot` and not where Copilot looks. Run `"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot` from that shell.
+- If `COPILOT_HOME` is set in your shell, the file may have gone to `~/.copilot` and not where Copilot looks. Run `"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot` from that shell.
 - In a sandboxed session the hook may not be allowed to read its script or reach the app.
 
 **A Cursor session is not on the panel.** The connection has not been run under a real Cursor session, so the first thing to rule out is that Cursor is not loading or running the hooks:
@@ -1697,13 +1706,13 @@ log show --last 10m --predicate 'subsystem == "app.wingmirror.Wingmirror"'
 
 **Git says “Repository not found” or asks for credentials.** Check the HTTPS address against [the source instructions](#from-source). Cloning a public repository over HTTPS requires no GitHub sign-in. If Git asks for a password, cancel and check whether your Git configuration rewrites GitHub URLs.
 
-**Git says the destination already exists.** If the existing `wingmirror` folder is your checkout, open it in Terminal and follow [Updating](#updating). Otherwise choose a different parent folder for the clone.
+**Git says the destination already exists.** If the existing `wingmirror-preview` folder is your checkout, open it in Terminal and follow [Updating](#updating). Otherwise choose a different parent folder for the clone.
 
 **The build cannot find Swift, the SDK or a SwiftUI method.** Check `swift --version` and `xcrun --sdk macosx --show-sdk-version` in Terminal. If either fails or the selected SDK is old, check the active developer tools with `xcode-select --print-path` and use a current [Xcode toolchain](#building-from-source).
 
-**The build succeeded but no window opened.** A first build installs the app without launching it. Open it from Terminal with `open "$HOME/Applications/Wingmirror.app"`. Look for the dotted “w” in the menu bar and choose **Setup…**. If the panel is hidden, choose **Show Panel**.
+**The build succeeded but no window opened.** In Terminal, open the `wingmirror-preview` folder and run `open "$PWD/dist/Wingmirror.app"`. Look for the dotted “w” in the menu bar and choose **Setup…**. If the panel is hidden, choose **Show Panel**.
 
-**The previous build is still running.** A rebuild without `--restart` leaves an open app running. Finish pending approvals, choose **Quit Wingmirror**, then reopen the installed copy. The menu shows the running version. To check the version on disk, run `"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version`. Reconnect MCP clients to pick up the replacement too.
+**The previous build is still running.** A rebuild without `--restart` leaves an open app running. Finish pending approvals, choose **Quit Wingmirror**, then reopen the installed copy. The menu shows the running version. To check the version on disk, run `"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" --version`. Reconnect MCP clients to pick up the replacement too.
 
 **The installer reports a failed replacement.** Keep the build folder named in the error. If the final signature check fails, the installer attempts to put the previous bundle back. A rollback failure can leave the previous bundle in that folder. Inspect the error before retrying.
 
@@ -1747,7 +1756,7 @@ The menu says how each store stands under **Shopify**, and the widget says the s
 
 ## Status and known limits
 
-Wingmirror is available as [source code](#from-source) for Apple silicon Macs running macOS 14 or later. A [Mac download is planned](ROADMAP.md).
+The [v1.1 preview](#from-source) is available as source code for Apple silicon Macs running macOS 14 or later. See [how to update the preview](#updating) or [return to the stable version](#removing-it).
 
 ### Common issues
 
@@ -1758,6 +1767,8 @@ Wingmirror is available as [source code](#from-source) for Apple silicon Macs ru
 
 ### Sessions and approvals
 
+- **[Dot and Grok Bot](assistant-progress.md#report-tasks-without-asking-every-time).** Only local tasks that follow a saved instruction can appear. Updates can be missed and may need approval. Wingmirror cannot monitor cloud chats.
+- **[Grok Build](grok-build.md).** Only local terminal sessions can appear. Answer approval requests in Grok.
 - **Claude Code.** Waiting status and prompt dismissal depend on local session records. If Wingmirror cannot read them, a card may stay open until the tool finishes. The same can happen with simultaneous requests. Desktop sessions are local only, omit context, cost and lines changed, and cannot be stopped with End session.
 - **Time limits.** A session request can stay on the panel for up to 12 hours while Wingmirror runs. Older sessions may still use 10 minutes. Helper requests default to five minutes. A background helper may wait that long before prompting in the terminal.
 - **Codex.** Trust the hooks in Codex and check them again after updates. Cloud tasks, context usage and token totals are unavailable. The Terminal button cannot select a specific Codex tab.
@@ -1774,6 +1785,8 @@ Wingmirror is available as [source code](#from-source) for Apple silicon Macs ru
 ### What we’ve tested
 
 Hands-on testing covers one Mac and one Xeneon Edge in landscape. We’ve used touch to approve Claude Code requests and checked Codex sessions, local messages, the System widget, brightness, sleep and wake. We checked Shopify figures and date ranges with a real store in a test window.
+
+On one Mac, Dot and the primary Grok Bot each reported **Running** and **Done** for one local task after saving an instruction. A live Grok Build session appeared as idle. We’ve tested the other states in simulations. We still need to run a full Grok Build task, close the session and test a Claude Duet handoff with live accounts.
 
 Automated tests and simulated sessions cover more cases than we’ve tried on hardware. We’re still checking the following areas.
 

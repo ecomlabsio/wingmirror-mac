@@ -34,4 +34,4 @@ Use an isolated test profile and sample sessions for integration checks. Port 73
 ## Before distribution
 
 - Use a test store to exercise credential replacement, a failed removal, retry and disconnect during a refresh. Verify that polling stops and no stale figures return.
-- Run `tools/verify-release.sh dist/Wingmirror-1.0.1.dmg 1.0.1` on the final disk image. Recheck its SHA-256 after downloading it anonymously. Check first launch on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.
+- Verify the final disk image with the exact version being distributed. For 1.1.0, run `tools/verify-release.sh dist/Wingmirror-1.1.0.dmg 1.1.0`. Recheck its SHA-256 after downloading it anonymously. Check first launch on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.

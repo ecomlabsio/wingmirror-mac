@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -219,7 +219,7 @@ curl -s -H 'Content-Type: application/json' \
 <li>A message says "Setup command copied". Paste the command into a terminal.</li>
 </ol>
 <p>For the default source build, the equivalent command in Terminal is shown below.</p>
-<pre tabindex="0"><code>claude mcp add --scope user wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>claude mcp add --scope user wingmirror -- "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p>If you installed elsewhere, use the command copied from the menu. It includes the full path to the running app.</p>
 <p>Any other MCP client can be pointed at the same program with the one argument <code>mcp</code>. To undo it, remove the <code>wingmirror</code> server from the client, in the way that client provides.</p>
 <p>The three tools:</p>

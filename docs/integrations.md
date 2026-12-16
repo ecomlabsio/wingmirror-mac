@@ -1,6 +1,8 @@
 # Connecting coding agents
 
-Wingmirror connects to Claude Code, Codex, GitHub Copilot and Cursor. The v1.1 preview adds local Grok Build session status. This guide also covers using Gemini CLI and OpenCode through Wingmirror’s local HTTP interface. See the [manual](manual.md#other-agents) for the HTTP API and [Quick start](manual.md#quick-start) for setup.
+The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1) adds local Grok Build terminal status to the connections for Claude Code, Codex, GitHub Copilot and Cursor. This guide also covers using Gemini CLI and OpenCode through Wingmirror’s [local HTTP interface](manual.md#other-agents).
+
+For ChatGPT Dot, Grok Bot and Claude Duet, see [Assistant updates](assistant-progress.md). Dot and Grok Bot can report local tasks when they follow a saved instruction. Wingmirror cannot follow their cloud conversations.
 
 The agents were chosen from those developers reported using in the [2026 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent) (read 17 Nov 2026). The survey lists Google's Antigravity and Gemini Code Assist, not Gemini CLI; Gemini CLI is covered because it has a documented hook system. Antigravity is not covered. Grok Build is not in the survey; it is included because its hooks are documented.
 
@@ -23,13 +25,13 @@ The agents were chosen from those developers reported using in the [2026 Stack O
 
 ## How much of this has been tried
 
-Only the Claude Code and Codex connections have been used with a real install; the manual’s [Status and known limits](manual.md#status-and-known-limits) says what was seen working.
+We’ve used the Claude Code and Codex connections with live sessions. See [Status and known limits](manual.md#status-and-known-limits) for current limitations.
 
 The following connections still need verification with real clients.
 
 - **GitHub Copilot.** The built-in connection is written from GitHub's hooks reference and has not been run against a real Copilot install.
 - **Cursor.** The built-in connection is written from Cursor's hooks reference and from reading the code of an installed Cursor. No Cursor session was run with it.
-- **Grok Build.** The v1.1 preview follows the terminal hook reference checked on 16 December 2026. Tests use simulated events.
+- **Grok Build.** A live 2.0.21 terminal session appeared as idle on the Mac. We tested other states with simulated events. A full turn and exit still need a live check.
 - **Gemini CLI and OpenCode.** Neither was run. Every snippet for them is marked untested. Where the documentation does not say something, the text says so and does not guess.
 - **The MCP server** has not been tried with a real client, so every MCP command on this page is untested too, Claude Code's included.
 - **The bridge script** was run against a spare-port instance of the app with made-up events in the documented shapes: Approve, Deny, no answer, no match, and nothing listening. It was not run under any agent.
@@ -44,24 +46,24 @@ These tools change often. Check the linked page before relying on an event name 
 
 Three things to know about route 2:
 
-- Send `"reports_end": true` if the agent has a hook for a session ending. The card is then kept through the agent's silences until it reports `"ended": true`, or for a day without a word. Without it, a quiet session is dimmed after two minutes and removed after ten.
+- Send `"reports_end": true` if the agent has a hook for a session ending. The card stays until the agent reports `"ended": true` or a day passes without an update. Otherwise, a running, idle or completed card goes quiet after two minutes and disappears after ten. Waiting states can persist, so send a new state when the request is resolved.
 - `activity` (up to 120 characters) is the line on a running card that says what the session is doing. It stands until the next one is sent; an empty string, or any state but `running`, clears it.
 - A request through `/hooks/agent/<name>/permission` is badged **Advisory approval** on the panel, always. The app cannot tell whether the agent will obey the answer. Where the request comes from a hook the agent waits on, a Deny does block the call, but that is the hook's doing; keep the agent's own permission settings as the real guard.
 
 All three routes run on the same Mac as Wingmirror. Open the app before testing the connection.
 
-**Finding the executable.** These commands assume the [default source install](manual.md#from-source). If you chose a different folder, substitute its path. To check the installed version and print the full path for an MCP client, run these commands in Terminal.
+**Finding the executable.** Run the commands in this guide from the preview checkout created in [Quick start](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start). The preview is built inside `dist`. If you moved it, substitute its path. To check the version and print the full path for an MCP client, run these commands in Terminal.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
-printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"
+"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" --version
+printf '%s\n' "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror"
 ```
 
-Shell commands expand `$HOME`. In JSON and JSONC, replace `/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror` with the full path printed above. Keep existing server entries and add only the `wingmirror` entry. For Claude Code you can use **Copy MCP Setup Command** from the menu.
+Shell commands expand `$PWD` to the current folder. In JSON and JSONC, replace `/Users/YOU/wingmirror-preview/dist/Wingmirror.app/Contents/MacOS/Wingmirror` with the full path printed above. Keep existing server entries and add only the `wingmirror` entry. For Claude Code you can use **Copy MCP Setup Command** from the menu.
 
 ## Comparison
 
-"Documented" means the tool's documentation says so; none of the rows below Codex has been run.
+“Documented” means the tool’s reference describes the behaviour. See [what we’ve tried](#how-much-of-this-has-been-tried) for live and simulated checks.
 
 | Agent | Route today | Session card | Live activity | Approve / Deny on the panel | Model / context % |
 | --- | --- | --- | --- | --- | --- |
@@ -71,7 +73,7 @@ Shell commands expand `$HOME`. In JSON and JSONC, replace `/Users/YOU/Applicatio
 | Cursor | Built in, untested | Yes | Yes | Off by default; opt-in for destructive-looking shell commands. Deny blocks. Approve leaves the command to Cursor's own rules. | Model only |
 | Gemini CLI | Hooks + bridge script | Documented | The approved command only | Deny blocks. Approve does not replace Gemini's own confirmation. | Neither |
 | OpenCode | A small plugin | From the first permission request | No | Documented, only when it would ask | Not established |
-| Grok Build terminal | Built in (v1.1 preview) | Simulated events tested | Running or idle | Approvals stay in Grok Build | Neither |
+| Grok Build terminal | Built in (v1.1 preview) | Idle verified live | Running or idle | Approvals stay in Grok Build | Neither |
 
 All seven document local MCP servers over standard input and output, so notes and questions are available to each.
 
@@ -94,7 +96,7 @@ Covers the Codex CLI and the Codex desktop app, which share `~/.codex`.
 For notes and questions, in Codex's documented form (untested):
 
 ```
-codex mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+codex mcp add wingmirror -- "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 **Limits:**
@@ -116,14 +118,14 @@ The connection is built in but has not been tried against a real Copilot install
 For notes and questions, in Copilot's documented form (untested):
 
 ```
-copilot mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+copilot mcp add wingmirror -- "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 **Limits:**
 
 - No model, no context figure and no helpers line. A tool shows once it has finished, not while it runs.
 - A turn that is interrupted may go on reading as running until the next prompt.
-- With `COPILOT_HOME` set in a shell only, connect from that shell: `"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot`.
+- With `COPILOT_HOME` set in a shell only, connect from that shell: `"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot`.
 
 **Not verified against a real install:** whether Copilot loads the file and runs the hooks without asking you to trust them; whether the notification names its session as the other events do; what a tool's arguments look like; how hooks behave in a sandboxed session. What the permission hook is sent is not laid out in GitHub's reference, so the opt-in approvals are the least certain part.
 
@@ -257,7 +259,7 @@ For notes and questions, add this entry to `~/.cursor/mcp.json` and substitute t
   "mcpServers": {
     "wingmirror": {
       "type": "stdio",
-      "command": "/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror",
+      "command": "/Users/YOU/wingmirror-preview/dist/Wingmirror.app/Contents/MacOS/Wingmirror",
       "args": ["mcp"]
     }
   }
@@ -316,7 +318,7 @@ For notes and questions, add this entry to `~/.cursor/mcp.json` and substitute t
 Timeouts here are in milliseconds. For notes and questions (untested):
 
 ```
-gemini mcp add wingmirror "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+gemini mcp add wingmirror "$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 **Limits:**
@@ -383,7 +385,7 @@ For notes and questions, add this entry to `~/.config/opencode/opencode.jsonc` a
     "servers": {
       "wingmirror": {
         "type": "local",
-        "command": ["/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
+        "command": ["/Users/YOU/wingmirror-preview/dist/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
       }
     }
   }
@@ -399,11 +401,11 @@ For notes and questions, add this entry to `~/.config/opencode/opencode.jsonc` a
 
 ## Grok Build
 
-**Wingmirror v1.1 preview.** The Grok Build terminal client can report local session status. Grok Bot runs separately. This preview has been tested with synthetic events and awaits verification in the terminal client.
+**Wingmirror v1.1 preview.** This connection reports local Grok Build terminal sessions. For the separate Grok Bot app, see [Assistant updates](assistant-progress.md#grok-bot-and-claude-duet).
 
-1. Start `grok` once. In Wingmirror’s menu choose **Grok Build (preview)**, then **Connect Grok Build**.
-2. Restart the terminal client and check `/hooks`. Remove any old Wingmirror bridge registration before using the new connection.
-3. Send a short prompt. The Agents card should show the workspace and change from running to idle. Exiting the session removes the card. Use **Disconnect Grok Build** to remove Wingmirror’s files.
+1. Start `grok` once. Move any old Wingmirror bridge registration out of `~/.grok/hooks/` before connecting. Both integrations use the same filename.
+2. In Wingmirror’s menu choose **Grok Build (preview) → Connect Grok Build…**. Start a new terminal session and check `/hooks` for duplicate commands.
+3. With **Show idle sessions** on in Agents, send a short prompt. Look for the workspace to change from running to idle. On exit, check that the card disappears. Use **Disconnect Grok Build…** to remove Wingmirror’s hooks.
 
 The connection uses `~/.grok/hooks/wingmirror.json` and a helper beside it. It sends the event name, session ID and workspace root to the local panel. Approvals stay in Grok Build. Model and context figures are unavailable. See the [Grok Build setup guide](grok-build.md) for terminal commands and troubleshooting.
 
@@ -413,7 +415,7 @@ The connection uses `~/.grok/hooks/wingmirror.json` and a helper beside it. It s
 - **It has hooks but none can block:** route 2 for the session card only.
 - **No hooks, but it runs local MCP servers:** route 3. Give it the full [path to the executable](#which-route-to-choose) and the single argument `mcp`.
 
-Use a name of the agent's own in the address. `/hooks/claude/*`, `/hooks/codex/*`, `/hooks/copilot/*` and `/hooks/cursor/*` expect those agents' own payloads and label the session as theirs.
+Use a name of the agent's own in the address. `/hooks/claude/*`, `/hooks/codex/*`, `/hooks/copilot/*`, `/hooks/cursor/*` and `/hooks/grok/status` expect those agents' own payloads and label the session as theirs.
 
 ## Not built yet: notes for contributors
 
@@ -433,7 +435,7 @@ None of this exists in the app. The details come from the documentation listed u
 
 **Grok Build status line.** Check whether the command receives a stable session ID before trying to associate `model.display_name` or `context_window.used_percentage` with a card. Leave the owner’s status line alone.
 
-**Cross-loading.** Cursor's documentation says it loads Claude Code's hooks from `~/.claude/settings.json` by default. Wingmirror's Claude Code hooks are HTTP hooks, and the code of the Cursor that was read (the editor 3.30.14 and the command line tool 2026.01.23) keeps only entries of type `prompt` or with a `command` when it converts that file, so they are dropped and a Cursor session is not also posted to `/hooks/claude/*`. That was read, not watched: to confirm it, run the app with `WINGMIRROR_CAPTURE_DIR` set while Cursor works and check that nothing arrives under `/hooks/claude/` with a `cursor_version` in it. Grok Build's documentation says it reads Claude Code's and Cursor's hook files; with the Cursor connection in place its sessions could be posted to `/hooks/cursor/*` and show as Cursor's. That has not been looked at, and is the thing to test before connecting Grok Build.
+**Imported hooks.** Grok Build can import hooks from Claude Code and Cursor. Check `/hooks` in a new Grok Build session for extra commands or HTTP hooks, especially if you see duplicate or mislabelled cards. Test with a harmless prompt and review the origin of each hook before changing any registration. We haven’t verified how every client handles imported hooks.
 
 ## Sources
 

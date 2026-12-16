@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -212,7 +212,7 @@
 <ul>
 <li>Check the menu says "GitHub Copilot: Connected", and start a new session: one that was open before may not have the hooks.</li>
 <li>If Copilot prints "Invalid hook configuration" naming <code>wingmirror.json</code> when it starts, it does not accept the file as this version writes it.</li>
-<li>If <code>COPILOT_HOME</code> is set in your shell, the file may have gone to <code>~/.copilot</code> and not where Copilot looks. Run <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code> from that shell.</li>
+<li>If <code>COPILOT_HOME</code> is set in your shell, the file may have gone to <code>~/.copilot</code> and not where Copilot looks. Run <code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code> from that shell.</li>
 <li>In a sandboxed session the hook may not be allowed to read its script or reach the app.</li>
 </ul>
 <p><strong>A Cursor session is not on the panel.</strong> The connection has not been run under a real Cursor session, so the first thing to rule out is that Cursor is not loading or running the hooks:</p>
@@ -250,10 +250,10 @@
 <p><strong>A card posted by an agent is nowhere to be seen.</strong> Cards show in the Messages widget only. Add it to a page.</p>
 <h2 id="starting-and-updating-problems">Starting and updating problems</h2>
 <p><strong>Git says “Repository not found” or asks for credentials.</strong> Check the HTTPS address against <a href="/docs/install/#from-source">the source instructions</a>. Cloning a public repository over HTTPS requires no GitHub sign-in. If Git asks for a password, cancel and check whether your Git configuration rewrites GitHub URLs.</p>
-<p><strong>Git says the destination already exists.</strong> If the existing <code>wingmirror</code> folder is your checkout, open it in Terminal and follow <a href="/docs/files/#updating">Updating</a>. Otherwise choose a different parent folder for the clone.</p>
+<p><strong>Git says the destination already exists.</strong> If the existing <code>wingmirror-preview</code> folder is your checkout, open it in Terminal and follow <a href="/docs/files/#updating">Updating</a>. Otherwise choose a different parent folder for the clone.</p>
 <p><strong>The build cannot find Swift, the SDK or a SwiftUI method.</strong> Check <code>swift --version</code> and <code>xcrun --sdk macosx --show-sdk-version</code> in Terminal. If either fails or the selected SDK is old, check the active developer tools with <code>xcode-select --print-path</code> and use a current <a href="/docs/building/">Xcode toolchain</a>.</p>
-<p><strong>The build succeeded but no window opened.</strong> A first build installs the app without launching it. Open it from Terminal with <code>open "$HOME/Applications/Wingmirror.app"</code>. Look for the dotted “w” in the menu bar and choose <strong>Setup…</strong>. If the panel is hidden, choose <strong>Show Panel</strong>.</p>
-<p><strong>The previous build is still running.</strong> A rebuild without <code>--restart</code> leaves an open app running. Finish pending approvals, choose <strong>Quit Wingmirror</strong>, then reopen the installed copy. The menu shows the running version. To check the version on disk, run <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version</code>. Reconnect MCP clients to pick up the replacement too.</p>
+<p><strong>The build succeeded but no window opened.</strong> In Terminal, open the <code>wingmirror-preview</code> folder and run <code>open "$PWD/dist/Wingmirror.app"</code>. Look for the dotted “w” in the menu bar and choose <strong>Setup…</strong>. If the panel is hidden, choose <strong>Show Panel</strong>.</p>
+<p><strong>The previous build is still running.</strong> A rebuild without <code>--restart</code> leaves an open app running. Finish pending approvals, choose <strong>Quit Wingmirror</strong>, then reopen the installed copy. The menu shows the running version. To check the version on disk, run <code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" --version</code>. Reconnect MCP clients to pick up the replacement too.</p>
 <p><strong>The installer reports a failed replacement.</strong> Keep the build folder named in the error. If the final signature check fails, the installer attempts to put the previous bundle back. A rollback failure can leave the previous bundle in that folder. Inspect the error before retrying.</p>
 <p><strong>"Wingmirror could not start".</strong> It could not listen on 127.0.0.1:7317. Another copy is usually already running: look for its icon in the menu bar. Otherwise another program has the port:</p>
 <pre tabindex="0"><code>lsof -nP -iTCP:7317 -sTCP:LISTEN</code></pre>

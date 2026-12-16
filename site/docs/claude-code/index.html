@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -175,7 +175,7 @@
 <h1 id="top">Connecting Claude Code</h1>
 <p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect Claude Code…</strong> in the menu and confirm. The menu line then reads "Claude Code: Connected". A new session appears on the panel with its first status line.</p>
 <p>To connect from Terminal instead, use the installed app.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install</code></pre>
+<pre tabindex="0"><code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install</code></pre>
 <p><strong>Sessions in the Claude desktop app.</strong> A Claude Code session run on this Mac from the Claude desktop app's Code tab uses the same settings file, so its hooks reach the panel: its card appears with its first prompt, and its requests show on it. Such a session sends no status line, so its card has no context figure, cost or lines changed, and the desktop app stops the session's program a couple of minutes after each turn and starts it again for the next. Its card stays through that, at rest, until the next turn. It goes when you archive or delete the session in the desktop app (within half a minute), or after six hours with nothing heard from it, and comes back with its next prompt. Wingmirror knows which sessions these are by reading the desktop app's own records of them in <code>~/Library/Application Support/Claude/claude-code-sessions/</code>: which session, and whether it is archived, and nothing else. A session that runs in the cloud, or in the desktop app's sandbox, cannot appear at all: its hooks never run on this Mac. <strong>End session</strong> does nothing to one of these; end or archive it in the desktop app.</p>
 <h2 id="what-is-added-to-claudesettingsjson">What is added to <code>~/.claude/settings.json</code></h2>
 <p><strong>The status line.</strong> <code>statusLine</code> is pointed at <code>~/Library/Application Support/Wingmirror/hooks/claude-statusline.sh</code>. The script forwards each status update to the app, along with which terminal the session is in, and then runs the status line command you had, so what you see in the terminal is unchanged. Its refresh interval is set to 10 seconds, or left alone if yours is shorter; that is how the app knows a session is still there.</p>
@@ -203,10 +203,10 @@
 <p>A newer version may listen for an event that the connection on your Mac does not send yet, or give Claude Code longer to wait for an answer than the connection does: one made before the twelve-hour hold lets Claude Code wait ten minutes. The menu then says "Claude Code: Partly Connected", and when the app opens it asks <strong>"Update the Claude Code connection?"</strong> with <strong>Update</strong> and <strong>Later</strong>. Update adds the missing hooks and writes the longer timeout, backing the file up first; the question says which of the two it is for. <strong>Repair Claude Code Connection</strong> in the menu does the same at any time. The status line script is brought up to date by itself when the app opens, without touching <code>settings.json</code>.</p>
 <p>Sessions that were already open pick the new hooks up when they are restarted. Until then such a session shows on the panel without whatever the new hook brings, for instance the line saying what it is doing.</p>
 <p>Claude Code sessions inherit the timeout in effect when they start. Restart any session that still uses the old ten-minute limit. To check the installed timeout and see whether the connection needs an update, run the following command.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks status</code></pre>
+<pre tabindex="0"><code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks status</code></pre>
 <h2 id="disconnecting-claude-code">Disconnecting Claude Code</h2>
 <p>Choose <strong>Disconnect Claude Code</strong> in the menu. Wingmirror backs up the settings file and removes its hooks and any allow-list entry it added. If its status line is still in place, it restores the previous one or removes the line it created. You can also disconnect from Terminal.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall</code></pre>
+<pre tabindex="0"><code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall</code></pre>
 <p>With the app not running, Claude Code behaves as if nothing were installed: the forward fails quietly and nothing waits on it.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">

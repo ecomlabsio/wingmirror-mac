@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -173,7 +173,7 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Guides</p>
 <article class="doc">
 <h1 id="top">Roadmap</h1>
-<p>You can <a href="/docs/install/#from-source">build Wingmirror from source</a> today. See <a href="/docs/status/">known limits</a> for what works on the panel and what still needs testing.</p>
+<p><a href="https://github.com/ecomlabsio/wingmirror-mac">Wingmirror v1.0.1</a> is the stable version. The stable app and the v1.1 preview are available as source code only. See <a href="/docs/install/#from-source">how to build the preview</a> and <a href="/docs/status/">known limits</a>.</p>
 <h2 id="up-next">Up next</h2>
 <ul>
 <li><strong>Download Wingmirror for Mac.</strong> Install the app without building it yourself. We’ll offer a download once we’ve checked installation and first launch on a fresh Mac.</li>
@@ -181,15 +181,14 @@
 <li><strong>Check Copilot and Cursor with real projects.</strong> Compare the activity you see on the panel with what’s happening in each editor.</li>
 </ul>
 <h2 id="try-the-v11-preview">Try the v1.1 preview</h2>
-<p>The <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">separate preview</a> is ready for feedback. Quit the stable app before opening it.</p>
+<p>Quit the stable app before opening the <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start">v1.1 preview</a>. The two versions share settings. Approvals stay in the original apps.</p>
 <ul>
-<li><strong><a href="/docs/grok-build/">Grok Build</a></strong> shows when a local terminal session is working or idle.</li>
-<li><strong><a href="/docs/assistant-progress/">ChatGPT Dot</a></strong> can send progress to Messages when a task runs the local skill on your Mac.</li>
-<li><strong>Grok Bot and Claude Duet</strong> have launch buttons. Local tasks can send individual updates. Cloud conversations stay outside Wingmirror.</li>
+<li><strong><a href="/docs/assistant-progress/#report-tasks-without-asking-every-time">ChatGPT Dot and Grok Bot</a>.</strong> We saved an instruction in Dot and the primary Grok Bot on one Mac. Each then reported one local task as <strong>Running</strong> and <strong>Done</strong> without a reminder. Updates depend on the assistant following the instruction and may need your approval. Wingmirror cannot monitor cloud chats.</li>
+<li><strong><a href="/docs/grok-build/">Grok Build</a>.</strong> We saw a live terminal session appear as idle. We tested the other states in simulations. We still need to run a full task and close the session on a live account.</li>
+<li><strong>Claude Duet.</strong> The preview includes an optional shortcut. We haven’t tested a handoff with a live account.</li>
 </ul>
-<p>We’ve tested sample events. We still need to check these connections with live accounts. Approvals stay in the original apps.</p>
 <h2 id="ideas-for-later">Ideas for later</h2>
-<p>We’re exploring a sleep timer, a store picker for Shopify widgets and more <a href="/docs/integrations/">coding agent connections</a>. These ideas have no release date yet.</p>
+<p>You can already <a href="/docs/panel-control/#sleeping-on-a-schedule-or-after-idle-time">schedule sleep for the Edge</a> by editing a file. We’re exploring a menu for those settings, a store picker for Shopify widgets and more <a href="/docs/integrations/">coding agent connections</a>. These ideas have no release date yet.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">
 <a class="prev" href="/docs/integrations/" rel="prev"><span class="label">Previous</span>Connecting coding agents</a>

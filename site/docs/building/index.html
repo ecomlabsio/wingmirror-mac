@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -200,10 +200,10 @@
 xcrun --sdk macosx --show-sdk-version
 swift build
 swift test</code></pre>
-<p>Build the app bundle from that same folder. If the menu app is already running, follow <a href="/docs/files/#updating">Updating</a> instead.</p>
-<pre tabindex="0"><code>tools/make-app.sh
-open "$HOME/Applications/Wingmirror.app"</code></pre>
-<p>The script installs to <code>~/Applications</code> by default. Pass a different destination folder as the last argument if needed. It stages the bundle on the same volume, checks the signature before and after replacement and attempts to restore the old bundle if the final check fails. Without <code>--restart</code>, an open app keeps running its old executable and can load resources from the new bundle. Quit and reopen it before testing.</p>
+<p>Build the preview in that same folder. If the menu app is already running, follow <a href="/docs/files/#updating">Updating</a> instead.</p>
+<pre tabindex="0"><code>tools/make-app.sh "$PWD/dist" &amp;&amp;
+open "$PWD/dist/Wingmirror.app"</code></pre>
+<p>The preview command puts the app in <code>dist</code>. Omitting the folder installs to <code>~/Applications</code>, where it could replace your stable copy. Pass a different destination folder as the last argument if needed. It stages the bundle on the same volume, checks the signature before and after replacement and attempts to restore the old bundle if the final check fails. Without <code>--restart</code>, an open app keeps running its old executable and can load resources from the new bundle. Quit and reopen it before testing.</p>
 <p>The last line beginning with <code>built</code> shows how the bundle was signed. Signing affects <a href="/docs/install/#permissions-it-asks-for">Input Monitoring</a> for Edge touch.</p>
 <ul>
 <li><strong>Ad hoc.</strong> The default if you have no Wingmirror development identity. A new build may need fresh Input Monitoring permission. Set <code>WINGMIRROR_SIGN_IDENTITY=-</code> to force this mode for a packaging test.</li>
@@ -295,7 +295,7 @@ wait</code></pre>
 </div>
 <p>The six folders and files given as "for a spare port" are followed by a run on 7317 as well, in place of the real ones. <code>WINGMIRROR_PANEL_TOKEN</code>, <code>WINGMIRROR_TALLY_FILE</code>, <code>WINGMIRROR_SESSIONS_FILE</code>, <code>WINGMIRROR_LOG_FILE</code>, <code>WINGMIRROR_DEMO_DATA</code> and the three Shopify variables are ignored on 7317.</p>
 <h2 id="the-command-line">The command line</h2>
-<p>In this reference, <code>Wingmirror</code> stands for <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code> with the default install, or <code>swift run Wingmirror</code> from a checkout. Choose one subcommand at a time.</p>
+<p>In this reference, <code>Wingmirror</code> stands for <code>"$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror"</code> from the preview folder, or <code>swift run Wingmirror</code> from a checkout. Choose one subcommand at a time.</p>
 <pre tabindex="0"><code>Wingmirror --version                              print the version and exit
 Wingmirror hooks install | uninstall | status       Claude Code
 Wingmirror hooks install codex | uninstall codex    Codex
@@ -346,7 +346,7 @@ python3 tools/check-site.py</code></pre>
 </div>
 <p>The panel is plain HTML, CSS and JavaScript served by the app, with no build step. The app is one Swift package using Apple frameworks only.</p>
 <h2 id="making-a-release">Making a release</h2>
-<p>This is a packaging step for maintainers. For a local install, use <a href="/docs/install/#from-source">From source</a>. The following example creates <code>dist/Wingmirror-1.0.1.dmg</code> with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.</p>
+<p>This is a packaging step for maintainers. For a local preview, use <a href="/docs/install/#from-source">From source</a>. The example below is for the <strong>stable v1.0.1 source only</strong>. Run it from that tag to create <code>dist/Wingmirror-1.0.1.dmg</code> with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.</p>
 <pre tabindex="0"><code>tools/make-release.sh 1.0.1</code></pre>
 <p>The script accepts these environment variables.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">

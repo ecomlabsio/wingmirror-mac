@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wingmirror for Mac. A sample card asks whether Claude Code can change the text on a shop button.">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -176,13 +176,14 @@
 <p><strong>Wingmirror v1.1 preview.</strong> This optional connection shows local Grok Build terminal sessions in the Agents widget. We’ve seen a live Grok Build 2.0.21 terminal appear as idle on the Mac. Automated tests cover the other session states. We still need to check a complete turn and exit on a live account. Grok Bot is a separate product.</p>
 <h2 id="connect">Connect</h2>
 <ol>
-<li>Install <a href="https://docs.grok.com/build/overview">Grok Build</a> on the Mac running Wingmirror. Run <code>grok login --oauth</code> and finish sign-in in the browser.</li>
-<li>In Wingmirror’s menu choose <strong>Grok Build (preview)</strong>, then <strong>Connect Grok Build</strong>. You can also use the Grok Build row in <strong>Setup</strong>. If you installed an earlier manual bridge, move its registration out of the hooks folder first.</li>
+<li>Follow the <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start">preview Quick start</a>. Exit Demo. In <strong>Edit → Layout</strong>, tap <strong>Agents</strong> and check that <strong>Show idle sessions</strong> is on. Choose <strong>Done</strong>.</li>
+<li>Install <a href="https://docs.grok.com/build/overview">Grok Build</a> on the same Mac. Run <code>grok login --oauth</code> and finish sign-in in the browser.</li>
+<li>If you installed an earlier manual bridge, move its registration out of the hooks folder first. In Wingmirror’s menu choose <strong>Grok Build (preview)</strong>, then <strong>Connect Grok Build…</strong>. You can also use the Grok Build row in <strong>Setup</strong>.</li>
 <li>Start a fresh <code>grok</code> session in an empty folder you control. Review any folder trust prompt carefully. Trust can enable other tools and project instructions too. Check <code>/hooks</code> for one Wingmirror status command per event. Grok can also import Claude Code and Cursor hooks. Review any duplicates before continuing.</li>
 <li>Ask “What is 12 times 7? Answer without using tools.” The Agents card should show the folder, change to running, then return to idle. Exit the session and check that the card disappears. Wingmirror’s Setup row shows when it received its last event.</li>
 </ol>
-<p>If the row is missing, check that you have the terminal client. The Grok Bot app alone cannot provide these hooks. For a custom install, run the following in Terminal after Grok Build has created <code>~/.grok</code>. Change the app path if you installed Wingmirror elsewhere.</p>
-<pre tabindex="0"><code class="language-sh">app="$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"
+<p>If the row is missing, check that you have started the terminal client at least once. The Grok Bot app alone cannot provide these hooks. For a custom install, run the following from the preview checkout in Terminal after Grok Build has created <code>~/.grok</code>. Change the app path if you moved the preview elsewhere.</p>
+<pre tabindex="0"><code class="language-sh">app="$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror"
 "$app" hooks install grok
 "$app" hooks status grok</code></pre>
 <h2 id="what-reaches-the-panel">What reaches the panel</h2>
@@ -202,7 +203,7 @@
 </tbody>
 </table>
 </div>
-<p>An idle card means the turn stopped. It does not say whether the task succeeded. The preview has no model, quota, context or live tool details. There is no heartbeat. After two minutes of silence a card becomes quiet, and after ten it disappears. The next event brings it back. A late event from an interrupted turn can briefly change the status of a newer turn. Check the terminal if the card looks out of date.</p>
+<p>An idle card can mean the session has just started or a turn has stopped. It does not say whether the task succeeded. The preview has no model, quota, context or live tool details. There is no heartbeat. After two minutes of silence a card becomes quiet, and after ten it disappears. A new turn brings it back. A late event from an interrupted turn can briefly change the status of a newer turn. Check the terminal if the card looks out of date.</p>
 <h2 id="disconnect">Disconnect</h2>
 <p>Choose <strong>Disconnect Grok Build</strong> in Wingmirror’s menu, or run <code>"$app" hooks uninstall grok</code> in the same Terminal window. Restart Grok Build to clear cached hooks. Disconnect removes the matching files and leaves any edited files alone. A file conflict requires a manual review before reconnecting. Keep backup JSON files outside the hooks folder because Grok reads every JSON file there.</p>
 <p>See <a href="https://docs.grok.com/build/features/hooks">Grok Build’s terminal hook reference</a> for the upstream event and configuration formats.</p>
