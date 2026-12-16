@@ -1,14 +1,22 @@
 # Roadmap
 
-You can [build Wingmirror from source](../README.md#from-source) today. This roadmap lists possible improvements and checks that still need real hardware or agent sessions. See [Status and known limits](../README.md#status-and-known-limits) for what has been tested.
+You can [build Wingmirror from source](manual.md#from-source) today. This roadmap lists possible improvements and checks that still need real hardware or agent sessions. See [Status and known limits](manual.md#status-and-known-limits) for what has been tested.
 
-## Next after v1.0.0
+## Next after v1.0.1
 
 1. **Offer a Mac download.** Sign with Developer ID, notarise with Apple and verify first launch, updates and removal on a clean Mac.
 2. **Keep reviews open.** Restore the review and reading position when returning to the Agents page. Close it if the request has already been answered or expired.
 3. **Verify Copilot and Cursor.** Compare panel events with real sessions and turn anonymised examples into repeatable tests.
 
 The sections below cover longer-term ideas and the hardware checks still to run.
+
+## v1.1 integration work
+
+We are testing two ways to see more work on the panel. These features are in development and are not included in the stable release.
+
+- **ChatGPT Dot** could send short progress updates through a local skill on a connected Mac. A message would show when it was updated and expire if the task goes quiet. Decisions stay in ChatGPT.
+- **Grok Build** provides hooks for local terminal sessions. We plan to use them for running and idle states first. Grok keeps its permission prompts.
+- **Grok Bot and Claude Duet** run work in the cloud. We are exploring buttons that open the original app and ways to follow work handed to a local coding session. Wingmirror cannot see their full activity feeds.
 
 ## More coding agents
 
@@ -18,14 +26,14 @@ Claude Code, Codex, GitHub Copilot and Cursor have built-in connections. The [in
 - **OpenCode** would need a small plugin. Its plugin interface has recently changed.
 - **Grok Build** has a hook format similar to the existing integrations.
 
-For now, the guide includes untested examples that use the [local HTTP API](../README.md#other-agents).
+For now, the guide includes untested examples that use the [local HTTP API](manual.md#other-agents).
 
 The Copilot and Cursor connections still need testing with real sessions. The MCP server also needs testing with a real client.
 
 ## Release
 
-- **Packaging.** The [packaging script](../README.md#making-a-release) builds a disk image for the distribution checks.
-- **Updates.** The app checks GitHub for published releases. Source users can [update from their checkout](../README.md#updating). Installing a future release directly from the app is a possible later improvement.
+- **Packaging.** The [packaging script](manual.md#making-a-release) builds a disk image for the distribution checks.
+- **Updates.** The app checks GitHub for published releases. Source users can [update from their checkout](manual.md#updating). Installing a future release directly from the app is a possible later improvement.
 
 ## The panel
 

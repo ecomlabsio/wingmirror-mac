@@ -203,7 +203,7 @@ public struct CopilotInstaller {
     }
 
     private func bundledScript() throws -> Data {
-        guard let source = Bundle.module.url(forResource: "copilot-hook", withExtension: "sh", subdirectory: "Resources") else { throw HooksFileError.missingScript }
+        guard let source = HookResources.bundle.url(forResource: "copilot-hook", withExtension: "sh", subdirectory: "Resources") else { throw HooksFileError.missingScript }
         return try Data(contentsOf: source)
     }
 

@@ -234,7 +234,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <li><strong>"Update the Claude Code connection?"</strong> or <strong>"Update the Codex connection?"</strong>, when a connection made by an earlier version lacks something this version listens for. See <a href="/docs/claude-code/#updating-the-claude-code-connection">Updating the Claude Code connection</a> and <a href="/docs/codex/#updating-the-codex-connection">Updating the Codex connection</a>.</li>
 <li><strong>"Wingmirror <em>version</em> is available"</strong>, when the update check finds a newer release.</li>
 </ul>
-<p>If another copy already has the port it says <strong>"Wingmirror could not start"</strong> and quits.</p>
+<p>If you see <strong>"Wingmirror could not start"</strong>, look for the dotted w in the menu bar. Quit the old copy before opening a replacement. If you move from a source build in your home folder to an app in Applications, turn off <strong>Open at Login</strong> in the old copy first. Turn it back on in the new copy if needed. If you set up MCP, point each client at the new executable path.</p>
 <h3 id="the-setup-window">The setup window</h3>
 <p>Choose <strong>Demo</strong> at the top of Setup to <a href="/docs/menu/#recording-a-demo">try the panel with sample data</a>. No accounts, store or agents are needed.</p>
 <figure class="setup-shot">
@@ -252,7 +252,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <tr><td><strong>Codex</strong></td><td>Shown only if the folder <code>~/.codex</code> exists. Connect backs up and adds hooks to <code>~/.codex/hooks.json</code>. If <code>~/.codex/config.toml</code> exists it also backs up that file and updates <code>notify</code>. Review and trust the hooks in Codex.</td><td><strong>Connect</strong></td></tr>
 <tr><td><strong>GitHub Copilot</strong></td><td>Shown only if the folder <code>~/.copilot</code> exists. That Connect writes one file of its own, <code>~/.copilot/hooks/wingmirror.json</code>, and changes nothing else. Once connected, where its requests are answered: in Copilot, or, with <strong>Ask on the Panel Before Risky Commands</strong> ticked in the menu, on the panel for a command that looks risky.</td><td><strong>Connect</strong></td></tr>
 <tr><td><strong>Cursor</strong></td><td>Shown only if the folder <code>~/.cursor</code> exists. That Connect adds hooks to <code>~/.cursor/hooks.json</code> beside any already there, with a copy of the file kept first. Once connected, where its requests are answered: in Cursor, or, with <strong>Ask on the Panel Before Risky Commands</strong> ticked in the menu, on the panel first for a shell command that looks risky, where Deny refuses it and Approve leaves it to Cursor's own settings.</td><td><strong>Connect</strong></td></tr>
-<tr><td><strong>Touch</strong></td><td>That macOS asks for Input Monitoring before an app may read a touchscreen. Once allowed: "Input Monitoring is allowed, but macOS applies it when the app next opens." Once working: "On."</td><td><strong>Allow…</strong>, then <strong>Reopen Wingmirror</strong></td></tr>
+<tr><td><strong>Touch</strong></td><td>If touch is paused, Setup explains how to show the panel on the Edge, turn touch back on or check the USB connection. When ready, macOS asks for Input Monitoring before an app may read a touchscreen. Once allowed: "Input Monitoring is allowed, but macOS applies it when the app next opens." Once working: "On."</td><td><strong>Allow…</strong>, then <strong>Reopen Wingmirror</strong></td></tr>
 <tr><td><strong>Try it</strong></td><td>That it sends one made-up question to the panel, marked as a test. Then "Waiting for a tap on the panel…", and once tapped, "Answered on the panel" with the answer; or that nobody tapped within a minute and the question has gone.</td><td><strong>Send Test</strong>, then <strong>Send Again</strong></td></tr>
 <tr><td><strong>Open at login</strong></td><td>Shown when running from the app bundle.</td><td><strong>Turn On</strong> or <strong>Turn Off</strong></td></tr>
 </tbody>
@@ -296,7 +296,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 </nav>
 </div>
 <div class="small">
-<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>
 <p>This page sets no cookies and loads nothing from anywhere else.</p>
 <p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
 <p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>

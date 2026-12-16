@@ -12,6 +12,8 @@ import WingmirrorTouch
 
 struct AppOptions {
     var port: UInt16
+    /// A test panel must never point the owner's hooks at its temporary port.
+    var canManageConnections: Bool { port == RunMode.livePort && !demo && snapshot == nil && setupSnapshot == nil && shopifySnapshot == nil }
     /// Show the panel in an ordinary window even when the Edge is attached.
     var preferWindow = false
     /// Render the panel off screen, write a PNG here, report checks and quit.
@@ -245,6 +247,17 @@ enum PanelWords {
 final class PanelWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    /// A minimised Mac window needs the same Show command as a hidden panel.
+    static func isShown(_ window: NSWindow?) -> Bool {
+        guard let window else { return false }
+        return window.isVisible && !window.isMiniaturized
+    }
+
+    static func bringForward(_ window: NSWindow) {
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.orderFrontRegardless()
+    }
 }
 
 /// All initial loads and retries use the same choice of page. Demo has its own
@@ -343,9 +356,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private var trialAttempt = 0
     private var screenChange: DispatchWorkItem?
     private weak var retryingView: WKWebView?
+    private var testTouchEnabled = true
     private var touchEnabled: Bool {
-        get { UserDefaults.standard.object(forKey: "touchEnabled") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "touchEnabled") }
+        get { options.canManageConnections ? (UserDefaults.standard.object(forKey: "touchEnabled") as? Bool ?? true) : testTouchEnabled }
+        set {
+            if options.canManageConnections { UserDefaults.standard.set(newValue, forKey: "touchEnabled") }
+            else { testTouchEnabled = newValue }
+        }
     }
 
     /// Whether diagnostics are being recorded. Off, a touch is followed by nothing but the panel.
@@ -808,7 +825,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         // Never include real agent, widget or store details in the menu during a recording.
         if isDemo {
             line("Demo • Sample data only")
-            line(window?.isVisible == true ? "Hide Demo Panel" : "Show Demo Panel", #selector(togglePanel))
+            line(PanelWindow.isShown(window) ? "Hide Demo Panel" : "Show Demo Panel", #selector(togglePanel))
             line("Shuffle Demo", #selector(shuffleDemo))
             menu.addItem(.separator())
             line("Exit Demo", #selector(toggleDemo))
@@ -848,98 +865,104 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             menu.addItem(item)
         }
 
-        // ---- the agents, one line each
-        menu.addItem(.separator())
-        let status = try? installer.status()
-        if let status, status.statusLineInstalled, status.missingEvents.isEmpty {
-            let claude = group("Claude Code: Connected")
-            // How long a helper's request waits on the panel before its prompt is let through
-            // to the terminal.
-            let helper = group("Hold a Helper's Request for", in: claude)
-            let chosen = HelperHold.seconds(UserDefaults.standard.double(forKey: HelperHold.key))
-            for choice in HelperHold.choices {
-                line(choice.title, #selector(chooseHelperHold(_:)), in: helper, checked: choice.seconds == chosen).representedObject = choice.seconds
+        // Hook installers and these menu preferences belong to the owner's account.
+        if options.canManageConnections {
+            // ---- the agents, one line each
+            menu.addItem(.separator())
+            let status = try? installer.status()
+            if let status, status.statusLineInstalled, status.missingEvents.isEmpty {
+                let claude = group("Claude Code: Connected")
+                // How long a helper's request waits on the panel before its prompt is let through
+                // to the terminal.
+                let helper = group("Hold a Helper's Request for", in: claude)
+                let chosen = HelperHold.seconds(UserDefaults.standard.double(forKey: HelperHold.key))
+                for choice in HelperHold.choices {
+                    line(choice.title, #selector(chooseHelperHold(_:)), in: helper, checked: choice.seconds == chosen).representedObject = choice.seconds
+                }
+                helper.addItem(.separator())
+                line("A background helper's prompt is not in the terminal until then", in: helper)
+                line("Disconnect Claude Code", #selector(disconnectClaude), in: claude)
+                // An MCP client is given this app's own program to run; a build run from the command line has no settled place.
+                if bundled, Bundle.main.executableURL != nil {
+                    claude.addItem(.separator())
+                    line("Copy MCP Setup Command", #selector(copyMCPSetup), in: claude)
+                }
+            } else if let status, status.statusLineInstalled || !status.hookEvents.isEmpty {
+                let claude = group("Claude Code: Partly Connected")
+                line("Repair Claude Code Connection", #selector(connectClaude), in: claude)
+                line("Disconnect Claude Code", #selector(disconnectClaude), in: claude)
+            } else {
+                let claude = group("Claude Code: Not Connected")
+                line("Connect Claude Code…", #selector(connectClaude), in: claude)
             }
-            helper.addItem(.separator())
-            line("A background helper's prompt is not in the terminal until then", in: helper)
-            line("Disconnect Claude Code", #selector(disconnectClaude), in: claude)
-            // An MCP client is given this app's own program to run; a build run from the command line has no settled place.
-            if bundled, Bundle.main.executableURL != nil {
-                claude.addItem(.separator())
-                line("Copy MCP Setup Command", #selector(copyMCPSetup), in: claude)
+
+            if codexHooks.codexPresent {
+                let hooks = try? codexHooks.status()
+                if let hooks, hooks.installed, hooks.missingEvents.isEmpty {
+                    line("Disconnect Codex", #selector(disconnectCodex), in: group("Codex: Connected"))
+                } else if hooks?.installed == true {
+                    let codexMenu = group("Codex: Partly Connected")
+                    line("Repair Codex Connection", #selector(connectCodex), in: codexMenu)
+                    line("Disconnect Codex", #selector(disconnectCodex), in: codexMenu)
+                } else if codex.isInstalled {
+                    // Connected by a version that knew only the notify setting.
+                    let codexMenu = group("Codex: Connected the Old Way")
+                    line("Shows a session only when a turn ends", in: codexMenu)
+                    line("Update Codex Connection…", #selector(connectCodex), in: codexMenu)
+                    line("Disconnect Codex", #selector(disconnectCodex), in: codexMenu)
+                } else {
+                    line("Connect Codex…", #selector(connectCodex), in: group("Codex: Not Connected"))
+                }
             }
-        } else if let status, status.statusLineInstalled || !status.hookEvents.isEmpty {
-            let claude = group("Claude Code: Partly Connected")
-            line("Repair Claude Code Connection", #selector(connectClaude), in: claude)
-            line("Disconnect Claude Code", #selector(disconnectClaude), in: claude)
+
+            if copilot.copilotPresent {
+                let hooks = copilot.status()
+                let copilotMenu: NSMenu
+                if hooks.installed, hooks.current {
+                    copilotMenu = group("GitHub Copilot: Connected")
+                    line("Disconnect GitHub Copilot", #selector(disconnectCopilot), in: copilotMenu)
+                } else if hooks.installed {
+                    // The file is there but is not what this version writes.
+                    copilotMenu = group("GitHub Copilot: Connection Out of Date")
+                    line("Update GitHub Copilot Connection…", #selector(connectCopilot), in: copilotMenu)
+                    line("Disconnect GitHub Copilot", #selector(disconnectCopilot), in: copilotMenu)
+                } else {
+                    copilotMenu = group("GitHub Copilot: Not Connected")
+                    line("Connect GitHub Copilot…", #selector(connectCopilot), in: copilotMenu)
+                }
+                copilotMenu.addItem(.separator())
+                line(RiskyAsking.menuLine, #selector(toggleCopilotAsks), in: copilotMenu, checked: copilot.asksBeforeRisky)
+                if options.riskyFile != nil { line("Edit Your Risky Commands…", #selector(editRiskyCommands), in: copilotMenu) }
+            }
+
+            if cursor.cursorPresent {
+                let hooks = cursor.status()
+                let cursorMenu: NSMenu
+                if hooks.installed, hooks.current {
+                    cursorMenu = group("Cursor: Connected")
+                    line("Disconnect Cursor", #selector(disconnectCursor), in: cursorMenu)
+                } else if hooks.installed {
+                    // Entries of ours are there but are not what this version writes.
+                    cursorMenu = group("Cursor: Connection Out of Date")
+                    line("Update Cursor Connection…", #selector(connectCursor), in: cursorMenu)
+                    line("Disconnect Cursor", #selector(disconnectCursor), in: cursorMenu)
+                } else {
+                    cursorMenu = group("Cursor: Not Connected")
+                    line("Connect Cursor…", #selector(connectCursor), in: cursorMenu)
+                }
+                cursorMenu.addItem(.separator())
+                line(RiskyAsking.menuLine, #selector(toggleCursorAsks), in: cursorMenu, checked: cursor.asksBeforeRisky)
+                if options.riskyFile != nil { line("Edit Your Risky Commands…", #selector(editRiskyCommands), in: cursorMenu) }
+            }
         } else {
-            let claude = group("Claude Code: Not Connected")
-            line("Connect Claude Code…", #selector(connectClaude), in: claude)
-        }
-
-        if codexHooks.codexPresent {
-            let hooks = try? codexHooks.status()
-            if let hooks, hooks.installed, hooks.missingEvents.isEmpty {
-                line("Disconnect Codex", #selector(disconnectCodex), in: group("Codex: Connected"))
-            } else if hooks?.installed == true {
-                let codexMenu = group("Codex: Partly Connected")
-                line("Repair Codex Connection", #selector(connectCodex), in: codexMenu)
-                line("Disconnect Codex", #selector(disconnectCodex), in: codexMenu)
-            } else if codex.isInstalled {
-                // Connected by a version that knew only the notify setting.
-                let codexMenu = group("Codex: Connected the Old Way")
-                line("Shows a session only when a turn ends", in: codexMenu)
-                line("Update Codex Connection…", #selector(connectCodex), in: codexMenu)
-                line("Disconnect Codex", #selector(disconnectCodex), in: codexMenu)
-            } else {
-                line("Connect Codex…", #selector(connectCodex), in: group("Codex: Not Connected"))
-            }
-        }
-
-        if copilot.copilotPresent {
-            let hooks = copilot.status()
-            let copilotMenu: NSMenu
-            if hooks.installed, hooks.current {
-                copilotMenu = group("GitHub Copilot: Connected")
-                line("Disconnect GitHub Copilot", #selector(disconnectCopilot), in: copilotMenu)
-            } else if hooks.installed {
-                // The file is there but is not what this version writes.
-                copilotMenu = group("GitHub Copilot: Connection Out of Date")
-                line("Update GitHub Copilot Connection…", #selector(connectCopilot), in: copilotMenu)
-                line("Disconnect GitHub Copilot", #selector(disconnectCopilot), in: copilotMenu)
-            } else {
-                copilotMenu = group("GitHub Copilot: Not Connected")
-                line("Connect GitHub Copilot…", #selector(connectCopilot), in: copilotMenu)
-            }
-            copilotMenu.addItem(.separator())
-            line(RiskyAsking.menuLine, #selector(toggleCopilotAsks), in: copilotMenu, checked: copilot.asksBeforeRisky)
-            if options.riskyFile != nil { line("Edit Your Risky Commands…", #selector(editRiskyCommands), in: copilotMenu) }
-        }
-
-        if cursor.cursorPresent {
-            let hooks = cursor.status()
-            let cursorMenu: NSMenu
-            if hooks.installed, hooks.current {
-                cursorMenu = group("Cursor: Connected")
-                line("Disconnect Cursor", #selector(disconnectCursor), in: cursorMenu)
-            } else if hooks.installed {
-                // Entries of ours are there but are not what this version writes.
-                cursorMenu = group("Cursor: Connection Out of Date")
-                line("Update Cursor Connection…", #selector(connectCursor), in: cursorMenu)
-                line("Disconnect Cursor", #selector(disconnectCursor), in: cursorMenu)
-            } else {
-                cursorMenu = group("Cursor: Not Connected")
-                line("Connect Cursor…", #selector(connectCursor), in: cursorMenu)
-            }
-            cursorMenu.addItem(.separator())
-            line(RiskyAsking.menuLine, #selector(toggleCursorAsks), in: cursorMenu, checked: cursor.asksBeforeRisky)
-            if options.riskyFile != nil { line("Edit Your Risky Commands…", #selector(editRiskyCommands), in: cursorMenu) }
+            menu.addItem(.separator())
+            line("Test panel • Agent setup is available in the live app")
         }
 
         // ---- the panel itself
         menu.addItem(.separator())
         let panel = group("Panel")
-        line(window?.isVisible == true ? "Hide Panel" : "Show Panel", #selector(togglePanel), in: panel)
+        line(PanelWindow.isShown(window) ? "Hide Panel" : "Show Panel", #selector(togglePanel), in: panel)
         line("Reload Panel", #selector(reloadPanel), in: panel)
         // Where the panel goes: the Edge or a window as things stand, the whole of one display, or a window.
         let panelOn = group("Panel On", in: panel)
@@ -971,9 +994,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             line("Open Input Monitoring Settings…", #selector(openInputMonitoring), in: panel)
             line("Retry Touch", #selector(retryTouch), in: panel)
         case .off:
-            line(touchEnabled ? PanelWords.touchOff(edgeAttached: edge != nil) : "Touch: off", in: panel)
-            // With no Edge there is nothing to retry.
-            if !touchEnabled || edge != nil { line(touchEnabled ? "Retry Touch" : "Turn Touch On", #selector(toggleTouch), in: panel) }
+            if case .edge = placement, window?.isVisible != true {
+                line("Touch: paused while the panel is hidden", in: panel)
+            } else if !touchEnabled {
+                line("Touch: off", in: panel)
+                line("Turn Touch On", #selector(toggleTouch), in: panel)
+            } else {
+                line(PanelWords.touchOff(edgeAttached: edge != nil), in: panel)
+            }
         }
         panel.addItem(.separator())
         line("Export Layout…", #selector(exportLayout), in: panel)
@@ -1032,7 +1060,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             widgets.addItem(.separator())
         }
         if options.agentIconsFolder != nil { line("Reveal Agent Icons Folder", #selector(revealAgentIcons), in: widgets) }
-        line("Show Pull Requests in the Git Widget (asks GitHub)", #selector(togglePullRequests), in: widgets, checked: UserDefaults.standard.bool(forKey: "lookUpPullRequests"))
+        if options.canManageConnections {
+            line("Show Pull Requests in the Git Widget (asks GitHub)", #selector(togglePullRequests), in: widgets, checked: UserDefaults.standard.bool(forKey: "lookUpPullRequests"))
+        } else if widgets.items.isEmpty { line("No widget settings for this test panel", in: widgets) }
 
         // ---- the stores whose figures the Shopify widget shows
         let stores = group(ShopifyWords.group)
@@ -1059,11 +1089,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         // ---- the app
         menu.addItem(.separator())
         // Launch at login needs a real app bundle; a build run from the command line has none.
-        if bundled { line("Open at Login", #selector(toggleLogin), checked: SMAppService.mainApp.status == .enabled) }
+        if bundled, options.canManageConnections { line("Open at Login", #selector(toggleLogin), checked: SMAppService.mainApp.status == .enabled) }
         line("Show Demo", #selector(toggleDemo)).toolTip = "Use sample data for photos and videos. Live requests can still time out."
-        line("Setup…", #selector(showSetup))
+        if options.canManageConnections { line("Setup…", #selector(showSetup)) }
         line("Wingmirror v\(AppDelegate.version) Release Notes", #selector(openReleaseNotes)).toolTip = "See known issues and planned upgrades on wingmirror.app."
-        line("Check for Updates…", #selector(checkForUpdatesFromMenu))
+        if options.canManageConnections { line("Check for Updates…", #selector(checkForUpdatesFromMenu)) }
         menu.addItem(.separator())
         line("Bus on 127.0.0.1:\(options.port)")
         line("Quit Wingmirror", #selector(quit))
@@ -1122,21 +1152,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
     }
 
+    /// Opening the app from Finder again should recover the existing panel,
+    /// including a minimised window. Keep whichever page is active, even in Demo.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard !locked, options.snapshot == nil, options.setupSnapshot == nil, options.shopifySnapshot == nil else { return false }
+        revealPanel()
+        return false
+    }
+
+    private func revealPanel() {
+        panelHidden = false
+        if let window { PanelWindow.bringForward(window) } else { showPanel() }
+        updateTouch()
+    }
+
     @objc private func togglePanel() {
-        if let window, window.isVisible {
+        if let window, PanelWindow.isShown(window) {
             window.orderOut(nil)
             panelHidden = true
+            updateTouch()
         } else {
-            panelHidden = false
-            if let window { window.orderFrontRegardless() } else { showPanel() }
+            revealPanel()
         }
-        updateTouch()
     }
 
     @objc private func toggleDemo() {
         if isDemo {
             // Never reveal the live panel just because a demo window was closed or hidden.
-            panelHidden = hiddenBeforeDemo || window?.isVisible != true
+            panelHidden = hiddenBeforeDemo || !PanelWindow.isShown(window)
             isDemo = false
             replacePanelPage()
             askWaiting()
@@ -1155,7 +1198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     private func enterDemo() {
-        hiddenBeforeDemo = panelHidden || window?.isVisible != true
+        hiddenBeforeDemo = panelHidden || !PanelWindow.isShown(window)
         if setupWindow?.isVisible == true { setupWindow?.close() }
         shopifyWindow?.orderOut(nil)
         isDemo = true
@@ -1177,8 +1220,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             window.contentView = view
             view.load(URLRequest(url: panelPage.url))
             if !panelHidden {
-                if window.isMiniaturized { window.deminiaturize(nil) }
-                window.orderFrontRegardless()
+                PanelWindow.bringForward(window)
             }
         } else if !panelHidden {
             showPanel()
@@ -1194,11 +1236,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     @objc private func toggleTouch() {
-        if touch.status == .off, touchEnabled {
-            _ = TouchDevice.requestAccess()
-        } else {
-            touchEnabled.toggle()
-        }
+        touchEnabled.toggle()
         updateTouch()
     }
 
@@ -1372,7 +1410,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     /// Recording begins: said in the log, and from now on a line a minute says how things stand.
     private func startDiagnostics(switchedOn: Bool) {
-        if switchedOn || Diagnostics.since() == nil { UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Diagnostics.sinceKey) }
+        if options.canManageConnections, switchedOn || Diagnostics.since() == nil { UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Diagnostics.sinceKey) }
         bus.note("on", "\(Diagnostics.appLine), \(Diagnostics.systemLine), \(switchedOn ? "switched on" : "on as the app opened")")
         reportsThen = (touch.reports, touch.unread)
         healthTimer?.invalidate()
@@ -1396,7 +1434,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             bus.setDiagnostics(true)
             startDiagnostics(switchedOn: true)
         }
-        UserDefaults.standard.set(diagnostics, forKey: Diagnostics.key)
+        if options.canManageConnections { UserDefaults.standard.set(diagnostics, forKey: Diagnostics.key) }
     }
 
     /// One line on how things stand: the touch controller, the bus, the page and its widgets,
@@ -1442,13 +1480,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let sizes = ["large": "large", "standard": "standard", "fine": "fine"]
         let text = sizes[look?["density"] as? String ?? "large"] ?? "large"
         var agents: [String] = []
-        let claude = try? installer.status()
-        agents.append("Claude Code " + (claude.map { $0.statusLineInstalled && $0.missingEvents.isEmpty ? "connected" : $0.statusLineInstalled || !$0.hookEvents.isEmpty ? "partly connected" : "not connected" } ?? "not known"))
-        if codexHooks.codexPresent { agents.append("Codex " + (codexHooksComplete ? "connected" : codex.isInstalled ? "connected the old way" : "not connected")) }
-        if copilot.copilotPresent { agents.append("GitHub Copilot " + (copilot.status().current ? "connected" : "not connected")) }
-        if cursor.cursorPresent { agents.append("Cursor " + (cursor.status().current ? "connected" : "not connected")) }
+        if options.canManageConnections {
+            let claude = try? installer.status()
+            agents.append("Claude Code " + (claude.map { $0.statusLineInstalled && $0.missingEvents.isEmpty ? "connected" : $0.statusLineInstalled || !$0.hookEvents.isEmpty ? "partly connected" : "not connected" } ?? "not known"))
+            if codexHooks.codexPresent { agents.append("Codex " + (codexHooksComplete ? "connected" : codex.isInstalled ? "connected the old way" : "not connected")) }
+            if copilot.copilotPresent { agents.append("GitHub Copilot " + (copilot.status().current ? "connected" : "not connected")) }
+            if cursor.cursorPresent { agents.append("Cursor " + (cursor.status().current ? "connected" : "not connected")) }
+        } else {
+            agents.append("Test panel")
+        }
         let facts = DiagnosticsReport.Facts(app: Diagnostics.appLine, system: Diagnostics.systemLine, signed: Diagnostics.signing, display: display,
-                                            look: "\(theme) theme, \(text) text", agents: agents.joined(separator: ", "), since: diagnostics ? Diagnostics.since() : nil)
+                                            look: "\(theme) theme, \(text) text", agents: agents.joined(separator: ", "), since: diagnostics && options.canManageConnections ? Diagnostics.since() : nil)
         return DiagnosticsReport.text(log: logFile.map(Diagnostics.log) ?? "", facts: facts, now: Date())
     }
 
@@ -2051,6 +2093,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         model.cursorAsks = cursor.asksBeforeRisky
         model.touchAllowed = TouchDevice.accessGranted()
         model.touchWorking = touch.status == .active
+        model.touchPause = TouchRow.pause(place: model.place, windowOnly: options.preferWindow,
+                                          visible: window?.isVisible == true, enabled: touchEnabled,
+                                          waiting: touch.status == .waitingForDevice)
         model.loginAvailable = Bundle.main.bundleURL.pathExtension == "app"
         model.loginOn = model.loginAvailable && SMAppService.mainApp.status == .enabled
     }
@@ -2064,7 +2109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     @objc private func showSetup() {
-        guard !isDemo else { return }
+        guard options.canManageConnections, !isDemo else { return }
         if setupWindow == nil {
             let model = makeSetupModel()
             setupModel = model
@@ -2262,7 +2307,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 if !byRequest, defaults.string(forKey: "updateOffered") == release.version { return }
                 defaults.set(release.version, forKey: "updateOffered")
                 alert.messageText = "Wingmirror \(release.version) is available"
-                alert.informativeText = "You have \(AppDelegate.version). Review the changes on GitHub, then build the new version from source on your Mac."
+                alert.informativeText = "You have \(AppDelegate.version). Review the changes and installation instructions on GitHub."
                 alert.addButton(withTitle: "View Release on GitHub")
                 alert.addButton(withTitle: "Later")
                 NSApp.activate(ignoringOtherApps: true)

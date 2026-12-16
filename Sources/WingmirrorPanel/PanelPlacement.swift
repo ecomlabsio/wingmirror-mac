@@ -11,7 +11,9 @@ public enum PanelResources {
     /// bundle, where Foundation takes it for the bundle's own resources folder; the other puts it
     /// inside `Contents/Resources`. The lookup finds it in both.
     private static func folder(_ name: String) -> URL {
-        Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Resources")!
+        let packaged = Bundle.main.resourceURL?.appendingPathComponent("Wingmirror_WingmirrorPanel.bundle")
+        let bundle = packaged.flatMap { Bundle(url: $0) } ?? Bundle.module
+        return bundle.url(forResource: name, withExtension: nil, subdirectory: "Resources")!
     }
 }
 

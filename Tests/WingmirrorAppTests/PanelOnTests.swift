@@ -63,6 +63,37 @@ final class PanelWordsTests: XCTestCase {
 
 /// The window the panel is in when it covers no display. Made, measured and never shown.
 @MainActor final class PanelWindowTests: XCTestCase {
+    /// Intercept the ordering calls. No window should actually appear during this test.
+    private final class TestWindow: NSWindow {
+        var minimised = false
+        var onScreen = false
+        var steps: [String] = []
+        override var isMiniaturized: Bool { minimised }
+        override var isVisible: Bool { onScreen }
+        override func deminiaturize(_ sender: Any?) {
+            steps.append("restore")
+            minimised = false
+        }
+        override func orderFrontRegardless() {
+            steps.append("front")
+            onScreen = true
+        }
+    }
+
+    func testShowRestoresAMinimisedWindowBeforeBringingItForward() {
+        let window = TestWindow(contentRect: .zero, styleMask: [.titled, .miniaturizable], backing: .buffered, defer: false)
+        XCTAssertFalse(PanelWindow.isShown(nil))
+        XCTAssertFalse(PanelWindow.isShown(window))
+        PanelWindow.bringForward(window)
+        XCTAssertTrue(PanelWindow.isShown(window))
+        XCTAssertEqual(window.steps, ["front"])
+        window.minimised = true
+        XCTAssertFalse(PanelWindow.isShown(window))
+        PanelWindow.bringForward(window)
+        XCTAssertEqual(window.steps, ["front", "restore", "front"])
+        XCTAssertTrue(PanelWindow.isShown(window))
+    }
+
     func testItCanBeResizedKeepsItsShapeAndHasALeastSize() {
         let window = AppDelegate.ordinaryWindow(frame: NSRect(x: 0, y: 0, width: 2560, height: 720), autosave: nil)
         XCTAssertTrue(window.styleMask.contains(.resizable))

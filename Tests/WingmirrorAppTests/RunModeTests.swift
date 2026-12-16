@@ -2,6 +2,22 @@ import XCTest
 @testable import Wingmirror
 
 final class RunModeTests: XCTestCase {
+    func testOnlyALiveInteractivePanelCanChangeAgentConnectionsAndLogin() {
+        var options = AppOptions(port: RunMode.livePort)
+        XCTAssertTrue(options.canManageConnections)
+        options.preferWindow = true
+        XCTAssertTrue(options.canManageConnections)
+        for port: UInt16 in [RunMode.testPort, 7401] {
+            XCTAssertFalse(AppOptions(port: port).canManageConnections)
+            XCTAssertFalse(AppOptions(port: port, preferWindow: true).canManageConnections)
+        }
+        let output = URL(fileURLWithPath: "/tmp/example.png")
+        XCTAssertFalse(AppOptions(port: RunMode.livePort, demo: true).canManageConnections)
+        XCTAssertFalse(AppOptions(port: RunMode.livePort, snapshot: output).canManageConnections)
+        XCTAssertFalse(AppOptions(port: RunMode.livePort, setupSnapshot: output).canManageConnections)
+        XCTAssertFalse(AppOptions(port: RunMode.livePort, shopifySnapshot: output).canManageConnections)
+    }
+
     func testNormalAndWindowedLaunchUseTheLiveConfigurationOnlyOnTheLivePort() throws {
         var options = AppOptions(port: 7317)
         options.preferWindow = true

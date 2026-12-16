@@ -1,7 +1,7 @@
 #!/bin/sh
 # make-release: builds dist/Wingmirror-<version>.dmg, a disk image to hand to another Mac.
 #
-#   tools/make-release.sh <version>                          e.g. tools/make-release.sh 1.0.0
+#   tools/make-release.sh <version>                          e.g. tools/make-release.sh 1.0.1
 #
 # Environment:
 #   WINGMIRROR_SIGN_IDENTITY   a "Developer ID Application: ..." name or its hash. The app and
@@ -28,7 +28,7 @@ fi
 VERSION="$1"
 case "$VERSION" in
   ""|*[!0-9.]*|.*|*.|*..*)
-    echo "the version must be digits and dots, such as 1.0.0, not \"$VERSION\"" >&2; exit 2 ;;
+    echo "the version must be digits and dots, such as 1.0.1, not \"$VERSION\"" >&2; exit 2 ;;
 esac
 
 IDENTITY="${WINGMIRROR_SIGN_IDENTITY:-}"
@@ -41,17 +41,30 @@ if [ -n "$PROFILE" ] && [ -z "$IDENTITY" ]; then
   exit 2
 fi
 
-STAGE="$(mktemp -d)"
+if [ -n "$IDENTITY" ]; then
+  if ! security find-identity -v -p codesigning | awk -v wanted="$IDENTITY" '
+    /"Developer ID Application: / {
+      name = $0
+      sub(/^[^"]*"/, "", name)
+      sub(/"$/, "", name)
+      if (name == wanted || toupper($2) == toupper(wanted)) found=1
+    }
+    END { exit !found }'; then
+    echo "No matching valid Developer ID Application certificate with its private key." >&2
+    exit 2
+  fi
+fi
+mkdir -p dist
+STAGE="$(mktemp -d "$(pwd -P)/dist/.release.XXXXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
 
 # Everything in this folder ends up in the image, so it holds the app and the link only.
 WINGMIRROR_VERSION="$VERSION" tools/make-app.sh "$STAGE/image"
 ln -s /Applications "$STAGE/image/Applications"
 
-mkdir -p dist
-DMG="dist/Wingmirror-$VERSION.dmg"
-# UDZO is a compressed image that mounts read-only; -ov replaces one left by an earlier run.
-hdiutil create -quiet -ov -fs HFS+ -format UDZO -imagekey zlib-level=9 \
+DMG="$STAGE/Wingmirror-$VERSION.dmg"
+# Build on the destination volume so a failed notarisation cannot replace a good image.
+hdiutil create -quiet -fs HFS+ -format UDZO -imagekey zlib-level=9 \
   -volname "Wingmirror $VERSION" -srcfolder "$STAGE/image" "$DMG"
 
 if [ -n "$IDENTITY" ]; then
@@ -73,7 +86,18 @@ if [ -n "$PROFILE" ]; then
     exit 1
   fi
   xcrun stapler staple "$DMG"
+  tools/verify-release.sh "$DMG" "$VERSION"
+else
+  tools/verify-release.sh "$DMG" "$VERSION" --local-test
 fi
+
+FINAL="dist/Wingmirror-$VERSION.dmg"
+if [ -z "$PROFILE" ] && [ -e "$FINAL" ]; then
+  echo "A disk image already exists. Move it aside before creating another test build." >&2
+  exit 1
+fi
+mv -f "$DMG" "$FINAL"
+DMG="$FINAL"
 
 echo
 if [ -n "$PROFILE" ]; then

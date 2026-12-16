@@ -32,6 +32,7 @@ final class SetupModel: ObservableObject {
     @Published var touchAllowed = false
     /// The touch controller is actually in the app's hands.
     @Published var touchWorking = false
+    @Published var touchPause: TouchRow.Pause?
     @Published var loginAvailable = false
     @Published var loginOn = false
     /// The most height the steps may take before they scroll, from the screen the window is on.
@@ -113,12 +114,29 @@ enum PanelRow {
 enum TouchRow {
     enum Button: Equatable { case allow, reopen }
 
-    static func row(working: Bool, allowed: Bool, edgeAttached: Bool) -> (step: SetupModel.Step, detail: String, button: Button?) {
+    enum Pause: String {
+        case otherDisplay = "Touch works when the panel is on the Edge. Choose Panel ▸ Panel On ▸ Automatic to move it there."
+        case windowOnly = "This copy is running in a window. Open Wingmirror normally to use touch on the Edge."
+        case hidden = "Touch is paused while the panel is hidden. Choose Panel ▸ Show Panel to bring it back."
+        case disabled = "Touch is turned off. Choose Panel ▸ Turn Touch On to use the Edge touchscreen."
+        case waiting = "Waiting for the Edge’s touch controller. Check the USB connection."
+    }
+
+    static func pause(place: PanelRow.Place?, windowOnly: Bool, visible: Bool, enabled: Bool, waiting: Bool) -> Pause? {
+        if windowOnly { return .windowOnly }
+        if place != .edge { return .otherDisplay }
+        if !visible { return .hidden }
+        if !enabled { return .disabled }
+        return waiting ? .waiting : nil
+    }
+
+    static func row(working: Bool, allowed: Bool, edgeAttached: Bool, pause: Pause? = nil) -> (step: SetupModel.Step, detail: String, button: Button?) {
         if working { return (.done, "On. A tap on the Edge goes to the panel and nowhere else.", nil) }
         if !edgeAttached {
             return (.note, "Touch needs a Xeneon Edge. Without one the panel is worked with the mouse, and there is nothing to allow." + (allowed ? " Input Monitoring is already allowed, for when one is connected." : ""), nil)
         }
-        if allowed { return (.toDo, "Input Monitoring is allowed, but macOS applies it when the app next opens.", .reopen) }
+        if let pause, pause != .waiting || allowed { return (.note, pause.rawValue, nil) }
+        if allowed { return (.toDo, "Input Monitoring is allowed. Reopen Wingmirror to apply a new permission. If touch still doesn’t work, check the USB connection.", .reopen) }
         return (.toDo, "macOS asks for Input Monitoring before an app may read a touchscreen. Without it the Edge moves the Mac's pointer instead. Allow Wingmirror in the list that opens, then come back here.", .allow)
     }
 }
@@ -412,7 +430,7 @@ struct SetupView: View {
     }
 
     private var touchRow: some View {
-        let shown = TouchRow.row(working: model.touchWorking, allowed: model.touchAllowed, edgeAttached: model.edge != nil)
+        let shown = TouchRow.row(working: model.touchWorking, allowed: model.touchAllowed, edgeAttached: model.edge != nil, pause: model.touchPause)
         let button: (String, () -> Void)? = shown.button.map { $0 == .allow ? ("Allow…", model.allowTouch) : ("Reopen Wingmirror", model.reopen) }
         return row(shown.step, "Touch", shown.detail, button)
     }

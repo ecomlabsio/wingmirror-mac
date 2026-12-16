@@ -402,7 +402,7 @@ public struct CodexInstaller {
     }
 
     private func writeScript() throws {
-        guard let source = Bundle.module.url(forResource: "codex-notify", withExtension: "sh", subdirectory: "Resources") else { throw CodexError.missingScript }
+        guard let source = HookResources.bundle.url(forResource: "codex-notify", withExtension: "sh", subdirectory: "Resources") else { throw CodexError.missingScript }
         try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
         try Data(contentsOf: source).write(to: scriptURL, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)

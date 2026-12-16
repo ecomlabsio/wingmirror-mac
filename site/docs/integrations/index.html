@@ -217,7 +217,7 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Guides</p>
 <article class="doc">
 <h1 id="top">Connecting coding agents</h1>
-<p>Wingmirror has built-in connections for Claude Code, Codex, GitHub Copilot and Cursor. This page covers those four briefly, then three agents that have no connection of their own yet (Gemini CLI, OpenCode and Grok Build) and how to put them on the panel today with what the app already accepts. The <a href="/docs/">README</a> is the reference for the built-in connections and for the HTTP addresses; this page does not repeat it.</p>
+<p>Wingmirror has built-in connections for Claude Code, Codex, GitHub Copilot and Cursor. This page covers those four briefly, then three agents that have no connection of their own yet (Gemini CLI, OpenCode and Grok Build) and how to put them on the panel today with what the app already accepts. The <a href="/docs/other-agents/">manual</a> is the reference for the built-in connections and for the HTTP addresses; this page does not repeat it.</p>
 <p>The agents were chosen from those developers reported using in the <a href="https://survey.stackoverflow.co/2026/ai/data/ai-code-agent">2026 Stack Overflow Developer Survey</a> (read 17 Nov 2026). The survey lists Google's Antigravity and Gemini Code Assist, not Gemini CLI; Gemini CLI is covered because it has a documented hook system. Antigravity is not covered. Grok Build is not in the survey; it is included because its hooks are documented.</p>
 <h2 id="contents">Contents</h2>
 <ul>
@@ -237,7 +237,7 @@
 <li><a href="#sources">Sources</a></li>
 </ul>
 <h2 id="how-much-of-this-has-been-tried">How much of this has been tried</h2>
-<p>Only the Claude Code and Codex connections have been used with a real install; the README's <a href="/docs/status/">Status and known limits</a> says what was seen working.</p>
+<p>Only the Claude Code and Codex connections have been used with a real install; the manual’s <a href="/docs/status/">Status and known limits</a> says what was seen working.</p>
 <p>Everything else follows each tool's own documentation as read on 17 November 2026 (Cursor's on 18 November) and is untested:</p>
 <ul>
 <li><strong>GitHub Copilot.</strong> The built-in connection is written from GitHub's hooks reference and has not been run against a real Copilot install.</li>
@@ -250,7 +250,7 @@
 <h2 id="which-route-to-choose">Which route to choose</h2>
 <ol>
 <li><strong>A built-in connection</strong>, if the agent has one: Claude Code, Codex, GitHub Copilot, Cursor. One menu item, and the menu says when a connection needs updating.</li>
-<li><strong>Hooks and the generic HTTP addresses</strong>, if the agent runs a command at fixed points in its work (session start and end, prompt sent, turn finished, before a tool). Map those events to <code>POST /hooks/agent/&lt;name&gt;</code> and, where a hook can block a tool call, to <code>POST /hooks/agent/&lt;name&gt;/permission</code>. Apart from a built-in connection, this is the only route that gives a session card. The contract is in the README under <a href="/docs/other-agents/">Other agents</a>.</li>
+<li><strong>Hooks and the generic HTTP addresses</strong>, if the agent runs a command at fixed points in its work (session start and end, prompt sent, turn finished, before a tool). Map those events to <code>POST /hooks/agent/&lt;name&gt;</code> and, where a hook can block a tool call, to <code>POST /hooks/agent/&lt;name&gt;/permission</code>. Apart from a built-in connection, this is the only route that gives a session card. The contract is in the manual under <a href="/docs/other-agents/">Other agents</a>.</li>
 <li><strong>The MCP server</strong>, if the agent can call tools, alone or alongside hooks. It gives notes and questions by tap, on the agent's own initiative. It gives no session card and approves nothing. See <a href="/docs/other-agents/#for-agents-that-call-tools-mcp">For agents that call tools (MCP)</a>.</li>
 </ol>
 <p>Three things to know about route 2:</p>
@@ -594,11 +594,11 @@ export default Plugin.define({
 <ul>
 <li><strong>Claude Code:</strong> <a href="https://code.claude.com/docs/en/hooks">Hooks reference</a>, <a href="https://code.claude.com/docs/en/statusline">Status line</a></li>
 <li><strong>Codex:</strong> <a href="https://learn.chatgpt.com/docs/hooks">Hooks</a>, <a href="https://learn.chatgpt.com/docs/extend/mcp">MCP</a>, <a href="https://learn.chatgpt.com/docs/config-file/config-reference">Configuration reference</a></li>
-<li><strong>GitHub Copilot:</strong> <a href="https://docs.github.com/en/copilot/reference/hooks-configuration">Hooks reference</a>, <a href="https://code.visualstudio.com/docs/copilot/customization/hooks">Hooks in VS Code</a>, <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers">MCP servers for Copilot CLI</a>, <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">Configuration directory</a>, <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference">Command reference</a></li>
+<li><strong>GitHub Copilot:</strong> <a href="https://docs.github.com/en/copilot/reference/hooks-reference">Hooks reference</a>, <a href="https://code.visualstudio.com/docs/agent-customization/hooks">Hooks in VS Code</a>, <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers">MCP servers for Copilot CLI</a>, <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">Configuration directory</a>, <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference">Command reference</a></li>
 <li><strong>Cursor</strong> — Hooks, Third-party hooks, MCP and the CLI changelog. These are the page titles used for the November review.</li>
 <li><strong>Gemini CLI:</strong> <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/index.md">Hooks overview</a>, <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md">Hooks reference</a> (last changed 10 Apr 2026), <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md">MCP servers</a>, <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md">Configuration</a></li>
 <li><strong>OpenCode:</strong> <a href="https://opencode.ai/docs/plugins">Plugins</a>, <a href="https://opencode.ai/docs/build/plugins/server">Server plugin API</a>, <a href="https://opencode.ai/docs/build/plugins/migrate-v1">Migrating from V1</a>, <a href="https://opencode.ai/docs/mcp-servers">MCP servers</a></li>
-<li><strong>Grok Build:</strong> <a href="https://docs.x.ai/build/overview">Overview</a>, <a href="https://docs.x.ai/build/features/hooks">Hooks</a>, <a href="https://docs.x.ai/build/features/status-line">Status line</a>, <a href="https://docs.x.ai/build/features/mcp-servers">MCP servers</a>, <a href="https://docs.x.ai/build/features/permissions">Permissions</a></li>
+<li><strong>Grok Build:</strong> <a href="https://docs.grok.com/build/overview">Overview</a>, <a href="https://docs.grok.com/build/features/hooks">Hooks</a>, <a href="https://docs.grok.com/build/features/status-line">Status line</a>, <a href="https://docs.grok.com/build/features/mcp-servers">MCP servers</a>, <a href="https://docs.grok.com/build/features/permissions">Permissions</a></li>
 <li><strong>Survey:</strong> <a href="https://survey.stackoverflow.co/2026/ai/data/ai-code-agent">2026 Stack Overflow Developer Survey, coding agents</a></li>
 </ul>
 </article>
@@ -620,7 +620,7 @@ export default Plugin.define({
 </nav>
 </div>
 <div class="small">
-<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>
 <p>This page sets no cookies and loads nothing from anywhere else.</p>
 <p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
 <p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap · Wingmirror docs</title>
-<meta name="description" content="What is not built yet. Nothing there is promised.">
+<meta name="description" content="Work in progress, ideas for future releases and checks that still need hardware.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/docs/roadmap/">
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://wingmirror.app/docs/roadmap/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Roadmap · Wingmirror docs">
-<meta property="og:description" content="What is not built yet. Nothing there is promised.">
+<meta property="og:description" content="Work in progress, ideas for future releases and checks that still need hardware.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -92,7 +92,9 @@
 <li><a href="/docs/integrations/">Connecting coding agents</a></li>
 <li><a href="/docs/roadmap/" aria-current="page">Roadmap</a>
 <ul>
-<li><a href="#next-after-v100">Next after v1.0.0</a>
+<li><a href="#next-after-v101">Next after v1.0.1</a>
+</li>
+<li><a href="#v11-integration-work">v1.1 integration work</a>
 </li>
 <li><a href="#more-coding-agents">More coding agents</a>
 </li>
@@ -164,7 +166,9 @@
 <li><a href="/docs/integrations/">Connecting coding agents</a></li>
 <li><a href="/docs/roadmap/" aria-current="page">Roadmap</a>
 <ul>
-<li><a href="#next-after-v100">Next after v1.0.0</a>
+<li><a href="#next-after-v101">Next after v1.0.1</a>
+</li>
+<li><a href="#v11-integration-work">v1.1 integration work</a>
 </li>
 <li><a href="#more-coding-agents">More coding agents</a>
 </li>
@@ -190,13 +194,20 @@
 <article class="doc">
 <h1 id="top">Roadmap</h1>
 <p>You can <a href="/docs/install/#from-source">build Wingmirror from source</a> today. This roadmap lists possible improvements and checks that still need real hardware or agent sessions. See <a href="/docs/status/">Status and known limits</a> for what has been tested.</p>
-<h2 id="next-after-v100">Next after v1.0.0</h2>
+<h2 id="next-after-v101">Next after v1.0.1</h2>
 <ol>
 <li><strong>Offer a Mac download.</strong> Sign with Developer ID, notarise with Apple and verify first launch, updates and removal on a clean Mac.</li>
 <li><strong>Keep reviews open.</strong> Restore the review and reading position when returning to the Agents page. Close it if the request has already been answered or expired.</li>
 <li><strong>Verify Copilot and Cursor.</strong> Compare panel events with real sessions and turn anonymised examples into repeatable tests.</li>
 </ol>
 <p>The sections below cover longer-term ideas and the hardware checks still to run.</p>
+<h2 id="v11-integration-work">v1.1 integration work</h2>
+<p>We are testing two ways to see more work on the panel. These features are in development and are not included in the stable release.</p>
+<ul>
+<li><strong>ChatGPT Dot</strong> could send short progress updates through a local skill on a connected Mac. A message would show when it was updated and expire if the task goes quiet. Decisions stay in ChatGPT.</li>
+<li><strong>Grok Build</strong> provides hooks for local terminal sessions. We plan to use them for running and idle states first. Grok keeps its permission prompts.</li>
+<li><strong>Grok Bot and Claude Duet</strong> run work in the cloud. We are exploring buttons that open the original app and ways to follow work handed to a local coding session. Wingmirror cannot see their full activity feeds.</li>
+</ul>
 <h2 id="more-coding-agents">More coding agents</h2>
 <p>Claude Code, Codex, GitHub Copilot and Cursor have built-in connections. The <a href="/docs/integrations/">integration guide</a> covers three candidates for additional connections.</p>
 <ul>
@@ -271,7 +282,7 @@
 </nav>
 </div>
 <div class="small">
-<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>
 <p>This page sets no cookies and loads nothing from anywhere else.</p>
 <p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
 <p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>

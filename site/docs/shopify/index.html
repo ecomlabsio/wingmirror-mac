@@ -180,7 +180,7 @@
 <p>The optional Shopify widget reads a store's analytics and product names. The first request to a store happens when you choose <strong>Check Connection</strong>. After connecting, <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">place the widget on a page</a> to start automatic updates.</p>
 <h2 id="what-it-shows">What it shows</h2>
 <ul>
-<li><strong>Total sales</strong>, as the one large figure, for the period chosen on the widget: <strong>Today</strong>, <strong>This week</strong> or <strong>30 days</strong>. Under it, how that stands against the same span just before, as a rise or a fall in per cent.</li>
+<li><strong>Total sales</strong>, as the one large figure, for the period chosen on the widget: <strong>Today</strong>, <strong>7 days</strong> or <strong>30 days</strong>. Under it, how that stands against the same span just before, as a rise or a fall in per cent.</li>
 <li><strong>A line of sales</strong> through the period, with the period before as a dashed line behind it. For today it is a running total by the hour that stops at the present, with a dot there, against the whole of yesterday's. For the other two it is one point for each day.</li>
 <li><strong>The top three products</strong> by sales in the period.</li>
 <li><strong>Orders, sessions, conversion and the average order</strong>, each with its change and a small line of its own.</li>
@@ -193,7 +193,7 @@
 </thead>
 <tbody>
 <tr><td>Today</td><td>The store's own day so far, by the hour</td><td>Yesterday up to the same time of day, for sales, orders and sessions. Conversion and the average order, which are not sums, against the whole of yesterday.</td></tr>
-<tr><td>This week</td><td>The last seven days, counting today. Not the calendar week: on a Monday that would be one point.</td><td>The seven days before those</td></tr>
+<tr><td>7 days</td><td>A rolling seven days including today.</td><td>The seven days before those</td></tr>
 <tr><td>30 days</td><td>The last thirty days, counting today</td><td>The thirty days before those</td></tr>
 </tbody>
 </table>
@@ -236,7 +236,7 @@
 </ol>
 <p><strong>With a Dev Dashboard app's client ID and secret.</strong> This works only for a store in the same Shopify organisation as the app.</p>
 <ol>
-<li>In <a href="https://dev.shopify.com/dashboard/">Shopify's Dev Dashboard</a> (<strong>Open Dev Dashboard</strong> in the window goes there), make an app, give its version the <code>read_reports</code> scope, and install it on the store.</li>
+<li>Choose <strong>Open Dev Dashboard</strong> in Wingmirror and sign in to Shopify. Follow <a href="https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard">Shopify’s instructions for creating an app</a>. Give the app version the <code>read_reports</code> scope and install it on your store.</li>
 <li>Copy the <strong>Client ID</strong> and <strong>Client secret</strong> from the app's <strong>Settings</strong>.</li>
 <li>In the window choose <strong>I have a Dev Dashboard app's client ID and secret</strong>, give the store, and paste the two values.</li>
 <li>Click <strong>Check Connection</strong>.</li>
@@ -285,7 +285,7 @@
 </nav>
 </div>
 <div class="small">
-<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>
 <p>This page sets no cookies and loads nothing from anywhere else.</p>
 <p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
 <p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>

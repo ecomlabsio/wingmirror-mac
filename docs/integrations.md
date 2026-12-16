@@ -1,6 +1,6 @@
 # Connecting coding agents
 
-Wingmirror has built-in connections for Claude Code, Codex, GitHub Copilot and Cursor. This page covers those four briefly, then three agents that have no connection of their own yet (Gemini CLI, OpenCode and Grok Build) and how to put them on the panel today with what the app already accepts. The [README](../README.md) is the reference for the built-in connections and for the HTTP addresses; this page does not repeat it.
+Wingmirror has built-in connections for Claude Code, Codex, GitHub Copilot and Cursor. This page covers those four briefly, then three agents that have no connection of their own yet (Gemini CLI, OpenCode and Grok Build) and how to put them on the panel today with what the app already accepts. The [manual](manual.md#other-agents) is the reference for the built-in connections and for the HTTP addresses; this page does not repeat it.
 
 The agents were chosen from those developers reported using in the [2026 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent) (read 17 Nov 2026). The survey lists Google's Antigravity and Gemini Code Assist, not Gemini CLI; Gemini CLI is covered because it has a documented hook system. Antigravity is not covered. Grok Build is not in the survey; it is included because its hooks are documented.
 
@@ -23,7 +23,7 @@ The agents were chosen from those developers reported using in the [2026 Stack O
 
 ## How much of this has been tried
 
-Only the Claude Code and Codex connections have been used with a real install; the README's [Status and known limits](../README.md#status-and-known-limits) says what was seen working.
+Only the Claude Code and Codex connections have been used with a real install; the manual’s [Status and known limits](manual.md#status-and-known-limits) says what was seen working.
 
 Everything else follows each tool's own documentation as read on 17 November 2026 (Cursor's on 18 November) and is untested:
 
@@ -38,8 +38,8 @@ These tools change often. Check the linked page before relying on an event name 
 ## Which route to choose
 
 1. **A built-in connection**, if the agent has one: Claude Code, Codex, GitHub Copilot, Cursor. One menu item, and the menu says when a connection needs updating.
-2. **Hooks and the generic HTTP addresses**, if the agent runs a command at fixed points in its work (session start and end, prompt sent, turn finished, before a tool). Map those events to `POST /hooks/agent/<name>` and, where a hook can block a tool call, to `POST /hooks/agent/<name>/permission`. Apart from a built-in connection, this is the only route that gives a session card. The contract is in the README under [Other agents](../README.md#other-agents).
-3. **The MCP server**, if the agent can call tools, alone or alongside hooks. It gives notes and questions by tap, on the agent's own initiative. It gives no session card and approves nothing. See [For agents that call tools (MCP)](../README.md#for-agents-that-call-tools-mcp).
+2. **Hooks and the generic HTTP addresses**, if the agent runs a command at fixed points in its work (session start and end, prompt sent, turn finished, before a tool). Map those events to `POST /hooks/agent/<name>` and, where a hook can block a tool call, to `POST /hooks/agent/<name>/permission`. Apart from a built-in connection, this is the only route that gives a session card. The contract is in the manual under [Other agents](manual.md#other-agents).
+3. **The MCP server**, if the agent can call tools, alone or alongside hooks. It gives notes and questions by tap, on the agent's own initiative. It gives no session card and approves nothing. See [For agents that call tools (MCP)](manual.md#for-agents-that-call-tools-mcp).
 
 Three things to know about route 2:
 
@@ -49,7 +49,7 @@ Three things to know about route 2:
 
 All three routes run on the same Mac as Wingmirror. Open the app before testing the connection.
 
-**Finding the executable.** These commands assume the [default source install](../README.md#from-source). If you chose a different folder, substitute its path. To check the installed version and print the full path for an MCP client, run these commands in Terminal.
+**Finding the executable.** These commands assume the [default source install](manual.md#from-source). If you chose a different folder, substitute its path. To check the installed version and print the full path for an MCP client, run these commands in Terminal.
 
 ```
 "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
@@ -78,7 +78,7 @@ All seven document local MCP servers over standard input and output, so notes an
 
 **On the panel** you can follow activity and approve or deny requests. The Claude Code terminal status line supplies the model, context, cost and lines changed. Local sessions in Claude Desktop lack the context, cost and line figures. The optional MCP server adds notes and questions.
 
-**Connect:** press **Connect** in the setup window, or choose **Connect Claude Code…** in the menu. For notes and questions (untested with a real client), choose **Copy MCP Setup Command**, under **Claude Code** in the menu, and paste it into a terminal. Details: [Connecting Claude Code](../README.md#connecting-claude-code).
+**Connect:** press **Connect** in the setup window, or choose **Connect Claude Code…** in the menu. For notes and questions (untested with a real client), choose **Copy MCP Setup Command**, under **Claude Code** in the menu, and paste it into a terminal. Details: [Connecting Claude Code](manual.md#connecting-claude-code).
 
 **Limits:** a session that was open before the connection was made or updated needs restarting to pick up the hooks.
 
@@ -88,7 +88,7 @@ Covers the Codex CLI and the Codex desktop app, which share `~/.codex`.
 
 **On the panel** you can follow activity, see the model and approve or deny requests. If the panel receives no answer within 590 seconds, Codex handles the prompt itself.
 
-**Connect:** press **Connect** in the setup window, or choose **Connect Codex…** in the menu. Then trust the hooks in Codex: `/hooks` in the terminal, or **Settings → Hooks** in the desktop app. Until you do, the hooks send nothing. Details: [Connecting Codex](../README.md#connecting-codex).
+**Connect:** press **Connect** in the setup window, or choose **Connect Codex…** in the menu. Then trust the hooks in Codex: `/hooks` in the terminal, or **Settings → Hooks** in the desktop app. Until you do, the hooks send nothing. Details: [Connecting Codex](manual.md#connecting-codex).
 
 For notes and questions, in Codex's documented form (untested):
 
@@ -108,7 +108,7 @@ The connection is built in but has not been tried against a real Copilot install
 
 **On the panel:** the session from its start, with its project, running or idle, and the last tool it finished. When Copilot asks permission the card reads "Needs approval"; when it asks a question, "Needs input".
 
-**Connect:** press **Connect** in the setup window, or choose **Connect GitHub Copilot…** in the menu. Both are shown only if `~/.copilot` exists. One file is written, `~/.copilot/hooks/wingmirror.json`, and nothing else of Copilot's is touched. Do not edit that file by hand: the menu then shows the connection as out of date, and updating it writes the file again. Details: [Connecting GitHub Copilot](../README.md#connecting-github-copilot).
+**Connect:** press **Connect** in the setup window, or choose **Connect GitHub Copilot…** in the menu. Both are shown only if `~/.copilot` exists. One file is written, `~/.copilot/hooks/wingmirror.json`, and nothing else of Copilot's is touched. Do not edit that file by hand: the menu then shows the connection as out of date, and updating it writes the file again. Details: [Connecting GitHub Copilot](manual.md#connecting-github-copilot).
 
 **Approve and Deny** are off as connected: a request is answered in Copilot and the card only says one is waiting. Tick **Ask on the Panel Before Risky Commands**, under **GitHub Copilot** in the menu, to register Copilot's permission hook as well. Copilot puts every request through that hook before its own rules, so the app answers at once, leaving the request to Copilot, unless the command looks destructive (`rm`, `sudo`, `git push`, `git reset --hard`, `--force`, a deploy or publish, `terraform apply`, `kubectl delete` and the like). Those wait up to five minutes for a tap. With no answer Copilot asks in its own way.
 
@@ -235,7 +235,7 @@ What it does:
 - `<agent> approve <dialect>` posts the tool and command to `/hooks/agent/<agent>/permission`, waits, and prints the answer in that agent's format. After Approve the command becomes the card's activity line until the next report. If nobody taps, or Wingmirror is not running, it prints that agent's "no decision" answer and the agent asks in its own way. Silence is never turned into permission.
 - **While the panel holds a request the agent is stopped and its own prompt is not on screen.** `WM_HOLD` is how long that lasts, in seconds: 120 if unset. Keep it below the hook's own timeout.
 - `WM_MATCH` is a regular expression. When set, only tool calls whose name and command match go to the panel, and the rest get "no decision" at once. Use it where the hook fires on every call.
-- `WINGMIRROR_PORT` points it at another port. Try it against a [spare-port run](../README.md#port-7317-is-the-live-one) first, not the live panel.
+- `WINGMIRROR_PORT` points it at another port. Try it against a [spare-port run](manual.md#port-7317-is-the-live-one) first, not the live panel.
 
 The snippets below use `/Users/YOU/bin/wingmirror-bridge.py`; put the real path in. They show only Wingmirror's entries. If the file already has hooks, add these beside them.
 
@@ -245,7 +245,7 @@ The connection is built in but has not been run under a real Cursor session. It 
 
 **On the panel:** the session from the moment its conversation is made, with its project and model, running or idle, the tool it is running and the ones it has finished.
 
-**Connect:** press **Connect** in the setup window, or choose **Connect Cursor…** in the menu. Both are shown only if `~/.cursor` exists. Wingmirror's entries are added to `~/.cursor/hooks.json` beside any already there, a copy of the file is kept first in Wingmirror's own folder, and Disconnect takes only those entries out again. Details: [Connecting Cursor](../README.md#connecting-cursor).
+**Connect:** press **Connect** in the setup window, or choose **Connect Cursor…** in the menu. Both are shown only if `~/.cursor` exists. Wingmirror's entries are added to `~/.cursor/hooks.json` beside any already there, a copy of the file is kept first in Wingmirror's own folder, and Disconnect takes only those entries out again. Details: [Connecting Cursor](manual.md#connecting-cursor).
 
 **Approve and Deny** are off as connected. Tick **Ask on the Panel Before Risky Commands**, under **Cursor** in the menu, to register `beforeShellExecution` as well. Cursor runs that hook before every shell command, so the app answers at once with nothing, leaving the command to Cursor, unless it looks destructive. Those wait up to five minutes for a tap. Deny refuses the command. Approve does not run it: the Cursor that was read acts on `deny` and `ask` and treats `allow` as no answer, so its own allowlist and run mode still decide and it may ask again at the keyboard. The card is badged **Advisory approval** for that reason.
 
@@ -468,9 +468,9 @@ All read 17 Nov 2026, and Cursor's hooks and third-party hooks pages again on 18
 
 - **Claude Code:** [Hooks reference](https://code.claude.com/docs/en/hooks), [Status line](https://code.claude.com/docs/en/statusline)
 - **Codex:** [Hooks](https://learn.chatgpt.com/docs/hooks), [MCP](https://learn.chatgpt.com/docs/extend/mcp), [Configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
-- **GitHub Copilot:** [Hooks reference](https://docs.github.com/en/copilot/reference/hooks-configuration), [Hooks in VS Code](https://code.visualstudio.com/docs/copilot/customization/hooks), [MCP servers for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers), [Configuration directory](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference), [Command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
+- **GitHub Copilot:** [Hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference), [Hooks in VS Code](https://code.visualstudio.com/docs/agent-customization/hooks), [MCP servers for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers), [Configuration directory](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference), [Command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
 - **Cursor** — Hooks, Third-party hooks, MCP and the CLI changelog. These are the page titles used for the November review.
 - **Gemini CLI:** [Hooks overview](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/index.md), [Hooks reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) (last changed 10 Apr 2026), [MCP servers](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md), [Configuration](https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md)
 - **OpenCode:** [Plugins](https://opencode.ai/docs/plugins), [Server plugin API](https://opencode.ai/docs/build/plugins/server), [Migrating from V1](https://opencode.ai/docs/build/plugins/migrate-v1), [MCP servers](https://opencode.ai/docs/mcp-servers)
-- **Grok Build:** [Overview](https://docs.x.ai/build/overview), [Hooks](https://docs.x.ai/build/features/hooks), [Status line](https://docs.x.ai/build/features/status-line), [MCP servers](https://docs.x.ai/build/features/mcp-servers), [Permissions](https://docs.x.ai/build/features/permissions)
+- **Grok Build:** [Overview](https://docs.grok.com/build/overview), [Hooks](https://docs.grok.com/build/features/hooks), [Status line](https://docs.grok.com/build/features/status-line), [MCP servers](https://docs.grok.com/build/features/mcp-servers), [Permissions](https://docs.grok.com/build/features/permissions)
 - **Survey:** [2026 Stack Overflow Developer Survey, coding agents](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent)

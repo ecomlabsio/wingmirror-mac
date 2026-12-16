@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# make-site-docs: writes the website's docs pages, site/docs, from the README and three files in docs.
+# make-site-docs: writes the website's docs pages, site/docs, from the manual and three files in docs.
 #
 #   tools/make-site-docs.py           writes site/docs and site/sitemap.xml
 #   tools/make-site-docs.py --check   writes nothing, and fails if site/docs is not what it would write
 #
-# The README is cut at its second-level headings into the pages listed under PAGES below, in the
-# README's own order and with every word kept; only its Contents list is left out, since the
+# The manual is cut at its second-level headings into the pages listed under PAGES below, in the
+# MANUAL's own order and with every word kept; only its Contents list is left out, since the
 # list of pages stands in for it. docs/widget-authoring.md, docs/integrations.md and
 # docs/ROADMAP.md are a page each. A link from one of these files to another, or to a heading in
 # one, becomes a link to the page it is now on. Unpublished files keep their labels as plain text.
@@ -39,92 +39,92 @@ STYLES = os.path.join(ROOT, "tools", "site-docs.css")
 
 ADDRESS = "https://wingmirror.app"
 SITEMAP = os.path.join(SITE, "sitemap.xml")
-README = "README.md"
+MANUAL = "docs/manual.md"
 
-# The pages, in the order they are listed and read. A page made from the README names the
-# headings it takes: the README's title stands for everything above its first section, and each
+# The pages, in the order they are listed and read. A page made from the manual names the
+# headings it takes: the manual's title stands for everything above its first section, and each
 # of the others is a second-level heading. A page of one section takes that heading as its own;
-# a page of several is given a title here. Every section of the README must be on exactly one
+# a page of several is given a title here. Every section of the manual must be on exactly one
 # page or in LEFT_OUT, and a run fails if one is not.
 
-LEFT_OUT = {README: ["Contents"]}
+LEFT_OUT = {MANUAL: ["Contents"]}
 
 PAGES = [
     ("Start", [
-        dict(slug="overview", label="Overview", source=README,
+        dict(slug="overview", label="Overview", source=MANUAL,
              sections=["Wingmirror", "Quick start", "What it does"],
              about="What the panel shows: the agents page, approvals, the usage page, the look, the ambient page, widgets and pages, the System and Git widgets and the action grid, a Shopify store, touch and locking."),
-        dict(slug="install", label="Install and set up", title="Install and set up", source=README,
+        dict(slug="install", label="Install and set up", title="Install and set up", source=MANUAL,
              sections=["Requirements", "Install"],
              about="Build Wingmirror from source, open Setup and connect your first agent."),
     ]),
     ("Agents", [
-        dict(slug="claude-code", label="Claude Code", source=README,
+        dict(slug="claude-code", label="Claude Code", source=MANUAL,
              sections=["Connecting Claude Code"],
              about="What connecting adds to Claude Code's settings file, and how to update the connection or take it out."),
-        dict(slug="codex", label="Codex", source=README,
+        dict(slug="codex", label="Codex", source=MANUAL,
              sections=["Connecting Codex"],
              about="Connecting, trusting the hooks in Codex, what a Codex card shows, updating and disconnecting."),
-        dict(slug="github-copilot", label="GitHub Copilot", source=README,
+        dict(slug="github-copilot", label="GitHub Copilot", source=MANUAL,
              sections=["Connecting GitHub Copilot"],
              about="What is written, what a Copilot card shows, updating and disconnecting."),
-        dict(slug="cursor", label="Cursor", source=README,
+        dict(slug="cursor", label="Cursor", source=MANUAL,
              sections=["Connecting Cursor"],
              about="What is written, what a Cursor card shows, updating and disconnecting."),
-        dict(slug="other-agents", label="Other agents", source=README,
+        dict(slug="other-agents", label="Other agents", source=MANUAL,
              sections=["Other agents"],
              about="The HTTP addresses for sessions, permission requests, cards and questions, and the MCP server for agents that call tools."),
     ]),
     ("The panel", [
-        dict(slug="arranging-the-panel", label="Arranging the panel", source=README,
+        dict(slug="arranging-the-panel", label="Arranging the panel", source=MANUAL,
              sections=["Arranging the panel"],
              about="The settings area, the built-in widgets, Look, Display and Pages, your logo, your own agent icons, and moving a layout to another Mac."),
-        dict(slug="action-grid", label="The action grid", source=README,
+        dict(slug="action-grid", label="The action grid", source=MANUAL,
              sections=["The action grid"],
              about="A set of buttons you define in a file on the Mac. Each opens a file, folder, app or web address, runs a shortcut from the Shortcuts app, or runs a command."),
-        dict(slug="pull-requests", label="Pull requests in the Git widget", source=README,
+        dict(slug="pull-requests", label="Pull requests in the Git widget", source=MANUAL,
              sections=["Pull requests in the Git widget"],
              about="The Git widget works without any setup. Pull requests are off by default, because showing them means asking GitHub."),
-        dict(slug="shopify", label="Shopify", source=README,
+        dict(slug="shopify", label="Shopify", source=MANUAL,
              sections=["Shopify"],
              about="A store's sales on the panel: what the widget shows, connecting a store with a token or with an app's client ID and secret, what is read and what is not, and how often it asks."),
-        dict(slug="panel-control", label="Panel control and rules", source=README,
+        dict(slug="panel-control", label="Panel control and rules", source=MANUAL,
              sections=["Panel control and rules"],
              about="Brightness, blank, sleep and wake, the two rules that dim and wake the panel, and sleeping on a schedule or after idle time."),
-        dict(slug="approving", label="Approving and answering", source=README,
+        dict(slug="approving", label="Approving and answering", source=MANUAL,
              sections=["Approving and answering"],
              about="Approve, Deny and Terminal, the reader, reading every edit first, questions from agents, when nobody taps, and while the Mac is locked."),
     ]),
     ("The app", [
-        dict(slug="menu", label="The menu", source=README,
+        dict(slug="menu", label="The menu", source=MANUAL,
              sections=["The menu"],
              about="The lines of the menu, and the dot beside the icon that says when you are needed."),
-        dict(slug="diagnostics", label="Diagnostics", source=README,
+        dict(slug="diagnostics", label="Diagnostics", source=MANUAL,
              sections=["Diagnostics"],
              about="A record of what each touch and each tap came to, off unless you switch it on."),
-        dict(slug="files", label="Files, updating and removing", source=README,
+        dict(slug="files", label="Files, updating and removing", source=MANUAL,
              sections=["Files, updating and removing"],
              about="Where the app keeps its files, updating it, and removing it."),
-        dict(slug="privacy", label="Privacy and security", source=README,
+        dict(slug="privacy", label="Privacy and security", source=MANUAL,
              sections=["Privacy and security"],
              about="It listens on 127.0.0.1 only. What goes out, what it reads, what it keeps, and what can answer a request."),
     ]),
     ("Going further", [
-        dict(slug="own-widgets", label="Writing your own widgets", source=README,
+        dict(slug="own-widgets", label="Writing your own widgets", source=MANUAL,
              sections=["Writing your own widgets"],
              about="A widget is a folder with two files. Starting one from a terminal, and changing it to count the sessions waiting for you."),
-        dict(slug="building", label="Building from source", source=README,
+        dict(slug="building", label="Building from source", source=MANUAL,
              sections=["Building from source"],
              about="Building and running it, the live port, pictures and checks without a screen, environment variables, the command line, tests, the source layout and making a release."),
     ]),
     ("Help and status", [
-        dict(slug="troubleshooting", label="Troubleshooting", source=README,
+        dict(slug="troubleshooting", label="Troubleshooting", source=MANUAL,
              sections=["Troubleshooting"],
              about="Touch, sessions that are missing or incomplete, approvals, the Terminal button, the panel, starting and updating, and Shopify."),
-        dict(slug="status", label="Status and known limits", source=README,
+        dict(slug="status", label="Status and known limits", source=MANUAL,
              sections=["Status and known limits"],
              about="What has been seen working on the real panel, the limits, and what is not verified."),
-        dict(slug="licence", label="Licence", source=README,
+        dict(slug="licence", label="Licence", source=MANUAL,
              sections=["Licence"],
              about="MIT. The fonts and their licence, and who the project is not affiliated with."),
     ]),
@@ -134,7 +134,7 @@ PAGES = [
         dict(slug="integrations", label="Connecting coding agents", source="docs/integrations.md",
              about="Which route to choose for each agent, a bridge script, and how much of it has been tried."),
         dict(slug="roadmap", label="Roadmap", source="docs/ROADMAP.md",
-             about="What is not built yet. Nothing there is promised."),
+             about="Work in progress, ideas for future releases and checks that still need hardware."),
     ]),
 ]
 
@@ -944,7 +944,7 @@ class Builder:
             "</nav>",
             "</div>",
             '<div class="small">',
-            '<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>',
+            '<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>',
             "<p>This page sets no cookies and loads nothing from anywhere else.</p>",
             "<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>",
             '<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>',

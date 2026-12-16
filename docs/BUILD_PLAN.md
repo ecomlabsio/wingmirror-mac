@@ -1,6 +1,6 @@
-# Wingmirror v1.0.0 design and bus contract
+# Wingmirror design and bus contract
 
-This document describes the architecture and local protocols behind Wingmirror. Dated observations record the hardware or integration version tested. See the [README](../README.md) for installation, the [current limits](../README.md#status-and-known-limits) for gaps in coverage and the [roadmap](ROADMAP.md) for planned changes.
+This document describes the architecture and local protocols behind Wingmirror. Dated observations record the hardware or integration version tested. See the [README](../README.md) for installation, the [current limits](manual.md#status-and-known-limits) for gaps in coverage and the [roadmap](ROADMAP.md) for planned changes.
 
 ## Purpose and scope
 
@@ -10,7 +10,7 @@ Wingmirror is a macOS menu bar app for following local coding sessions and respo
 - The panel displays session cards and usage data. Claude Code quota windows appear independently when the status line supplies them. Daily token estimates come from Claude Code transcripts.
 - The layout editor arranges built-in and custom widgets. Each widget has a manifest and an HTML entry point and runs in a sandboxed frame. See the [widget guide](widget-authoring.md).
 - The display module controls the backlight, contrast, picture presets, sharpness, blanking and sleep. It never changes the input source or writes colour gain.
-- [Show Demo](../README.md#recording-a-demo) uses a separate panel with sample sessions, requests and store figures. Live requests can still expire while Demo is showing.
+- [Show Demo](manual.md#recording-a-demo) uses a separate panel with sample sessions, requests and store figures. Live requests can still expire while Demo is showing.
 
 ## Hardware facts (verified 28 Oct 2026)
 
@@ -408,7 +408,7 @@ Source: [Corsair, how to create a custom widget for the Xeneon Edge](https://www
 
 ## Repo layout and toolchain
 
-The [Swift package](../Package.swift) targets macOS 14 or later on Apple silicon. Build with `swift build` or use the [installation instructions](../README.md#quick-start) for an app bundle.
+The [Swift package](../Package.swift) targets macOS 14 or later on Apple silicon. Build with `swift build` or use the [installation instructions](manual.md#quick-start) for an app bundle.
 
 ```
 wingmirror-mac/
@@ -451,7 +451,7 @@ wingmirror-mac/
     make-release.sh        # builds the disk image, signs and notarises it when told how
     make-pictures.sh       # redraws the pictures in docs/images and site/images
     shrink-png.py          # writes a picture again in fewer bytes, for make-pictures.sh
-    make-site-docs.py      # builds site/docs from the README and Markdown guides
+    make-site-docs.py      # builds site/docs from the manual and Markdown guides
     site-docs.css          # the docs pages' stylesheet, copied by make-site-docs.py
   site/                    # the website: index.html, styles.css, home.css, favicon.svg, fonts/, images/ and docs/
   docs/
@@ -461,7 +461,7 @@ wingmirror-mac/
     hardware-probe.md      # USB devices, HID descriptors, verdicts
     integrations.md        # connecting more coding agents
     widget-authoring.md    # the guide to writing a widget
-    images/                # the pictures the README shows
+    images/                # the pictures the manual shows
     mockups/               # design exports, plus README.md with the tokens taken from them
 ```
 
@@ -477,7 +477,7 @@ Touch needs Input Monitoring. The Terminal button uses AppleScript to select a t
 
 `tools/make-app.sh` builds the app bundle. Local builds use an ad hoc signature or a local identity created by `tools/make-dev-identity.sh`. A consistent signing identity helps preserve Input Monitoring permission across rebuilds. Open at Login uses `SMAppService`.
 
-v1.0.0 ships as source. For a future binary release, `tools/make-release.sh` can sign a disk image with `WINGMIRROR_SIGN_IDENTITY` and submit it for notarisation with `WINGMIRROR_NOTARY_PROFILE`. See the [release checks](release-checks.md) for installation, testing and distribution.
+To prepare a Mac download, `tools/make-release.sh` can sign a disk image with `WINGMIRROR_SIGN_IDENTITY` and submit it for notarisation with `WINGMIRROR_NOTARY_PROFILE`. See the [release checks](release-checks.md) for installation, testing and distribution.
 
 ### Integration checks
 

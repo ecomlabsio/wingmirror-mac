@@ -217,8 +217,8 @@
 <p>Requests, cards, what each session was doing and had done, and the day's timeline are held in memory and gone when the app quits. Two things are kept: the counts behind the Figures widget, in <code>tally.json</code>, which go back fourteen days, and the list of sessions in <code>sessions.json</code>, which is what puts the cards back after a restart.</p>
 <h2 id="updating">Updating</h2>
 <p><strong>Update from source.</strong> Answer pending requests before restarting. Wingmirror drops unanswered requests when it quits. In Terminal, return to the <code>wingmirror-mac</code> folder you cloned and check <code>git status</code>. If you are on the default branch with no local changes, run each line in order. Stop if a command fails.</p>
-<pre tabindex="0"><code>git pull --ff-only
-tools/make-app.sh --restart
+<pre tabindex="0"><code>git pull --ff-only &amp;&amp;
+tools/make-app.sh --restart &amp;&amp;
 open "$HOME/Applications/Wingmirror.app"</code></pre>
 <p>The script reopens the menu app if it was running at the destination. The final command covers the case where it was closed. If you used a custom folder, pass that same folder after <code>--restart</code> and open the app there. Reconnect any MCP clients when you want their helpers to use the new build.</p>
 <ol>
@@ -260,7 +260,7 @@ tccutil reset ListenEvent app.wingmirror.Wingmirror</code></pre>
 </nav>
 </div>
 <div class="small">
-<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Copyright (c) 2026 Ecomlabs.</p>
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>
 <p>This page sets no cookies and loads nothing from anywhere else.</p>
 <p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
 <p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>

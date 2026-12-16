@@ -20,7 +20,7 @@ TOUR = "/panel/tour.mp4"
 VIEWS = {f"/panel/{name}.png" for name in ("agents", "review", "usage", "store", "desk")}
 REPO = "ecomlabsio/wingmirror-mac"
 SOURCE = "https://github.com/" + REPO
-VERSION = "v1.0.0"
+VERSION = "v1.0.1"
 RELEASE = f"{SOURCE}/releases/tag/{VERSION}"
 ISSUES = SOURCE + "/issues"
 BUILD = (f"git clone {SOURCE}.git", "cd wingmirror-mac", "tools/make-app.sh",
@@ -205,6 +205,7 @@ def check_site(site, errors):
             errors.append(f"{url}: expected a native panel screenshot")
     for url in sorted(required - files.keys()):
         errors.append(f"missing {url}")
+    check_public_docs(pages, errors)
     urls = pages.keys() - {"/404.html"}
     if "/sitemap.xml" in files and "/robots.txt" in files:
         check_discovery(files, urls, errors)
@@ -258,6 +259,32 @@ def check_site(site, errors):
                     errors.append(f"{url}: missing or external CSS asset: {asset}")
                 targets.add(target.path)
     return {url: files[url] for url in sorted(targets) if url in files}
+
+
+def check_public_docs(pages, errors):
+    """Keep the repository introduction, local manual and published guides connected."""
+    root = SITE.parent
+    for name in ("README.md", "CONTRIBUTING.md"):
+        entry = root / name
+        if not entry.is_file():
+            errors.append(f"{name}: missing public guide")
+            continue
+        text = entry.read_text(encoding="utf-8")
+        links = re.findall(r"\]\(([^ )]+)\)", text)
+        if name == "README.md":
+            for link in (ORIGIN + "/", "https://ecomlabs.io/", "docs/manual.md", "LICENSE"):
+                if link not in links:
+                    errors.append(f"{name}: missing {link}")
+        for link in links:
+            target = urlsplit(link)
+            if not target.scheme and target.path:
+                path = (root / unquote(target.path)).resolve()
+                if root not in path.parents or not path.is_file():
+                    errors.append(f"{name}: missing or unsafe local link {link}")
+            if target.netloc == "wingmirror.app":
+                page = pages.get(target.path or "/")
+                if not page or (target.fragment and unquote(target.fragment) not in page.ids):
+                    errors.append(f"{name}: broken website link {link}")
 
 
 def check_live(targets, errors):

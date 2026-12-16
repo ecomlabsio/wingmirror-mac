@@ -546,7 +546,11 @@ do {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = "Wingmirror could not start"
-        alert.informativeText = "It could not listen on 127.0.0.1:\(port) (\(error)). Another copy of Wingmirror is probably already running: look for its icon in the menu bar. Otherwise another program has the port. This copy will now quit."
+        alert.informativeText = """
+        Wingmirror couldn’t open its local connection on port \(port).
+
+        If you see the dotted w in the menu bar, use that copy. To switch versions, quit it from its menu first, then open this one. Otherwise, check whether another app is using the port.
+        """
         alert.addButton(withTitle: "Quit")
         app.activate(ignoringOtherApps: true)
         alert.runModal()

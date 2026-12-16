@@ -115,6 +115,36 @@ final class PanelRowTests: XCTestCase {
 }
 
 final class TouchRowTests: XCTestCase {
+    func testTouchNeedsTheVisibleEdgeBeforeAskingForPermission() {
+        let cases: [(PanelRow.Place, Bool, Bool, Bool, TouchRow.Pause, String)] = [
+            (.window(chosen: true), false, true, true, .otherDisplay, "Automatic"),
+            (.display("Studio Display"), false, true, true, .otherDisplay, "Automatic"),
+            (.window(chosen: false), true, true, true, .windowOnly, "normally"),
+            (.edge, false, false, true, .hidden, "Show Panel"),
+            (.edge, false, true, false, .disabled, "Turn Touch On")
+        ]
+        for (place, windowOnly, visible, enabled, expected, remedy) in cases {
+            let pause = TouchRow.pause(place: place, windowOnly: windowOnly, visible: visible, enabled: enabled, waiting: false)
+            XCTAssertEqual(pause, expected)
+            for allowed in [false, true] {
+                let row = TouchRow.row(working: false, allowed: allowed, edgeAttached: true, pause: pause)
+                XCTAssertNil(row.button)
+                XCTAssertEqual(row.step, .note)
+                XCTAssertTrue(row.detail.contains(remedy))
+            }
+        }
+    }
+
+    func testWaitingForTheControllerWithPermissionDoesNotSuggestRestarting() {
+        let waiting = TouchRow.pause(place: .edge, windowOnly: false, visible: true, enabled: true, waiting: true)
+        XCTAssertEqual(waiting, .waiting)
+        let row = TouchRow.row(working: false, allowed: true, edgeAttached: true, pause: waiting)
+        XCTAssertNil(row.button)
+        XCTAssertTrue(row.detail.contains("USB"))
+        XCTAssertEqual(TouchRow.row(working: false, allowed: false, edgeAttached: true, pause: waiting).button, .allow)
+        XCTAssertNil(TouchRow.pause(place: .edge, windowOnly: false, visible: true, enabled: true, waiting: false))
+    }
+
     func testWithoutAnEdgeThereIsNothingToAllowAndNothingToDo() {
         let row = TouchRow.row(working: false, allowed: false, edgeAttached: false)
         XCTAssertEqual(row.step, .note)

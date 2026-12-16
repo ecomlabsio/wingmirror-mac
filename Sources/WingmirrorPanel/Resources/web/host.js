@@ -1060,8 +1060,8 @@
     const logoBefore = snapshot.logo;
     snapshot = state;
     if (!heardFromBus) { heardFromBus = true; heardAt = Date.now(); settleOpening(); }
-    // A logo was chosen, changed or removed: the bar is drawn again with it.
-    if (logoBefore !== undefined && (snapshot.logo || null) !== (logoBefore || null)) { renderRail(); if (logoWatcher) logoWatcher(); }
+    // The rail may have finished loading before the first snapshot supplied a saved logo.
+    if ((snapshot.logo || null) !== (logoBefore || null)) { renderRail(); if (logoWatcher) logoWatcher(); }
     // A widget was added, changed or removed, or a grant changed: load the list again and redraw.
     if (!demoMode && snapshot.widgets_version !== loadedVersion) reloadWidgets();
     blank.hidden = !(snapshot.display && snapshot.display.power !== "on");

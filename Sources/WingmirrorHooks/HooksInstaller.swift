@@ -351,7 +351,7 @@ public struct HooksInstaller {
     }
 
     private func bundledScript() throws -> Data {
-        guard let source = Bundle.module.url(forResource: "claude-statusline", withExtension: "sh", subdirectory: "Resources") else { throw HooksError.missingScript }
+        guard let source = HookResources.bundle.url(forResource: "claude-statusline", withExtension: "sh", subdirectory: "Resources") else { throw HooksError.missingScript }
         return try Data(contentsOf: source)
     }
 

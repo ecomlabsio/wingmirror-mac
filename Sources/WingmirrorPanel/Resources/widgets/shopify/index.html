@@ -11,6 +11,12 @@
   .grow { flex: 1 1 0; min-width: 0; min-height: 0; }
   .none { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 24px; }
   .none .words { max-width: 900px; font-size: 26px; line-height: 34px; color: var(--wm-muted); }
+  .none .wm-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .none .next-store { flex: none; height: 96px; max-width: 100%; font-size: 24px; }
+  @media (max-height: 360px) {
+    .none { gap: 10px; padding: 0 14px; }
+    .none .words { font-size: 21px; line-height: 26px; }
+  }
 
   /* ---- the line along the top: whose figures these are, and how fresh */
   .head { flex: none; display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -42,7 +48,7 @@
   .trouble { flex: none; margin-top: 16px; max-height: 84px; overflow: hidden; font-size: 24px; line-height: 28px; color: var(--wm-muted); }
   .trouble:empty { display: none; }
 
-  /* ---- today, this week, thirty days */
+  /* ---- today, seven days, thirty days */
   .tabs { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .tabs .wm-button { height: 96px; min-width: 0; padding: 0 6px; font-size: 30px; letter-spacing: 0.08em; white-space: nowrap; }
   .tabs .wm-button[aria-pressed="true"] { background: var(--wm-fg); border-color: var(--wm-fg); color: var(--wm-bg); }
@@ -137,7 +143,7 @@
   const NAMES = {
     today: { tab: ["Today"], label: ["Total sales · today", "Sales · today", "Today"], against: ["vs yesterday by this time", "vs yesterday by now", "vs yesterday"],
              title: "Sales through the day", now: "Today", before: "Yesterday" },
-    week: { tab: ["This week", "Week"], label: ["Total sales · last 7 days", "Sales · 7 days", "7 days"], against: ["vs the 7 days before", "vs prior 7 days", "vs prior 7"],
+    week: { tab: ["7 days"], label: ["Total sales · last 7 days", "Sales · 7 days", "7 days"], against: ["vs the 7 days before", "vs prior 7 days", "vs prior 7"],
             title: "Sales each day", now: "Last 7 days", before: "7 days before" },
     month: { tab: ["30 days"], label: ["Total sales · last 30 days", "Sales · 30 days", "30 days"], against: ["vs the 30 days before", "vs prior 30 days", "vs prior 30"],
              title: "Sales each day", now: "Last 30 days", before: "30 days before" },
@@ -150,6 +156,7 @@
   let period = PERIODS.includes(kept.period) ? kept.period : "today";
   let wanted = typeof kept.store === "string" ? kept.store : null;
   let topic = null, online = true, built = null, drawnFrom = "", seen = wm.seen();
+  let fetching = null;
   const lively = () => wm.lively();
 
   // ---- small things ---------------------------------------------------------------------------
@@ -361,21 +368,20 @@
     node.replaceChildren(found.flat ? "" : arrow(found.up), found.text);
   }
 
+  function nextStore() {
+    const { stores, store } = chosen();
+    if (stores.length < 2 || theme.ambient) return;
+    wanted = stores[(stores.indexOf(store) + 1) % stores.length].domain;
+    remember();
+    draw();
+  }
+
   function head(parts, room) {
     const many = parts.stores.length > 1;
     const name = el(many && !theme.ambient ? "button" : "span", { class: "store wm-mono" + (many && !theme.ambient ? " wm-button" : "") });
     if (name.tagName === "BUTTON") {
       name.type = "button";
-      name.addEventListener("click", () => {
-        const list = topic && Array.isArray(topic.stores) ? topic.stores : [];
-        if (list.length < 2) return;
-        // On from the store that is on show, which is the first when none has been chosen
-        // or the one chosen has since been disconnected.
-        const at = Math.max(0, list.findIndex((store) => store.domain === wanted));
-        wanted = list[(at + 1) % list.length].domain;
-        remember();
-        draw();
-      });
+      name.addEventListener("click", nextStore);
     }
     const fresh = el("div", { class: "fresh wm-mono" });
     const node = el("div", { class: "head" }, bag(room >= 700 ? 28 : 26), room >= 620 ? el("span", { class: "wm-label", text: "Shopify" }) : null, name, el("span", { class: "grow" }), fresh);
@@ -737,11 +743,27 @@
 
   // ---- drawing --------------------------------------------------------------------------------
 
-  function message(words, also) {
+  function message(words, also, canSwitch = false) {
     rest();
     built = null;
     root.style.cssText = "flex-direction: column;";
-    root.replaceChildren(el("div", { class: "none" }, bagMuted(), el("span", { class: "wm-label", text: words }), also ? el("div", { class: "words", text: also }) : null));
+    const next = canSwitch && !theme.ambient ? el("button", { type: "button", class: "wm-button next-store", text: "Next store" }) : null;
+    if (next) next.addEventListener("click", nextStore);
+    root.replaceChildren(el("div", { class: "none" }, next ? null : bagMuted(), el("span", { class: "wm-label", text: words }),
+      also ? el("div", { class: "words", text: also }) : null, next));
+  }
+
+  // A first fetch can take several requests, or wait for a macOS Keychain prompt.
+  // We cannot tell which, so only suggest checking after a sustained wait.
+  function loadingText() {
+    if (!online) return "Waiting for Wingmirror to reconnect…";
+    if (Date.now() - fetching.since < 20000) return say("Fetching the figures…");
+    return "Still waiting. Check your connection and look for a Keychain prompt on your Mac.";
+  }
+  function refreshLoading() {
+    const line = root.querySelector(".none .words");
+    const text = loadingText();
+    if (line && line.textContent !== text) line.textContent = text;
   }
   function bagMuted() {
     const mark = bag(44);
@@ -797,13 +819,18 @@
     root.classList.toggle("lively", lively());
     root.classList.toggle("still", !lively());
     root.classList.toggle("resting", !seen);
-    if (topic === null) return message("No figures yet");
     const { stores, store } = chosen();
+    if (!store || store.domain !== fetching?.domain) fetching = null;
+    if (topic === null) return message("No figures yet");
     if (!store) return message("No store connected", "Connect a store from the menu bar icon ▸ Shopify");
     const data = store.periods && store.periods[period] && typeof store.periods[period] === "object" ? store.periods[period] : null;
     const problem = store.problem && typeof store.problem.reason === "string" ? store.problem.reason : null;
     const anything = store.periods && PERIODS.some((id) => store.periods[id]);
-    if (!anything) return problem ? message(store.name || store.domain, problem) : message(store.name || store.domain, say("Fetching the figures…"));
+    if (anything || problem) fetching = null;
+    if (!anything) {
+      if (!problem && !fetching) fetching = { domain: store.domain, since: Date.now() };
+      return message(store.name || store.domain, problem || loadingText(), stores.length > 1);
+    }
 
     // The frame is built once and filled in after that, so that a line can change shape and a
     // button is not taken from under a finger. More or fewer stores changes the frame.
@@ -845,12 +872,15 @@
     const now = !(value && value.online === false);
     if (now === online) return;
     online = now;
+    if (fetching) return refreshLoading();
     const { store } = chosen();
     if (store && built) freshness(store, Date.now());
   });
   // Only the age of the figures moves with the clock, and only while it can be seen.
   wm.subscribe("clock", (value) => {
-    if (!seen || !built) return;
+    if (!seen) return;
+    if (fetching) return refreshLoading();
+    if (!built) return;
     const { store } = chosen();
     if (store) freshness(store, value && value.now ? Date.parse(value.now) || Date.now() : Date.now());
   });

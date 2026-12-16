@@ -24,7 +24,7 @@ Use an isolated test profile and sample sessions for integration checks. Port 73
 
 ## Website
 
-- Edit `site/index.html`, `site/home.css` and `site/demo.js` for the homepage. Edit the Markdown and `tools/site-docs.css` or `tools/site-search.js` for the manual. Run `python3 tools/make-site-docs.py` to refresh the docs, search index and sitemap together.
+- Edit `site/index.html`, `site/home.css` and `site/demo.js` for the homepage. Edit `docs/manual.md`, the linked guides and `tools/site-docs.css` or `tools/site-search.js` for the manual. Run `python3 tools/make-site-docs.py` to refresh the docs, search index and sitemap together.
 - After a change to the headline or sample request, run `node tools/make-site-share.cjs` with Playwright and Chromium available. Inspect the 1200 × 630 share image. Playwright is only needed for this optional refresh.
 - At 320, 375, 390 and 1280 pixels, try both demo answers and replay. Check the source link, build steps, quick start, store layout and update instructions. Confirm the copy button copies exactly the commands shown. Follow a search result with the keyboard. Disable scripts and check navigation still works. Open a deep link and check the heading clears the header.
 - Before publishing source, review the files, history, branches, author details, pull requests and workflow logs that visitors will see. Build and test from a fresh checkout. Publish only the reviewed source.
@@ -34,4 +34,4 @@ Use an isolated test profile and sample sessions for integration checks. Port 73
 ## Before distribution
 
 - Use a test store to exercise credential replacement, a failed removal, retry and disconnect during a refresh. Verify that polling stops and no stale figures return.
-- Check the signed distribution bundle and notarisation on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.
+- Run `tools/verify-release.sh dist/Wingmirror-1.0.1.dmg 1.0.1` on the final disk image. Recheck its SHA-256 after downloading it anonymously. Check first launch on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.
