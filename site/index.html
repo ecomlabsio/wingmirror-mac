@@ -102,14 +102,38 @@
 <a id="tour-still" href="/panel/agents.png" hidden><img src="/panel/agents.png" width="2560" height="720" loading="lazy" alt="Six coding sessions on the Agents page"></a>
 </div>
 <figcaption class="tour-caption">
-<span role="status">22 seconds · Silent · 2560 × 720</span>
+<span role="status">22 seconds · Silent · Amber rings show taps</span>
 <a href="/panel/tour.mp4">Open video <span aria-hidden="true">↗</span></a>
 </figcaption>
 <details class="tour-description">
 <summary>What happens in the video</summary>
-<p id="tour-text">Two sessions need attention. The change in orders.ts raises the page size from 20 to 50. The user approves the edit and chooses “Below 10” for a low-stock alert. On Store, they switch from today’s sales to the last seven days. On Usage, they check quota and token counts. Desk shows repository changes, CPU and memory use.</p>
+<p id="tour-text">Two sessions need attention. The change in orders.ts raises the page size from 20 to 50. The user approves the edit and chooses “By location” for the stock report. On Store, they switch from today’s sales to the last seven days. On Usage, they check quota and token counts. Desk shows repository changes, CPU and memory use.</p>
 </details>
 </figure>
+<dialog id="tour-viewer" aria-labelledby="viewer-title" aria-describedby="viewer-caption">
+<div class="viewer-bar">
+<h3 id="viewer-title" aria-live="polite"><span id="viewer-count"></span><span id="viewer-name"></span></h3>
+<button id="viewer-zoom" type="button" aria-controls="viewer-stage">
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg>
+<span>Zoom in</span>
+</button>
+<button id="viewer-close" type="button" autofocus aria-label="Close screenshot viewer">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg>
+</button>
+</div>
+<div id="viewer-stage" aria-label="Screenshot" role="group">
+<img id="viewer-image" src="/panel/agents.png" alt="" width="2560" height="720" draggable="false" loading="lazy">
+</div>
+<div class="viewer-bar viewer-footer">
+<p id="viewer-caption"></p>
+<button type="button" id="viewer-previous" aria-label="Previous screenshot">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+</button>
+<button type="button" id="viewer-next" aria-label="Next screenshot">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+</button>
+</div>
+</dialog>
 </section>
 
 <section id="what" class="wrap section" aria-label="What it does">

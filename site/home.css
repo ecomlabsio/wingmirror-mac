@@ -103,15 +103,89 @@ figure > .caption { margin-top: 22px; }
 .tour-stage video { accent-color: var(--accent); }
 .tour-stage a { cursor: zoom-in; }
 .tour-caption { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-top: 16px; font-size: 16px; color: var(--soft); }
-.tour-caption a { font: 400 14px/1.5 var(--mono); color: var(--accent); }
+.tour-caption a { padding-block: 11px; min-height: 44px; font: 400 14px/1.5 var(--mono); color: var(--accent); }
 .tour-description { font-size: 15px; color: var(--muted); }
 .tour-description summary { width: fit-content; padding-block: 10px; cursor: pointer; }
 .tour-description summary:hover { color: var(--fg); }
 .tour-description p { max-width: 70ch; }
+
+/* Give a wide panel the width of the screen, with room for the controls even
+   on short landscape displays. Only the image scrolls when zoomed in. */
+html:has(#tour-viewer[open]) { overflow: hidden; }
+#tour-viewer {
+  width: min(96vw, 2560px);
+  max-width: none;
+  max-height: 96vh;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--mark);
+  color: var(--fg);
+  background: var(--surface);
+  box-shadow: 0 16px 80px #000b;
+  overscroll-behavior: contain;
+}
+#tour-viewer::backdrop { background: rgb(2 3 5 / 88%); }
+.viewer-bar { display: flex; gap: 8px; align-items: center; padding: 12px 16px; }
+#viewer-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 21px; margin-right: auto; }
+#viewer-count { color: var(--accent); font: 500 14px/1 var(--mono); white-space: nowrap; }
+.viewer-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--mark);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  font: 500 14px/1 var(--mono);
+  touch-action: manipulation;
+}
+.viewer-bar svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.75; }
+.viewer-bar button:hover, .viewer-bar button:focus-visible { color: var(--accent); border-color: var(--accent); }
+#viewer-caption { margin-right: auto; font-size: 16px; color: var(--soft); text-wrap: pretty; }
+#viewer-zoom { padding-inline: 14px; white-space: nowrap; }
+#tour-viewer:has(.zoomed) .zoom-plus { display: none; }
+#viewer-stage {
+  width: 100%;
+  aspect-ratio: 32 / 9;
+  max-height: calc(96dvh - 158px);
+  background: var(--p-bg);
+  border-block: 1px solid var(--line);
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#viewer-stage:focus-visible { outline-offset: -2px; }
+#viewer-image { width: 100%; height: 100%; object-fit: contain; }
+#viewer-stage.zoomed {
+  overflow: auto;
+  overscroll-behavior: contain;
+  aspect-ratio: auto;
+  max-height: min(720px, 60dvh, 96dvh - 185px);
+  touch-action: auto;
+  cursor: grab;
+}
+#viewer-stage.zoomed:active { cursor: grabbing; }
+#viewer-stage.zoomed img { width: max(150%, min(2560px, 210dvh)); max-width: none; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  #tour-viewer[open] { animation: reveal-panel 160ms ease-out; }
+  @keyframes reveal-panel { from { opacity: 0; transform: translateY(5px) scale(.99); } }
+}
 @media (max-width: 760px) {
   .tour-views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .tour-views a { padding: 0; font-size: 13px; }
   .tour-caption { font-size: 14px; }
+  .viewer-bar { gap: 6px; padding: 8px; }
+  #viewer-zoom { padding-inline: 9px; gap: 5px; font-size: 13px; }
+  #viewer-title { gap: 4px 10px; font-size: 18px; }
+  #viewer-caption { font-size: 14px; line-height: 1.35; }
+  #viewer-stage { max-height: calc(96dvh - 185px); }
 }
 
 
