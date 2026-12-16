@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wingmirror · One Mac window for your AI coding tasks</title>
-<meta name="description" content="See which Claude Code or Codex task needs your approval. Review requests in one window on your Mac. Free and open source. No extra display needed.">
+<title>Wingmirror · Review Claude Code and Codex requests by touch on Mac</title>
+<meta name="description" content="Tap to approve Claude Code and Codex requests without switching windows. Designed for the Corsair Xeneon Edge. Also works in a Mac window.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wingmirror.app/">
 <meta property="og:site_name" content="Wingmirror">
-<meta property="og:title" content="Wingmirror · One Mac window for your AI coding tasks">
-<meta property="og:description" content="Review Claude Code and Codex requests on your usual Mac screen. The Corsair Xeneon Edge touchscreen is optional. Try the demo in your browser.">
+<meta property="og:title" content="Wingmirror · Review Claude Code and Codex requests by touch on Mac">
+<meta property="og:description" content="Keep working on your main screen. Review requests by touch on the Corsair Xeneon Edge or use a Mac window with your mouse or trackpad. Try the demo.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -45,8 +45,9 @@
 <section id="top" class="wrap hero" aria-labelledby="promise">
 <div class="intro">
 <p class="tag">Free Mac app <span aria-hidden="true">/</span> Open source</p>
-<h1 id="promise" class="doto">One window for<br><span class="c-agents">AI coding tasks</span></h1>
-<p class="lede">Building an app or website with Claude Code or Codex? Wingmirror shows which task is waiting for you. Review the request and click Approve or Deny on your Mac’s usual screen. The <a href="#panel">Corsair Xeneon Edge</a> touchscreen is optional.</p>
+<h1 id="promise" class="doto">See the change.<br><span class="c-agents">Tap to approve.</span></h1>
+<p class="lede">Building an app or website with Claude Code or Codex? Wingmirror puts approval requests on the <a href="#panel">Corsair Xeneon Edge</a> below your monitor. Glance down, review the change and tap Approve or Deny without switching windows.</p>
+<p class="screen-option">The touchscreen is optional. You can also use a Mac window with your mouse or trackpad.</p>
 <div class="cta">
 <a class="btn btn--solid" href="#panel">Watch the demo <span aria-hidden="true">↓</span></a>
 <a class="btn btn--line" href="#install">Build on Mac <span aria-hidden="true">↓</span></a>
@@ -59,7 +60,7 @@
 <img src="/images/wingmirror-edge.webp" width="1536" height="1024" alt="A wide touchscreen between a keyboard and the main monitor" fetchpriority="high" draggable="false">
 <img class="edge-screen" src="/panel/agents.png" width="2560" height="720" alt="Wingmirror shows six tasks with two waiting for an answer" draggable="false">
 </div>
-<figcaption>Mockup · Optional Corsair Xeneon Edge
+<figcaption>Desk mockup · Designed for the Corsair Xeneon Edge
 <button type="button" hidden aria-haspopup="dialog" aria-label="Enlarge the Corsair Xeneon Edge mockup">⤢</button>
 </figcaption>
 </figure>
@@ -71,7 +72,7 @@
 <ol>
 <li><h3>Connect your coding tool</h3><p>Connect Claude Code or Codex in Setup. For Codex, review and trust the <a href="/docs/codex/">hooks</a> in Settings. Then start a new local session.</p></li>
 <li><h3>See what’s waiting</h3><p>Your coding tool sends updates to Wingmirror on your Mac. Each task gets a card that turns amber when it needs you.</p></li>
-<li><h3>Try it here</h3><p>Should the shop button say “Add to basket”? Try Approve or Deny. In the app, Wingmirror sends your answer back to the coding tool.</p></li>
+<li><h3>Try it here</h3><p>Should the shop button say “Add to basket”? Tap or click Approve or Deny. In the app, Wingmirror sends your answer back to the coding tool.</p></li>
 </ol>
 </section>
 <figure class="example" aria-label="Try a sample decision on a shop website" aria-describedby="demo-caption">
@@ -119,7 +120,7 @@
 </svg>
 <div>
 <h3>Corsair Xeneon Edge</h3>
-<p>Use a mouse or trackpad on your usual screen. For touch controls, you can put this optional 14.5-inch display below your monitor and tap to approve changes.</p>
+<p>Wingmirror’s panel was designed to fill this 14.5-inch touchscreen. Tap a decision on the Edge and your pointer stays right where you left it on your Mac.</p>
 <a href="/docs/install/#corsair-xeneon-edge">Set up the display</a>
 </div>
 </div>
@@ -371,7 +372,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <h2 id="requirements-title" class="h2">What you need.</h2>
 <dl class="spec spec--plain">
 <div><dt>A Mac</dt><dd>macOS 14 or later on Apple silicon, with a <a href="/docs/building/">current Swift toolchain and macOS SDK</a>.</dd></div>
-<div><dt>A screen</dt><dd>Your usual screen and mouse or trackpad are enough. The optional <a href="/docs/install/#corsair-xeneon-edge">Corsair Xeneon Edge</a> adds touch, brightness and sleep controls.</dd></div>
+<div><dt>A screen</dt><dd>Touch controls currently require a <a href="/docs/install/#corsair-xeneon-edge">Corsair Xeneon Edge</a> in landscape. On any other display, use a mouse or trackpad.</dd></div>
 <div><dt>A coding tool</dt><dd>Use Claude Code or Codex for approvals. GitHub Copilot and Cursor support is experimental. Try Show Demo or Send Test without an agent.</dd></div>
 <div><dt>A Shopify store</dt><dd>Optional. <a href="/docs/shopify/#connecting-a-store">Connect a store</a>, then <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">add its widget</a> under Edit.</dd></div>
 </dl>
@@ -405,6 +406,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <li><div><span>Keep your place</span><p>Return to the open review after switching panel pages.</p></div></li>
 <li><div><span>Try the v1.1 preview</span><p>The <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">separate preview</a> adds local Grok Build status and a Duet shortcut. With saved instructions, Dot and Grok Bot can report tasks on this Mac. Updates can be missed. Approvals stay in the original apps.</p></div></li>
 </ol>
+<p><strong>More touchscreens are planned.</strong> The Edge is the only model with touch support today. We haven’t confirmed other models or release dates.</p>
 <a class="link" href="/docs/roadmap/">Full roadmap</a>
 </div>
 </div>

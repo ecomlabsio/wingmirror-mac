@@ -4,7 +4,7 @@ This document describes the architecture and local protocols behind Wingmirror. 
 
 ## Purpose and scope
 
-Wingmirror is a macOS menu bar app for following local coding sessions and responding to requests from a second screen. It runs in a window or full screen. On a horizontal Corsair Xeneon Edge, it also supports single-touch input and display controls.
+Wingmirror is a macOS menu bar app for following local coding sessions and responding to requests. It is designed for single-touch input on a landscape Corsair Xeneon Edge, with display controls for that device. It can also run in a window or full screen with a mouse or trackpad.
 
 - Claude Code and Codex can send requests for approval. GitHub Copilot and Cursor report activity by default. Other agents can use the [HTTP and MCP integrations](integrations.md).
 - The panel displays session cards and usage data. Claude Code quota windows appear independently when the status line supplies them. Daily token estimates come from Claude Code transcripts.

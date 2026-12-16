@@ -3,7 +3,7 @@
   "guide": "Overview",
   "title": "Wingmirror",
   "href": "/docs/overview/",
-  "text": "Wingmirror Wingmirror is a free Mac app that shows your AI coding tasks in one window. When Claude Code or Codex needs permission to run a command or edit a file, you can review the request and approve or deny it there. Wingmirror v1.0.1 · Website · Documentation · Quick start · Known limits · Roadmap · MIT licence Multiple-choice questions need a tool that uses the optional HTTP or MCP connection . GitHub Copilot and Cursor can show activity. Both still need testing with live sessions . Use a window on your usual screen with a mouse or trackpad. For touch, put the panel on an optional Corsair Xeneon Edge . Wingmirror starts with Agents and Usage pages. You can arrange your own widgets and optionally show Shopify sales beside your sessions . v1.0.1 · 16 December 2026. Build from source and choose Show Demo in the menu bar to try the panel with sample sessions and store figures. Open Wingmirror v1.0.1 Release Notes in the menu for current issues and planned upgrades. Known issues. Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See current limits . Try the v1.1 preview . Test local task reports from Dot and Grok Bot, Grok Build session tracking and app shortcuts. See what we’ve verified ."
+  "text": "Wingmirror Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. When Claude Code or Codex needs permission to edit a file or run a command, glance down, review the request and tap Approve or Deny . Your pointer stays in place on your main screen. Wingmirror v1.0.1 · Website · Documentation · Quick start · Known limits · Roadmap · MIT licence Multiple-choice questions need a tool that uses the optional HTTP or MCP connection . GitHub Copilot and Cursor can show activity. Both still need testing with live sessions . The Edge is optional. Wingmirror currently supports touch on this display only. On other displays, use a mouse or trackpad in a Mac window . Wingmirror starts with Agents and Usage pages. You can arrange your own widgets and optionally show Shopify sales beside your sessions . v1.0.1 · 16 December 2026. Build from source and choose Show Demo in the menu bar to try the panel with sample sessions and store figures. Open Wingmirror v1.0.1 Release Notes in the menu for current issues and planned upgrades. Known issues. Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See current limits . Try the v1.1 preview . Test local task reports from Dot and Grok Bot, Grok Build session tracking and app shortcuts. See what we’ve verified ."
  },
  {
   "guide": "Overview",
@@ -93,7 +93,7 @@
   "guide": "Install and set up",
   "title": "Corsair Xeneon Edge",
   "href": "/docs/install/#corsair-xeneon-edge",
-  "text": "Corsair Xeneon Edge This 14.5-inch touchscreen from Corsair is optional. You can use your usual screen with a mouse or trackpad. The Edge adds touch, brightness, blanking and sleep controls. Place the Edge horizontally below or beside your monitor. Connect it to a USB-C port that supports video and power. If you use HDMI for video, also connect USB-C for power and touch. Open Wingmirror. Choose Panel → Panel On → Automatic in the menu bar to put the panel on the Edge. In Setup , find Touch , choose Allow… , enable Wingmirror in Input Monitoring , then choose Reopen Wingmirror . Try Send Test and tap an answer with one finger. Touch works in landscape with one finger. If the pointer moves instead, see Troubleshooting ."
+  "text": "Corsair Xeneon Edge Wingmirror was designed around this 14.5-inch touchscreen from Corsair . Review requests by touch without switching windows. The Edge also supports brightness, blanking and sleep controls. You can use your usual screen with a mouse or trackpad instead. Place the Edge horizontally below or beside your monitor. Connect it to a USB-C port that supports video and power. If you use HDMI for video, also connect USB-C for power and touch. Open Wingmirror. Choose Panel → Panel On → Automatic in the menu bar to put the panel on the Edge. In Setup , find Touch , choose Allow… , enable Wingmirror in Input Monitoring , then choose Reopen Wingmirror . Try Send Test and tap an answer with one finger. Touch works in landscape with one finger. If the pointer moves instead, see Troubleshooting ."
  },
  {
   "guide": "Install and set up",
@@ -868,6 +868,12 @@
   "title": "Try the v1.1 preview",
   "href": "/docs/roadmap/#try-the-v11-preview",
   "text": "Try the v1.1 preview Quit the stable app before opening the v1.1 preview . The two versions share settings. Approvals stay in the original apps. ChatGPT Dot and Grok Bot. We saved an instruction in Dot and the primary Grok Bot on one Mac. Each then reported one local task as Running and Done without a reminder. Updates depend on the assistant following the instruction and may need your approval. Wingmirror cannot monitor cloud chats. Grok Build. We saw a live terminal session appear as idle. We tested the other states in simulations. We still need to run a full task and close the session on a live account. Claude Duet. The preview includes an optional shortcut. We haven’t tested a handoff with a live account."
+ },
+ {
+  "guide": "Roadmap",
+  "title": "More touchscreens",
+  "href": "/docs/roadmap/#more-touchscreens",
+  "text": "More touchscreens We designed Wingmirror for the Corsair Xeneon Edge so you can tap a decision without switching windows or moving your pointer. We plan to support other touchscreens too. The Edge is the only display with native touch support today. We haven’t confirmed other models or release dates. On any display, you can use a mouse or trackpad."
  },
  {
   "guide": "Roadmap",

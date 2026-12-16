@@ -16,6 +16,10 @@ Quit the stable app before opening the [v1.1 preview](https://github.com/ecomlab
 - **Grok Build.** We saw a live terminal session appear as idle. We tested the other states in simulations. We still need to run a full task and close the session on a live account.
 - **Claude Duet.** The preview includes an optional shortcut. We haven’t tested a handoff with a live account.
 
+## More touchscreens
+
+We designed Wingmirror for the Corsair Xeneon Edge so you can tap a decision without switching windows or moving your pointer. We plan to support other touchscreens too. The Edge is the only display with native touch support today. We haven’t confirmed other models or release dates. On any display, you can use a mouse or trackpad.
+
 ## Ideas for later
 
 You can already [schedule sleep for the Edge](manual.md#sleeping-on-a-schedule-or-after-idle-time) by editing a file. We’re exploring a menu for those settings, a store picker for Shopify widgets and more [coding agent connections](integrations.md). These ideas have no release date yet.

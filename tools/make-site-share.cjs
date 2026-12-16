@@ -26,9 +26,9 @@ async function render() {
       document.body.replaceChildren(logo, photo);
       const title = document.createElement('h1');
       title.className = 'doto';
-      title.innerHTML = 'One window for<br><span class="c-agents">Claude Code<br>and Codex</span>';
+      title.innerHTML = 'See the change.<br><span class="c-agents">Tap to approve.</span>';
       const sub = document.createElement('p');
-      sub.textContent = 'Review requests on your Mac. No extra screen needed.';
+      sub.textContent = 'Review Claude Code and Codex requests without switching windows on your Mac.';
       document.body.append(title, sub);
     });
     await page.addStyleTag({content: `
@@ -36,7 +36,7 @@ async function render() {
         grid-template-columns: 450px 1fr; grid-template-rows: 104px auto 124px;
         align-items: center; background-size: 26px 26px; }
       body > img { width: 248px; height: auto; }
-      body > h1 { font-size: 50px; line-height: 1.07; }
+      body > h1 { font-size: 48px; line-height: 1.1; }
       body > p { color: var(--soft); font: 400 25px/1.42 var(--text); max-width: 395px; }
       .edge-photo { grid-column: 2; grid-row: 1 / -1; }
       .edge-photo figcaption { font-size: 19px; margin-top: 16px; }
@@ -45,7 +45,7 @@ async function render() {
       await Promise.all(Array.from(document.images, image => image.decode()));
       await document.fonts.ready;
       const title = document.querySelector('h1');
-      if (title.offsetHeight > 172 || title.scrollWidth > title.clientWidth ||
+      if (title.offsetHeight > 110 || title.scrollWidth > title.clientWidth ||
           document.body.scrollHeight > 630) throw Error('Share card does not fit');
     });
     await page.screenshot({path: path.join(root, 'images/share.png')});
@@ -53,20 +53,18 @@ async function render() {
     if (process.argv[2]) {
       await page.setViewportSize({width: 1440, height: 1440});
       await page.evaluate(() => {
-        const title = document.querySelector('h1');
-        title.innerHTML = 'Claude Code and Codex<br><span class="c-agents">in one Mac window</span>';
-        document.querySelector('p').textContent = 'wingmirror.app';
+        document.querySelector('p').textContent = 'Claude Code + Codex on Mac';
         const caption = document.querySelector('figcaption');
-        caption.textContent = 'Desk mockup · The Corsair Xeneon Edge is optional';
+        caption.innerHTML = 'Desk mockup · Optional Corsair Xeneon Edge <span>wingmirror.app</span>';
       });
       await page.addStyleTag({content: `
         body { height: 1440px; padding: 48px 60px; grid-template-columns: 1fr auto;
           grid-template-rows: 86px 296px auto; background-size: 32px 32px; }
         body > img { width: 358px; }
-        body > p { grid-area: 1 / 2; font: 400 33px/1 var(--mono); }
-        body > h1 { grid-area: 2 / 1 / 3 / -1; font-size: 94px; line-height: 1.1; }
+        body > p { grid-area: 1 / 2; max-width: none; font: 400 33px/1 var(--mono); }
+        body > h1 { grid-area: 2 / 1 / 3 / -1; font-size: 105px; line-height: 1; }
         .edge-photo { grid-area: 3 / 1 / 4 / -1; width: 1320px; }
-        .edge-photo figcaption { font-size: 36px; line-height: 1.3; margin-top: 34px; }
+        .edge-photo figcaption { font-size: 34px; line-height: 1.3; margin-top: 34px; }
       `});
       await page.evaluate(async () => {
         await document.fonts.ready;
