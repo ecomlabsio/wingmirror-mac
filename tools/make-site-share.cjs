@@ -58,17 +58,19 @@ async function render() {
         caption.innerHTML = 'Desk mockup · Optional Corsair Xeneon Edge <span>wingmirror.app</span>';
       });
       await page.addStyleTag({content: `
-        body { height: 1440px; padding: 48px 60px; grid-template-columns: 1fr auto;
+        body { height: 1440px; padding: 48px 60px; grid-template-columns: 660px 628px;
           grid-template-rows: 86px 296px auto; background-size: 32px 32px; }
         body > img { width: 358px; }
-        body > p { grid-area: 1 / 2; max-width: none; font: 400 33px/1 var(--mono); }
+        body > p { grid-area: 1 / 2; justify-self: end; white-space: nowrap; max-width: none; font: 400 33px/1 var(--mono); }
         body > h1 { grid-area: 2 / 1 / 3 / -1; font-size: 105px; line-height: 1; }
         .edge-photo { grid-area: 3 / 1 / 4 / -1; width: 1320px; }
         .edge-photo figcaption { font-size: 34px; line-height: 1.3; margin-top: 34px; }
       `});
       await page.evaluate(async () => {
         await document.fonts.ready;
-        if (document.querySelector('h1').offsetHeight > 215 ||
+        if (document.querySelector('p').offsetHeight > 34 ||
+            document.querySelector('p').getBoundingClientRect().right > 1381 ||
+            document.querySelector('h1').offsetHeight > 215 ||
             document.querySelector('figcaption').offsetHeight > 48 ||
             document.body.scrollHeight > 1440) throw Error('Square card does not fit');
       });
