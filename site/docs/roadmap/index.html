@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap · Wingmirror docs</title>
-<meta name="description" content="Work in progress, ideas for future releases and checks that still need hardware.">
+<meta name="description" content="What’s coming next, what you can try in the v1.1 preview and ideas for later.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/docs/roadmap/">
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://wingmirror.app/docs/roadmap/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Roadmap · Wingmirror docs">
-<meta property="og:description" content="Work in progress, ideas for future releases and checks that still need hardware.">
+<meta property="og:description" content="What’s coming next, what you can try in the v1.1 preview and ideas for later.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -92,23 +92,11 @@
 <li><a href="/docs/integrations/">Connecting coding agents</a></li>
 <li><a href="/docs/roadmap/" aria-current="page">Roadmap</a>
 <ul>
-<li><a href="#next-after-v101">Next after v1.0.1</a>
+<li><a href="#up-next">Up next</a>
 </li>
-<li><a href="#v11-integration-work">v1.1 integration work</a>
+<li><a href="#try-the-v11-preview">Try the v1.1 preview</a>
 </li>
-<li><a href="#more-coding-agents">More coding agents</a>
-</li>
-<li><a href="#release">Release</a>
-</li>
-<li><a href="#the-panel">The panel</a>
-</li>
-<li><a href="#shopify">Shopify</a>
-</li>
-<li><a href="#other-agents-figures">Other agents' figures</a>
-</li>
-<li><a href="#to-check-on-the-edge">To check on the Edge</a>
-</li>
-<li><a href="#smaller-things">Smaller things</a>
+<li><a href="#ideas-for-later">Ideas for later</a>
 </li>
 </ul>
 </li>
@@ -166,23 +154,11 @@
 <li><a href="/docs/integrations/">Connecting coding agents</a></li>
 <li><a href="/docs/roadmap/" aria-current="page">Roadmap</a>
 <ul>
-<li><a href="#next-after-v101">Next after v1.0.1</a>
+<li><a href="#up-next">Up next</a>
 </li>
-<li><a href="#v11-integration-work">v1.1 integration work</a>
+<li><a href="#try-the-v11-preview">Try the v1.1 preview</a>
 </li>
-<li><a href="#more-coding-agents">More coding agents</a>
-</li>
-<li><a href="#release">Release</a>
-</li>
-<li><a href="#the-panel">The panel</a>
-</li>
-<li><a href="#shopify">Shopify</a>
-</li>
-<li><a href="#other-agents-figures">Other agents' figures</a>
-</li>
-<li><a href="#to-check-on-the-edge">To check on the Edge</a>
-</li>
-<li><a href="#smaller-things">Smaller things</a>
+<li><a href="#ideas-for-later">Ideas for later</a>
 </li>
 </ul>
 </li>
@@ -193,77 +169,23 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Guides</p>
 <article class="doc">
 <h1 id="top">Roadmap</h1>
-<p>You can <a href="/docs/install/#from-source">build Wingmirror from source</a> today. This roadmap lists possible improvements and checks that still need real hardware or agent sessions. See <a href="/docs/status/">Status and known limits</a> for what has been tested.</p>
-<h2 id="next-after-v101">Next after v1.0.1</h2>
-<ol>
-<li><strong>Offer a Mac download.</strong> Sign with Developer ID, notarise with Apple and verify first launch, updates and removal on a clean Mac.</li>
-<li><strong>Keep reviews open.</strong> Restore the review and reading position when returning to the Agents page. Close it if the request has already been answered or expired.</li>
-<li><strong>Verify Copilot and Cursor.</strong> Compare panel events with real sessions and turn anonymised examples into repeatable tests.</li>
-</ol>
-<p>The sections below cover longer-term ideas and the hardware checks still to run.</p>
-<h2 id="v11-integration-work">v1.1 integration work</h2>
-<p>Try the <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">separate v1.1 preview</a> if you want to help test these integrations. They have been exercised with sample events. We still need live tests with each provider. Quit the stable app before opening the preview.</p>
+<p>You can <a href="/docs/install/#from-source">build Wingmirror from source</a> today. See <a href="/docs/status/">known limits</a> for what works on the panel and what still needs testing.</p>
+<h2 id="up-next">Up next</h2>
 <ul>
-<li><strong>ChatGPT Dot</strong> can send short progress updates through a local skill on a connected Mac. Messages expire automatically after five or ten minutes. Decisions stay in ChatGPT.</li>
-<li><strong>Grok Build</strong> provides hooks for local terminal sessions. The preview follows running and idle states until the session ends. Grok keeps its permission prompts.</li>
-<li><strong>Grok Bot and Claude Duet</strong> run work in the cloud. The preview offers launch buttons and can display explicit reports from local tasks. Wingmirror cannot see their full activity feeds.</li>
+<li><strong>Download Wingmirror for Mac.</strong> Install the app without building it yourself. We’ll offer a download once we’ve checked installation and first launch on a fresh Mac.</li>
+<li><strong>Keep your place in a review.</strong> Switch pages and return to the same line. If you’ve already answered in the terminal, the review should close.</li>
+<li><strong>Check Copilot and Cursor with real projects.</strong> Compare the activity you see on the panel with what’s happening in each editor.</li>
 </ul>
-<h2 id="more-coding-agents">More coding agents</h2>
-<p>Claude Code, Codex, GitHub Copilot and Cursor have built-in connections. The <a href="/docs/integrations/">integration guide</a> covers three candidates for additional connections.</p>
+<h2 id="try-the-v11-preview">Try the v1.1 preview</h2>
+<p>The <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">separate preview</a> is ready for feedback. Quit the stable app before opening it.</p>
 <ul>
-<li><strong>Gemini CLI</strong> would need an installer that merges settings and a script that translates hook events into Wingmirror sessions and requests.</li>
-<li><strong>OpenCode</strong> would need a small plugin. Its plugin interface has recently changed.</li>
-<li><strong>Grok Build</strong> has a hook format similar to the existing integrations.</li>
+<li><strong>Grok Build</strong> shows when a local terminal session is working or idle.</li>
+<li><strong>ChatGPT Dot</strong> can send progress to Messages when a task runs the local skill on your Mac.</li>
+<li><strong>Grok Bot and Claude Duet</strong> have launch buttons. Local tasks can send individual updates. Cloud conversations stay outside Wingmirror.</li>
 </ul>
-<p>For now, the guide includes untested examples that use the <a href="/docs/other-agents/">local HTTP API</a>.</p>
-<p>The Copilot and Cursor connections still need testing with real sessions. The MCP server also needs testing with a real client.</p>
-<h2 id="release">Release</h2>
-<ul>
-<li><strong>Packaging.</strong> The <a href="/docs/building/#making-a-release">packaging script</a> builds a disk image for the distribution checks.</li>
-<li><strong>Updates.</strong> The app checks GitHub for published releases. Source users can <a href="/docs/files/#updating">update from their checkout</a>. Installing a future release directly from the app is a possible later improvement.</li>
-</ul>
-<h2 id="the-panel">The panel</h2>
-<ul>
-<li><strong>Keeping a page's widgets when the page is left.</strong> A page's widgets are taken down when the page is left and made again when it is shown, which closes an open reader or an opened session. A widget is told when it is covered and when it is shown again (<code>wm.onSeen</code>), so a frame could be kept alive across pages and rest while another page is on show.</li>
-<li><strong>Taking a new layout in place.</strong> A layout changed from outside the panel (Import Layout…, or a logo chosen from the menu) is taken by loading the page again. Taking it in place would keep whatever is open.</li>
-<li><strong>More of a long list in the Approvals and Messages widgets.</strong> Approvals shows the oldest requests that fit and their number, with no way to the rest but answering; a tall Messages widget leaves room under its three cards.</li>
-<li><strong>A label too long for a small action button</strong> is still broken across two lines once it is at 22 px.</li>
-<li><strong>A control for sleeping on a schedule or after idle time.</strong> The two rules exist and are set by editing <code>display-rules.json</code>; nothing in the menu or on the panel sets them.</li>
-<li><strong>More than one finger.</strong> The Edge's touch controller stays in single-touch mode on macOS, so there are no gestures; rotation and calibration were left out with it.</li>
-</ul>
-<h2 id="shopify">Shopify</h2>
-<ul>
-<li><strong>Connecting any store with one click.</strong> A store is connected with an Admin API access token or with the client ID and secret of an app of your own.</li>
-<li><strong>The client ID and secret route against a real app</strong>, and a store whose timezone is hours from UTC: both are built and neither has been seen.</li>
-<li><strong>Choosing the store in the widget's settings.</strong> With several stores a widget changes between them by a tap on the store's name.</li>
-</ul>
-<h2 id="other-agents-figures">Other agents' figures</h2>
-<ul>
-<li><strong>Codex's context and token totals.</strong> Nothing its hooks send carries either; its token totals are not read from its own files.</li>
-<li><strong>The Git widget for sessions other than Claude Code's.</strong> It follows the folders Claude Code sessions work in.</li>
-</ul>
-<h2 id="to-check-on-the-edge">To check on the Edge</h2>
-<p>Built and checked off screen, with made-up sessions; none has been watched on the panel with a finger:</p>
-<ul>
-<li>The Agents widget's empty space: how it looks on the glass, and what it costs the Mac there.</li>
-<li>That the picture in that space rests under the ambient page, the blanked panel, the lock and the settings area in the app's own web view. It was counted in a browser; a panel drawn off screen is a hidden page, where nothing moves to be counted.</li>
-<li>The time left on a request and the bar that drains, the decision lines, Hide card's Undo and the bar's hidden count.</li>
-<li>The Figures widget against a real fortnight, and its settings by touch.</li>
-<li>Arranging the ambient page from the settings area, and the page coming by itself.</li>
-<li>The cover for when the app is not answering, and the bar going grey.</li>
-<li>Setup's test question, tapped on the panel.</li>
-<li>The dot beside the menu bar mark and each question the menu asks before it acts, by clicking them.</li>
-<li>The settings area by finger: Layout, Widgets, Look, Display and Pages, the keyboard, and how its panels slide.</li>
-<li>Whatever moves: the opening, the effects when a request is answered, the ways an agent needing you is said, Guildhall's glow and embers.</li>
-<li>An ambient page that was asked for staying up while sessions work.</li>
-<li>The Shopify widget by finger, and a store connected through the menu and its window.</li>
-<li>Cards coming back after a restart with real sessions, and a session from the Claude desktop app keeping its card between turns.</li>
-</ul>
-<p>To check by hand on a Mac, with or without an Edge: the panel on another display chosen under Panel On, the question asked before the main display is covered, the window resized and found again where it was left, and a chosen display unplugged.</p>
-<h2 id="smaller-things">Smaller things</h2>
-<ul>
-<li>Capturing real hook payloads from each connected agent as test fixtures, in place of ones written from documentation. Codex's finished-tool event in particular: if it says how long the tool ran, as Claude Code's does, an answer given at the keyboard can be timed to when it was given.</li>
-</ul>
+<p>We’ve tested sample events. We still need to check these connections with live accounts. Approvals stay in the original apps.</p>
+<h2 id="ideas-for-later">Ideas for later</h2>
+<p>We’re exploring a sleep timer, a store picker for Shopify widgets and more <a href="/docs/integrations/">coding agent connections</a>. These ideas have no release date yet.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">
 <a class="prev" href="/docs/integrations/" rel="prev"><span class="label">Previous</span>Connecting coding agents</a>
