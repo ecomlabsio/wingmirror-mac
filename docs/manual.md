@@ -156,7 +156,15 @@ While the Mac is locked the panel shows a black cover and takes no touches.
 - **Display** — use a window or fill a display of your choice.
 - **Agent** — Claude Code, Codex, GitHub Copilot, Cursor or a local agent that can send an HTTP request. You can run **Send Test** before connecting one.
 
-Touch, brightness, blanking and display sleep require a Corsair Xeneon Edge. USB-C can carry video, power and touch on one cable if the port supports video. With HDMI video, also connect USB-C for power and touch. See [Without an Edge](#without-an-edge) for mouse controls and display options.
+### Corsair Xeneon Edge
+
+This [14.5-inch touchscreen from Corsair](https://www.corsair.com/uk/en/p/monitors/cc-9011306-ww/xeneon-edge) is optional. You can use [your usual screen](#without-an-edge) with a mouse or trackpad. The Edge adds touch, brightness, blanking and sleep controls.
+
+1. Place the Edge horizontally below or beside your monitor. Connect it to a USB-C port that supports video and power. If you use HDMI for video, also connect USB-C for power and touch.
+2. Open Wingmirror. Choose **Panel → Panel On → Automatic** in the menu bar to put the panel on the Edge.
+3. In **Setup**, find **Touch**, choose **Allow…**, enable Wingmirror in **Input Monitoring**, then choose **Reopen Wingmirror**. Try **Send Test** and tap an answer with one finger.
+
+Touch works in landscape with one finger. If the pointer moves instead, see [Troubleshooting](#troubleshooting).
 
 ### Without an Edge
 
