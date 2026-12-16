@@ -57,6 +57,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -131,6 +133,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -202,18 +206,17 @@
 </ol>
 <p>The sections below cover longer-term ideas and the hardware checks still to run.</p>
 <h2 id="v11-integration-work">v1.1 integration work</h2>
-<p>We are testing two ways to see more work on the panel. These features are in development and are not included in the stable release.</p>
+<p>The <a href="/docs/assistant-progress/">assistant updates</a> and <a href="/docs/grok-build/">Grok Build</a> previews are ready for local testing. The stable release is separate.</p>
 <ul>
-<li><strong>ChatGPT Dot</strong> could send short progress updates through a local skill on a connected Mac. A message would show when it was updated and expire if the task goes quiet. Decisions stay in ChatGPT.</li>
-<li><strong>Grok Build</strong> provides hooks for local terminal sessions. We plan to use them for running and idle states first. Grok keeps its permission prompts.</li>
-<li><strong>Grok Bot and Claude Duet</strong> run work in the cloud. We are exploring buttons that open the original app and ways to follow work handed to a local coding session. Wingmirror cannot see their full activity feeds.</li>
+<li><strong>ChatGPT Dot</strong> can send short progress updates through a local skill on a connected Mac. A message would show when it was updated and expire if the task goes quiet. Decisions stay in ChatGPT.</li>
+<li><strong>Grok Build</strong> provides hooks for local terminal sessions. The preview shows running and idle states. Grok keeps its permission prompts.</li>
+<li><strong>Grok Bot and Claude Duet</strong> run work in the cloud. The preview can open the original app or website and display explicit reports sent from this Mac. Wingmirror cannot see their full activity feeds.</li>
 </ul>
 <h2 id="more-coding-agents">More coding agents</h2>
-<p>Claude Code, Codex, GitHub Copilot and Cursor have built-in connections. The <a href="/docs/integrations/">integration guide</a> covers three candidates for additional connections.</p>
+<p>Claude Code, Codex, GitHub Copilot and Cursor have built-in connections. The <a href="/docs/integrations/">integration guide</a> covers two more candidates for additional connections.</p>
 <ul>
 <li><strong>Gemini CLI</strong> would need an installer that merges settings and a script that translates hook events into Wingmirror sessions and requests.</li>
 <li><strong>OpenCode</strong> would need a small plugin. Its plugin interface has recently changed.</li>
-<li><strong>Grok Build</strong> has a hook format similar to the existing integrations.</li>
 </ul>
 <p>For now, the guide includes untested examples that use the <a href="/docs/other-agents/">local HTTP API</a>.</p>
 <p>The Copilot and Cursor connections still need testing with real sessions. The MCP server also needs testing with a real client.</p>

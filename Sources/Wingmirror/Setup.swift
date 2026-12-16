@@ -28,6 +28,8 @@ final class SetupModel: ObservableObject {
     @Published var cursorConnected = false
     /// The same, for Cursor.
     @Published var cursorAsks = false
+    @Published var grokPresent = false
+    @Published var grokConnected = false
     /// Input Monitoring has been allowed for this app.
     @Published var touchAllowed = false
     /// The touch controller is actually in the app's hands.
@@ -46,6 +48,7 @@ final class SetupModel: ObservableObject {
     var connectCodex: () -> Void = {}
     var connectCopilot: () -> Void = {}
     var connectCursor: () -> Void = {}
+    var connectGrok: () -> Void = {}
     var allowTouch: () -> Void = {}
     var showDemo: () -> Void = {}
     var tryIt: () -> Void = {}
@@ -55,6 +58,8 @@ final class SetupModel: ObservableObject {
 }
 
 enum SetupAgentRow {
+    static let grokChanges = "Adds a status hook file and a helper to ~/.grok/hooks. The terminal reports session ID, workspace and progress to this Mac. Approvals stay in Grok Build."
+    static let grokRestart = "Start a new Grok Build terminal session and check /hooks."
     static let codexChanges = "Adds hooks to ~/.codex/hooks.json and updates notify in ~/.codex/config.toml if present. Existing files are backed up first."
     static let codexTrust = "Review and trust the hooks in Codex under Settings → Hooks or run /hooks in the terminal."
 
@@ -406,6 +411,12 @@ struct SetupView: View {
                     agent("cursor", "Cursor", installed: model.cursorConnected, connect: model.connectCursor,
                           instructions: "Adds hooks to ~/.cursor/hooks.json beside any already there, with a copy of the file kept first. Disconnect in the menu takes them out again.",
                           detail: RiskyAsking.cursor(asks: model.cursorAsks))
+                }
+                if model.grokPresent {
+                    divider
+                    agent("grok-build", "Grok Build (preview)", installed: model.grokConnected, connect: model.connectGrok,
+                          instructions: SetupAgentRow.grokChanges, waiting: SetupAgentRow.grokRestart,
+                          detail: "Terminal sessions only. Approvals stay in Grok Build.")
                 }
             }
             group {

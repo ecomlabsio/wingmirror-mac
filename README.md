@@ -1,4 +1,4 @@
-# Wingmirror
+# Wingmirror · v1.1 preview
 
 See which Claude Code or Codex session needs you. Read a proposed change, answer a question or approve a command from a single panel on your Mac.
 
@@ -8,15 +8,23 @@ See which Claude Code or Codex session needs you. Read a proposed change, answer
 
 Use a window on any display, or tap the panel on a Corsair Xeneon Edge. A second screen is optional. The app is free and runs locally on Apple silicon Macs with macOS 14 or later.
 
+## Try the integrations
+
+This branch is for testing. [Use the stable release](https://github.com/ecomlabsio/wingmirror-mac) for everyday work. The following features have passed local simulations and still need trials with real provider accounts.
+
+- [ChatGPT Dot](docs/assistant-progress.md) can send a progress message from a connected Mac. Try **Assistant Updates… → Send Sample** before installing the optional skill.
+- [Grok Build](docs/grok-build.md) can report local terminal activity through status hooks. Permission prompts stay in Grok.
+- [Grok Bot and Claude Duet](docs/assistant-progress.md#grok-bot-and-claude-duet) have optional launch buttons and explicit local reports. Wingmirror cannot see their cloud sessions.
+
 ## Quick start
 
-Install a current Xcode or its matching Command Line Tools with the macOS SDK. For a first install, run these commands in Terminal from your projects folder.
+Install a current Xcode or its matching Command Line Tools with the macOS SDK. Quit the running copy of Wingmirror first. This installs the preview inside its own checkout. Both builds share preferences, agent settings and the live port. Run only one at a time.
 
 ```sh
-git clone https://github.com/ecomlabsio/wingmirror-mac.git &&
-cd wingmirror-mac &&
-tools/make-app.sh &&
-open "$HOME/Applications/Wingmirror.app"
+git clone --branch preview/v1.1 https://github.com/ecomlabsio/wingmirror-mac.git wingmirror-preview &&
+cd wingmirror-preview &&
+tools/make-app.sh "$PWD/dist" &&
+open "$PWD/dist/Wingmirror.app"
 ```
 
 1. Open the dotted **w** in the menu bar. Choose **Show Demo** to try a review with sample data. No account, agent or store is needed.

@@ -74,6 +74,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -144,6 +146,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -252,6 +256,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <tr><td><strong>Codex</strong></td><td>Shown only if the folder <code>~/.codex</code> exists. Connect backs up and adds hooks to <code>~/.codex/hooks.json</code>. If <code>~/.codex/config.toml</code> exists it also backs up that file and updates <code>notify</code>. Review and trust the hooks in Codex.</td><td><strong>Connect</strong></td></tr>
 <tr><td><strong>GitHub Copilot</strong></td><td>Shown only if the folder <code>~/.copilot</code> exists. That Connect writes one file of its own, <code>~/.copilot/hooks/wingmirror.json</code>, and changes nothing else. Once connected, where its requests are answered: in Copilot, or, with <strong>Ask on the Panel Before Risky Commands</strong> ticked in the menu, on the panel for a command that looks risky.</td><td><strong>Connect</strong></td></tr>
 <tr><td><strong>Cursor</strong></td><td>Shown only if the folder <code>~/.cursor</code> exists. That Connect adds hooks to <code>~/.cursor/hooks.json</code> beside any already there, with a copy of the file kept first. Once connected, where its requests are answered: in Cursor, or, with <strong>Ask on the Panel Before Risky Commands</strong> ticked in the menu, on the panel first for a shell command that looks risky, where Deny refuses it and Approve leaves it to Cursor's own settings.</td><td><strong>Connect</strong></td></tr>
+<tr><td><strong>Grok Build (preview)</strong></td><td>Shown when local Grok Build is detected. Installs status hooks only. See <a href="/docs/grok-build/">Grok Build</a>.</td><td><strong>Connect</strong></td></tr>
 <tr><td><strong>Touch</strong></td><td>If touch is paused, Setup explains how to show the panel on the Edge, turn touch back on or check the USB connection. When ready, macOS asks for Input Monitoring before an app may read a touchscreen. Once allowed: "Input Monitoring is allowed, but macOS applies it when the app next opens." Once working: "On."</td><td><strong>Allow…</strong>, then <strong>Reopen Wingmirror</strong></td></tr>
 <tr><td><strong>Try it</strong></td><td>That it sends one made-up question to the panel, marked as a test. Then "Waiting for a tap on the panel…", and once tapped, "Answered on the panel" with the answer; or that nobody tapped within a minute and the question has gone.</td><td><strong>Send Test</strong>, then <strong>Send Again</strong></td></tr>
 <tr><td><strong>Open at login</strong></td><td>Shown when running from the app bundle.</td><td><strong>Turn On</strong> or <strong>Turn Off</strong></td></tr>

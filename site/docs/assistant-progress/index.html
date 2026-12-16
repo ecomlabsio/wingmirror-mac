@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant updates · Preview · Wingmirror docs</title>
+<meta name="description" content="Try the local progress skill for ChatGPT Dot. Add buttons for ChatGPT, Grok Bot and Claude Duet.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/assistant-progress/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/assistant-progress/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Assistant updates · Preview · Wingmirror docs">
+<meta property="og:description" content="Try the local progress skill for ChatGPT Dot. Add buttons for ChatGPT, Grok Bot and Claude Duet.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror on macOS. One of five coding sessions is waiting for approval.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ build on Mac ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Assistant updates</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/" aria-current="page">Assistant updates</a>
+<ul>
+<li><a href="#try-a-card-first">Try a card first</a>
+</li>
+<li><a href="#chatgpt-dot">ChatGPT Dot</a>
+</li>
+<li><a href="#grok-bot-and-claude-duet">Grok Bot and Claude Duet</a>
+</li>
+<li><a href="#what-the-helper-sends">What the helper sends</a>
+</li>
+<li><a href="#turn-it-off">Turn it off</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/" aria-current="page">Assistant updates</a>
+<ul>
+<li><a href="#try-a-card-first">Try a card first</a>
+</li>
+<li><a href="#chatgpt-dot">ChatGPT Dot</a>
+</li>
+<li><a href="#grok-bot-and-claude-duet">Grok Bot and Claude Duet</a>
+</li>
+<li><a href="#what-the-helper-sends">What the helper sends</a>
+</li>
+<li><a href="#turn-it-off">Turn it off</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
+<article class="doc">
+<h1 id="top">Assistant updates · Preview</h1>
+<p>Use <strong>Messages</strong> for short updates and <strong>Action Grid</strong> to open the original app. You choose both in Wingmirror’s <strong>Assistant Updates…</strong> menu. An update says what a task reported at that moment. It can go out of date. Check the original app for the current state, sign-in requests and approvals.</p>
+<h2 id="try-a-card-first">Try a card first</h2>
+<ol>
+<li>On a regular panel page with room, choose <strong>Edit → Widgets → Messages</strong>. Add the widget and choose <strong>Done</strong>. Leave this page visible.</li>
+<li>From the Wingmirror menu on the Mac, open <strong>Assistant Updates… → Send Sample</strong>. Look for a <strong>Sample update</strong> card at 50%. It disappears after 30 seconds.</li>
+</ol>
+<p>This checks the bundled helper and the local panel. It works without a provider account. Exit Demo first.</p>
+<h2 id="chatgpt-dot">ChatGPT Dot</h2>
+<ol>
+<li>Choose <strong>Install Local Skill</strong>. The app copies the skill and its helper to <code>~/.agents/skills/wingmirror-progress/</code>. Other local tools that read this folder can also discover the skill.</li>
+<li>In ChatGPT on this Mac, open your dot’s profile → <strong>Computers</strong>. If you want your dot to access this Mac, review <strong>Allow access</strong>. This grants broader access to files and work on your computer. You can skip this and use the launch buttons alone. <a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot">Dot’s local access guide</a> explains the scope.</li>
+<li>With Wingmirror and ChatGPT open, start a new local task. Try asking “Use wingmirror-progress on my Mac to send a Dot update called check-42 at 50%.” Ask for another update using the same label when the task finishes.</li>
+</ol>
+<p>If the skill is missing, check that the task is on the connected Mac and that local skills are available to your account. Restart ChatGPT if needed. The <a href="https://learn.chatgpt.com/docs/build-skills">local skills folder</a> is separate from cloud execution. <a href="https://learn.chatgpt.com/docs/hooks#hooks-with-cloud-orchestration">Cloud tasks skip local hooks</a>, so Wingmirror cannot automatically follow Dot’s Activity feed.</p>
+<h2 id="grok-bot-and-claude-duet">Grok Bot and Claude Duet</h2>
+<p>In <strong>Assistant Updates…</strong>, turn on the shortcuts you want. Add <strong>Action Grid</strong> from <strong>Edit → Widgets</strong> to see them. Buttons open the Mac apps in Applications. If Claude Duet is missing, its button opens <a href="https://claude.ai/duet">the web app</a>. No prompt is submitted. Your own buttons take priority on duplicate IDs and count first towards the 48-button limit. The switches leave <code>actions.json</code> untouched.</p>
+<p>If you installed the skill above, an authorised local task can also run its helper. Try either command yourself in Terminal for a local test.</p>
+<pre tabindex="0"><code class="language-sh">/bin/sh "$HOME/.agents/skills/wingmirror-progress/scripts/progress.sh" grok-bot check-42 working 50
+/bin/sh "$HOME/.agents/skills/wingmirror-progress/scripts/progress.sh" duet check-42 done</code></pre>
+<ul>
+<li><strong>Grok Bot</strong> can request a <a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy">local command</a>. Review individual requests. Its <a href="https://docs.grok.com/grok-bot/mcp">MCP commands</a> run on a separate cloud computer. Grok Build has its own terminal integration.</li>
+<li><strong>Duet</strong> can <a href="https://support.claude.com/en/articles/17631495-get-started-with-claude-duet">message a local Claude Code session</a> on eligible accounts. Ask that session to run the helper locally when appropriate. Ordinary Claude Code hooks still report as Claude Code. Duet's cloud conversations remain outside the panel.</li>
+</ul>
+<h2 id="what-the-helper-sends">What the helper sends</h2>
+<p>Each provider and job label identifies one card. Use a different label for each task. Keep it to 1–32 lowercase letters, digits and hyphens, starting with a letter or digit. Use a neutral name rather than a client name or secret.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">State</th><th scope="col">Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>working</code></td><td>Optional whole percentage from 1 to 99. Expires after 10 minutes.</td></tr>
+<tr><td><code>needs-input</code></td><td>Reminds you to check the app. Expires after 10 minutes.</td></tr>
+<tr><td><code>done</code> or <code>stopped</code></td><td>Completed or halted. Expires after 5 minutes.</td></tr>
+<tr><td><code>clear</code></td><td>Removes that provider’s card for this label.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The helper posts only to the Mac’s loopback address. It uses fixed text and sends no transcript, path or credentials. These are self-reported messages. Local programs can also post messages. The helper cannot make a permission decision.</p>
+<p>This preview was tested with synthetic messages. Live Dot discovery, Grok Bot execution and Duet handoffs still need verification on the corresponding accounts.</p>
+<h2 id="turn-it-off">Turn it off</h2>
+<p>Turn off any shortcuts, then choose <strong>Remove Skill…</strong> to move the unmodified skill folder to the Trash. The app leaves changed folders and symbolic links alone. Use <strong>Show Files</strong> to inspect them. If you granted Dot computer access, revoke it separately in ChatGPT. Removing a widget only hides it.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/grok-build/" rel="prev"><span class="label">Previous</span>Grok Build preview</a>
+<a class="next" href="/docs/other-agents/" rel="next"><span class="label">Next</span>Other agents</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

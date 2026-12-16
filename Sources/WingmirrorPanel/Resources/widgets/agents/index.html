@@ -658,7 +658,7 @@
   }
   /* places:end */
 
-  const AGENTS = { claude: "claude code", codex: "codex cli", copilot: "github copilot", cursor: "cursor" };
+  const AGENTS = { claude: "claude code", codex: "codex cli", copilot: "github copilot", cursor: "cursor", "grok-build": "grok build" };
   // A theme may have a turn of phrase of its own for states and labels. This is the whole of it
   // for this widget: the plain words on the left, the theme's on the right. Tool names, commands,
   // projects, models and figures are never reworded, and neither are Approve, Deny or Advisory.
@@ -733,7 +733,7 @@
   // An agent's mark is two letters and a colour of its own. The agents with adapters have theirs
   // set; any other name gets its first two letters and a colour worked out from the name, so it
   // is the same every time.
-  const MARKS = { claude: ["CC", "#E0895F"], codex: ["CX", "#6FA8FF"], copilot: ["CP", "#B58CF2"], cursor: ["CU", "#5FC9A8"] };
+  const MARKS = { claude: ["CC", "#E0895F"], codex: ["CX", "#6FA8FF"], copilot: ["CP", "#B58CF2"], cursor: ["CU", "#5FC9A8"], "grok-build": ["GB", "#BDD3EB"] };
   function markOf(agent) {
     if (MARKS[agent]) return MARKS[agent];
     const name = String(agent || "");

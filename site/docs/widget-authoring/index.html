@@ -57,6 +57,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -131,6 +133,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -358,7 +362,7 @@ wm.subscribe("sessions", (sessions) =&gt; backdrop.update({ sessions }));</code>
 <tr><td><code>pages</code></td><td><code>{ pages: [{ id, name, widgets }], current }</code>. <code>widgets</code> is the ids of the widgets on that page, in the order they were placed, one for each time a widget is there; <code>current</code> is the place in the list of the page on show.</td></tr>
 <tr><td><code>status</code></td><td><code>{ online, offline_since }</code>: whether the panel can reach the app on the Mac, and, while it cannot, the time it stopped answering (otherwise null). While <code>online</code> is false every other topic holds what it last had, so a figure drawn from them is as old as <code>offline_since</code>.</td></tr>
 <tr><td><code>cards</code></td><td>Notes agents have put on the panel, newest first: <code>[{ id, agent, session_id, title, text, progress, created_at, updated_at, expires_at }]</code>.</td></tr>
-<tr><td><code>connections</code></td><td>What is known of each agent's connection: <code>{ claude, codex, copilot, cursor, other }</code>, each <code>{ installed, seen }</code>. <code>installed</code> is true when the agent's hooks are all in place, false when they are not, and null when that is not known (always for <code>other</code>, which is any agent that reports without an adapter of its own, and for every agent on a run that was not told). <code>seen</code> is true once anything has been heard from the agent since the app started, and stays true after its sessions have gone. Two separate facts: hooks in place with nothing seen may only mean no session has been opened yet.</td></tr>
+<tr><td><code>connections</code></td><td>What is known of each agent's connection: <code>{ claude, codex, copilot, cursor, grok-build, other }</code>, each <code>{ installed, seen }</code>. <code>installed</code> is true when the agent's hooks are all in place, false when they are not, and null when that is not known (always for <code>other</code>, which is any agent that reports without an adapter of its own, and for every agent on a run that was not told). <code>seen</code> is true once anything has been heard from the agent since the app started, and stays true after its sessions have gone. Two separate facts: hooks in place with nothing seen may only mean no session has been opened yet.</td></tr>
 <tr><td><code>hidden</code></td><td>The sessions whose cards the owner has hidden and that are still away, oldest first: <code>[{ id, agent, project }]</code>. Empty when none are.</td></tr>
 <tr><td><code>tally</code></td><td>The last fourteen days, counted: <code>{ days: [{ day, held, outcomes, panel, elsewhere, sessions }] }</code>, oldest first, ending with today, and with a record for a day on which nothing happened. <code>day</code> is the local day as <code>YYYY-MM-DD</code>. <code>held</code> is how many requests were held for the owner. <code>outcomes</code> is <code>{ approved, denied, answered, answered_elsewhere, lapsed }</code>, counts of how they ended: the first three on the panel, <code>answered_elsewhere</code> at the keyboard or by the agent moving on while the request was still held, <code>lapsed</code> when the hold ran out unanswered. They can add up to less than <code>held</code>: a request still open, or one that ended with its session, is in none. <code>panel</code> and <code>elsewhere</code> are each <code>{ count, total_seconds, median_seconds }</code>, the time from a request being held to its being answered on the panel or elsewhere; the median is null when there were none, and for <code>elsewhere</code> the time is until the app learned of the answer, less the time the tool ran where Claude Code reports it, so at most what it took. <code>sessions</code> is <code>{ total, by_agent }</code>, the different sessions heard from that day and the same by agent name. Sent again when any figure changes and when the day does.</td></tr>
 <tr><td><code>system</code></td><td>The Mac's own figures, every two seconds while a widget that lists the topic is on a page: <code>{ cpu, cores, load, memory: { used_gb, total_gb, pressure, level }, disk: { free_gb, total_gb }, battery: { percent, charging, on_battery } or null, thermal, uptime_s, history: { cpu, memory } }</code>. Null until the first reading.</td></tr>

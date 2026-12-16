@@ -123,7 +123,7 @@ public struct BusConfig {
     /// last heard from, which is every few seconds for a session with a heartbeat.
     public var sessionsRefreshSeconds: TimeInterval = 30
     /// The source version, also read by tools/make-app.sh via the executable's --version.
-    public static let defaultVersion = "1.0.1"
+    public static let defaultVersion = "1.1.0"
     public var version = BusConfig.defaultVersion
     /// Whether diagnostics are being recorded when the bus starts. `setDiagnostics` changes it.
     public var diagnostics = false
@@ -152,7 +152,7 @@ public struct BusConfig {
     /// middle of a turn, to tell one at work from one that went without saying so.
     public var sessionRunning: ((String?, [String: String]) -> Bool)?
     /// Says which agents have Wingmirror's hooks in place to reach this bus, by name: `claude`,
-    /// `codex`, `copilot`, `cursor`. The bus cannot look for itself, since the hooks live in the
+    /// `codex`, `copilot`, `cursor`, `grok-build`. The bus cannot look for itself, since the hooks live in the
     /// agents' own settings. An agent left out, and every agent when this is nil, is reported
     /// as not known. Asked when the bus is made and now and then after, never on the queue
     /// that answers requests.
@@ -275,7 +275,7 @@ public final class Bus: @unchecked Sendable {
     private var watchTimer: DispatchSourceTimer?
     /// The agents with an adapter of their own. Any other name is one that reports over the
     /// generic endpoint or the tools server, and counts as `other`.
-    static let namedAgents = ["claude", "codex", "copilot", "cursor"]
+    static let namedAgents = ["claude", "codex", "copilot", "cursor", "grok-build"]
     /// The name the app's setup window asks its test question under. Nothing else uses it.
     public static let setupAgent = "wingmirror-setup"
     /// Whether an agent's name is that of the setup window's own test and not an agent's. The
@@ -721,6 +721,8 @@ public final class Bus: @unchecked Sendable {
     /// contain a slash, so even an external id with slashes has only one interpretation.
     static func genericID(_ agent: String, _ external: String) -> String { "agent/\(agent)/\(external)" }
     static func isGenericID(_ id: String) -> Bool { id.hasPrefix("agent/") }
+    // Grok Build may share a workspace and source ID with another terminal integration.
+    private static func isReservedID(_ id: String) -> Bool { isGenericID(id) || id.hasPrefix("grok-build/") }
 
     private struct Session {
         let id: String
@@ -1008,7 +1010,7 @@ public final class Bus: @unchecked Sendable {
     /// It goes by the way the word came, not the name it came under: only an agent's own
     /// adapter counts for that agent, and whatever uses the endpoint open to any agent is
     /// `other`, even when it gives one of their names (the tools server takes its name from
-    /// the program that started it, which can be one of the four).
+    /// the program that started it, which can be one of the named agents).
     private func heard(_ agent: String) {
         heardFrom[Bus.namedAgents.contains(agent) && !byGenericRoute ? agent : "other"] = config.now()
     }
@@ -1886,7 +1888,7 @@ public final class Bus: @unchecked Sendable {
             only("POST") {
                 guard let body = object(request) else { return respond(.error(400, "invalid_json")) }
                 guard let id = body[key] as? String, !id.isEmpty else { return respond(.error(400, "missing_\(key)")) }
-                guard byGenericRoute || !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard byGenericRoute || !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 run(body, id)
             }
         }
@@ -1969,7 +1971,7 @@ public final class Bus: @unchecked Sendable {
             only("POST") {
                 guard let body = object(request) else { return respond(.error(400, "invalid_json")) }
                 guard let id = (body["session_id"] ?? body["sessionId"]) as? String, !id.isEmpty else { return respond(.error(400, "missing_session_id")) }
-                guard !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 speaker = "copilot"
                 defer { speaker = "claude" }
                 copilotSeen(body, id)
@@ -1983,7 +1985,7 @@ public final class Bus: @unchecked Sendable {
             only("POST") {
                 guard let body = object(request) else { return respond(.error(400, "invalid_json")) }
                 guard let id = (body["session_id"] ?? body["sessionId"]) as? String, !id.isEmpty else { return respond(.error(400, "missing_session_id")) }
-                guard !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 speaker = "copilot"
                 defer { speaker = "claude" }
                 copilotSeen(body, id)
@@ -1997,6 +1999,28 @@ public final class Bus: @unchecked Sendable {
                 }
                 respond(.empty(204))
             }
+        case "/hooks/grok/status":
+            hook("sessionId") { body, external in
+                let id = "grok-build/" + external
+                let state: String
+                switch body["hookEventName"] as? String {
+                case "SessionStart", "Stop", "StopFailure": state = "idle"
+                case "UserPromptSubmit", "PostToolUse", "PostToolUseFailure": state = "running"
+                case "SessionEnd":
+                    heard("grok-build")
+                    sessionEnd(id)
+                    return respond(.empty(204))
+                default: return respond(.error(400, "unknown_hook_event"))
+                }
+                // Read the hook's status fields only. There are no decisions, tool
+                // arguments or transcripts here. Normal quiet expiry covers lost ends.
+                let root = (body["workspaceRoot"] as? String).flatMap { $0.hasPrefix("/") ? $0 : nil }
+                var session = touch(id, agent: "grok-build", cwd: root, initial: state)
+                session.state = state
+                sessions[id] = session
+                changed()
+                respond(.empty(204))
+            }
         case "/hooks/cursor/session-start", "/hooks/cursor/session-end", "/hooks/cursor/prompt", "/hooks/cursor/stop",
              "/hooks/cursor/tool-start", "/hooks/cursor/tool-done", "/hooks/cursor/permission":
             // Cursor's hooks. It names a session `conversation_id` on every event; the editor
@@ -2006,7 +2030,7 @@ public final class Bus: @unchecked Sendable {
                 guard let id = [sent["conversation_id"], sent["session_id"]].compactMap({ $0 as? String }).first(where: { !$0.isEmpty }) else {
                     return respond(.error(400, "missing_conversation_id"))
                 }
-                guard !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 speaker = "cursor"
                 defer { speaker = "claude" }
                 let event = String(request.path.dropFirst("/hooks/cursor/".count))

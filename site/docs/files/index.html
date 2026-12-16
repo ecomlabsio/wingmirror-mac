@@ -57,6 +57,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -119,6 +121,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -228,10 +232,10 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <li><strong>Verify the update.</strong> Check the version at the bottom of the Wingmirror menu, run <strong>Send Test</strong> in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.</li>
 </ol>
 <p>An update preserves your layout, logo, actions, widgets and rules. The stronger widget fingerprint in this version invalidates earlier custom widget permissions. Review the files and grant only the actions you still want under <strong>Widget Permissions</strong>.</p>
-<p><strong>Check for Updates…</strong> looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. Open <strong>Release Notes</strong> in the menu for known issues and planned upgrades. Wingmirror never installs updates itself.</p>
+<p><strong>Check for Updates…</strong> looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. Open the release notes in the menu for known issues and planned upgrades. Wingmirror never installs updates itself.</p>
 <h2 id="removing-it">Removing it</h2>
 <ol>
-<li>Choose <strong>Disconnect Claude Code</strong>, <strong>Disconnect Codex</strong>, <strong>Disconnect GitHub Copilot</strong> and <strong>Disconnect Cursor</strong> in the menu, and disconnect each Shopify store under <strong>Shopify</strong>, which takes its secret out of the Keychain.</li>
+<li>If enabled, disconnect Grok Build in the menu. Open <strong>Assistant Updates…</strong>, turn off shortcuts and remove the local skill if installed. Then choose <strong>Disconnect Claude Code</strong>, <strong>Disconnect Codex</strong>, <strong>Disconnect GitHub Copilot</strong> and <strong>Disconnect Cursor</strong> in the menu, and disconnect each Shopify store under <strong>Shopify</strong>, which takes its secret out of the Keychain.</li>
 <li>If you added the MCP server to a client, remove the <code>wingmirror</code> server there.</li>
 <li>Untick <strong>Open at Login</strong>, then <strong>Quit Wingmirror</strong>.</li>
 <li>Delete the app.</li>

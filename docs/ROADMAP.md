@@ -12,19 +12,18 @@ The sections below cover longer-term ideas and the hardware checks still to run.
 
 ## v1.1 integration work
 
-We are testing two ways to see more work on the panel. These features are in development and are not included in the stable release.
+The [assistant updates](assistant-progress.md) and [Grok Build](grok-build.md) previews are ready for local testing. The stable release is separate.
 
-- **ChatGPT Dot** could send short progress updates through a local skill on a connected Mac. A message would show when it was updated and expire if the task goes quiet. Decisions stay in ChatGPT.
-- **Grok Build** provides hooks for local terminal sessions. We plan to use them for running and idle states first. Grok keeps its permission prompts.
-- **Grok Bot and Claude Duet** run work in the cloud. We are exploring buttons that open the original app and ways to follow work handed to a local coding session. Wingmirror cannot see their full activity feeds.
+- **ChatGPT Dot** can send short progress updates through a local skill on a connected Mac. A message would show when it was updated and expire if the task goes quiet. Decisions stay in ChatGPT.
+- **Grok Build** provides hooks for local terminal sessions. The preview shows running and idle states. Grok keeps its permission prompts.
+- **Grok Bot and Claude Duet** run work in the cloud. The preview can open the original app or website and display explicit reports sent from this Mac. Wingmirror cannot see their full activity feeds.
 
 ## More coding agents
 
-Claude Code, Codex, GitHub Copilot and Cursor have built-in connections. The [integration guide](integrations.md) covers three candidates for additional connections.
+Claude Code, Codex, GitHub Copilot and Cursor have built-in connections. The [integration guide](integrations.md) covers two more candidates for additional connections.
 
 - **Gemini CLI** would need an installer that merges settings and a script that translates hook events into Wingmirror sessions and requests.
 - **OpenCode** would need a small plugin. Its plugin interface has recently changed.
-- **Grok Build** has a hook format similar to the existing integrations.
 
 For now, the guide includes untested examples that use the [local HTTP API](manual.md#other-agents).
 

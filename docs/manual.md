@@ -10,10 +10,10 @@ Claude Code and Codex can send permission requests to the panel. GitHub Copilot 
 
 Use a window on any display with the mouse, or tap the panel on a Corsair Xeneon Edge. Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
 
-**v1.0.1 · 16 December 2026.** Build from source and choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open **Wingmirror v1.0.1 Release Notes** in the menu for current issues and planned upgrades.
+**v1.0.1 · 16 December 2026.** Build from source and choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open the release notes in the menu for current issues and planned upgrades.
 
 - **Known issues.** Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See [current limits](#status-and-known-limits).
-- **Up next.** A Mac installer, progress reports from Dot and local session tracking for Grok Build. See the [roadmap](ROADMAP.md).
+- **Up next.** Verify the Dot skill and Grok Build hooks with live tasks. Both are preview features. See the [roadmap](ROADMAP.md).
 
 ## Quick start
 
@@ -227,6 +227,7 @@ Each row has a circle that fills in when the step is done, and a button when the
 | **Codex** | Shown only if the folder `~/.codex` exists. Connect backs up and adds hooks to `~/.codex/hooks.json`. If `~/.codex/config.toml` exists it also backs up that file and updates `notify`. Review and trust the hooks in Codex. | **Connect** |
 | **GitHub Copilot** | Shown only if the folder `~/.copilot` exists. That Connect writes one file of its own, `~/.copilot/hooks/wingmirror.json`, and changes nothing else. Once connected, where its requests are answered: in Copilot, or, with **Ask on the Panel Before Risky Commands** ticked in the menu, on the panel for a command that looks risky. | **Connect** |
 | **Cursor** | Shown only if the folder `~/.cursor` exists. That Connect adds hooks to `~/.cursor/hooks.json` beside any already there, with a copy of the file kept first. Once connected, where its requests are answered: in Cursor, or, with **Ask on the Panel Before Risky Commands** ticked in the menu, on the panel first for a shell command that looks risky, where Deny refuses it and Approve leaves it to Cursor's own settings. | **Connect** |
+| **Grok Build (preview)** | Shown when local Grok Build is detected. Installs status hooks only. See [Grok Build](grok-build.md). | **Connect** |
 | **Touch** | If touch is paused, Setup explains how to show the panel on the Edge, turn touch back on or check the USB connection. When ready, macOS asks for Input Monitoring before an app may read a touchscreen. Once allowed: "Input Monitoring is allowed, but macOS applies it when the app next opens." Once working: "On." | **Allow…**, then **Reopen Wingmirror** |
 | **Try it** | That it sends one made-up question to the panel, marked as a test. Then "Waiting for a tap on the panel…", and once tapped, "Answered on the panel" with the answer; or that nobody tapped within a minute and the question has gone. | **Send Test**, then **Send Again** |
 | **Open at login** | Shown when running from the app bundle. | **Turn On** or **Turn Off** |
@@ -531,7 +532,9 @@ With the app not running, Cursor behaves as if nothing were installed.
 
 ## Other agents
 
-[docs/integrations.md](integrations.md) has worked examples for Gemini CLI, OpenCode and Grok Build, none of them tried against a real install.
+**v1.1 preview.** See [Grok Build](grok-build.md) for local terminal sessions. Open [Assistant updates](assistant-progress.md) for a sample message, the optional Dot skill and app shortcuts. Preview features keep all approvals in the original client.
+
+[docs/integrations.md](integrations.md) includes experimental examples for Gemini CLI and OpenCode.
 
 Anything that can make an HTTP request can put a session on the panel, ask for a decision, post a note or ask a question. None of this needs setting up in the app. The four addresses:
 
@@ -1230,11 +1233,11 @@ The script reopens the menu app if it was running at the destination. The final 
 
 An update preserves your layout, logo, actions, widgets and rules. The stronger widget fingerprint in this version invalidates earlier custom widget permissions. Review the files and grant only the actions you still want under **Widget Permissions**.
 
-**Check for Updates…** looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. Open **Release Notes** in the menu for known issues and planned upgrades. Wingmirror never installs updates itself.
+**Check for Updates…** looks for a newer release tag on GitHub. The same check runs at launch at most once a day. It ignores new commits and build numbers, so use the steps above to update from source. Open the release notes in the menu for known issues and planned upgrades. Wingmirror never installs updates itself.
 
 ### Removing it
 
-1. Choose **Disconnect Claude Code**, **Disconnect Codex**, **Disconnect GitHub Copilot** and **Disconnect Cursor** in the menu, and disconnect each Shopify store under **Shopify**, which takes its secret out of the Keychain.
+1. If enabled, disconnect Grok Build in the menu. Open **Assistant Updates…**, turn off shortcuts and remove the local skill if installed. Then choose **Disconnect Claude Code**, **Disconnect Codex**, **Disconnect GitHub Copilot** and **Disconnect Cursor** in the menu, and disconnect each Shopify store under **Shopify**, which takes its secret out of the Keychain.
 2. If you added the MCP server to a client, remove the `wingmirror` server there.
 3. Untick **Open at Login**, then **Quit Wingmirror**.
 4. Delete the app.

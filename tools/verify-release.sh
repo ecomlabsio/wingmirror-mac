@@ -45,6 +45,9 @@ check_resource() {
     exit 1
   fi
 }
+check_resource Hooks grok-build-hook.sh
+check_resource Hooks wingmirror-progress/SKILL.md
+check_resource Hooks wingmirror-progress/scripts/progress.sh
 check_resource Panel web/index.html
 check_resource Panel web/host.js
 check_resource Panel widgets/agents/index.html

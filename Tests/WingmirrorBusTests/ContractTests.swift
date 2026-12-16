@@ -1072,12 +1072,38 @@ final class ContractTests: XCTestCase {
 
     // MARK: which agents are connected
 
+    func testGrokStatusDoesNotActOnPermissionsOrShareAnotherAgentsID() async throws {
+        let route = "/hooks/grok/status"
+        let malformed = try await send("POST", route, ["sessionId": "test", "hookEventName": "PreToolUse"])
+        XCTAssertEqual(malformed.status, 400)
+        let missing = try await send("POST", route, ["hookEventName": "SessionStart"])
+        XCTAssertEqual(missing.status, 400)
+        let empty = try await state()
+        XCTAssertEqual((empty["sessions"] as? [Any])?.count, 0)
+        _ = try await send("POST", "/hooks/codex/session-start", ["session_id": "test", "hook_event_name": "SessionStart"])
+        _ = try await send("POST", "/hooks/agent/grok-build", ["session_id": "test", "state": "idle"])
+        let running = try await send("POST", route, ["sessionId": "test", "hookEventName": "UserPromptSubmit", "state": "waiting_permission", "toolInput": "private", "model": "untrusted"])
+        XCTAssertEqual(running.status, 204)
+        let native = try await session("grok-build/test")
+        XCTAssertEqual(native?["state"] as? String, "running")
+        XCTAssertNil(native?["model"] as? String)
+        let other = try await session("agent/grok-build/test")
+        XCTAssertEqual(other?["state"] as? String, "idle")
+        let pending = try await pendingActions()
+        XCTAssertTrue(pending.isEmpty)
+        let reserved = try await send("POST", "/hooks/cursor/session-end", ["conversation_id": "grok-build/test"])
+        XCTAssertEqual(reserved.status, 400)
+        _ = try await send("POST", route, ["sessionId": "test", "hookEventName": "SessionEnd"])
+        let after = try await state()["sessions"] as? [[String: Any]]
+        XCTAssertEqual(after?.compactMap { $0["id"] as? String }.sorted(), ["agent/grok-build/test", "test"])
+    }
+
     func testEachAgentIsSaidToBeSeenOnceItHasBeenHeardFrom() async throws {
         func connections() async throws -> [String: [String: Any]] { (try await state()["connections"] as? [String: [String: Any]]) ?? [:] }
         func seen() async throws -> [String] { try await connections().filter { $0.value["seen"] as? Bool == true }.keys.sorted() }
 
         let fresh = try await connections()
-        XCTAssertEqual(fresh.keys.sorted(), ["claude", "codex", "copilot", "cursor", "other"])
+        XCTAssertEqual(fresh.keys.sorted(), ["claude", "codex", "copilot", "cursor", "grok-build", "other"])
         for (agent, facts) in fresh {
             XCTAssertEqual(Set(facts.keys), ["installed", "seen"])
             XCTAssertTrue(facts["installed"] is NSNull, "\(agent): nobody has said whether its hooks are in place")
@@ -1133,7 +1159,7 @@ final class ContractTests: XCTestCase {
         func say(_ found: [String: Bool]) throws { answers.add("", [:], try JSONSerialization.data(withJSONObject: found)) }
         func installed() async throws -> [String: Any] { ((try await state()["connections"] as? [String: [String: Any]]) ?? [:]).mapValues { $0["installed"] as Any } }
 
-        try say(["claude": true, "codex": false, "other": true, "grok": true])
+        try say(["claude": true, "codex": false, "other": true, "grok": true, "grok-build": true])
         try startBus { $0.agentsInstalled = look; $0.installedCheckSeconds = 0.05 }
         var found = try await installed()
         XCTAssertEqual(found["claude"] as? Bool, true)
@@ -1141,7 +1167,8 @@ final class ContractTests: XCTestCase {
         XCTAssertTrue(found["copilot"] is NSNull, "left out by the app, so not known")
         XCTAssertTrue(found["cursor"] is NSNull)
         XCTAssertTrue(found["other"] is NSNull, "there is nothing to install for an agent that reports of its own accord")
-        XCTAssertEqual(found.count, 5)
+        XCTAssertEqual(found["grok-build"] as? Bool, true)
+        XCTAssertEqual(found.count, 6)
         let untouched = try await state()["connections"] as? [String: [String: Any]]
         XCTAssertEqual(untouched?["claude"]?["seen"] as? Bool, false, "hooks in place say nothing of whether the agent has been heard from")
 

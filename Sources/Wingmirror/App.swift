@@ -305,6 +305,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private let installer: HooksInstaller
     private let codex = CodexInstaller.standard()
     private let codexHooks = CodexHooksInstaller.standard()
+    private let grok = GrokInstaller.standard()
     private var copilot: CopilotInstaller = {
         var installer = CopilotInstaller.standard()
         installer.asksBeforeRisky = UserDefaults.standard.bool(forKey: "copilotAsksBeforeRisky")
@@ -350,6 +351,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private var setupModel: SetupModel?
     private var setupTimer: Timer?
     private var shopifyWindow: NSWindow?
+    private var assistantWindow: NSWindow?
     private var shopifyModel: ShopifyConnectModel?
     /// The setup window's test question while it is on the panel, and which asking it is.
     private var trialTask: URLSessionDataTask?
@@ -389,6 +391,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if let output = options.setupSnapshot { return drawSetup(to: output) }
         if let output = options.shopifySnapshot { return draw(NSHostingView(rootView: ShopifyConnectView(model: ShopifyConnectModel())), named: "connect window", to: output) }
         if options.snapshot == nil {
+            if options.canManageConnections {
+                ownerActions.setAssistantShortcuts(AssistantShortcut.selected(for: options))
+            }
             buildMenu()
             if !isDemo, Bundle.main.bundleURL.pathExtension == "app", options.port == 7317 {
                 // Earlier versions asked the bus through the shared session, which kept its answers on disk.
@@ -954,6 +959,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 line(RiskyAsking.menuLine, #selector(toggleCursorAsks), in: cursorMenu, checked: cursor.asksBeforeRisky)
                 if options.riskyFile != nil { line("Edit Your Risky Commands…", #selector(editRiskyCommands), in: cursorMenu) }
             }
+            if grok.grokPresent {
+                let status = grok.status()
+                let state = status.current ? "Connected" : status.installed ? "Check Helper" : "Not Connected"
+                let grokMenu = group("Grok Build (preview): \(state)")
+                if !status.current { line("Connect Grok Build…", #selector(connectGrok), in: grokMenu) }
+                if status.installed { line("Disconnect Grok Build…", #selector(disconnectGrok), in: grokMenu) }
+            }
+            line("Assistant Updates…", #selector(showAssistantUpdates))
         } else {
             menu.addItem(.separator())
             line("Test panel • Agent setup is available in the live app")
@@ -1201,6 +1214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         hiddenBeforeDemo = panelHidden || !PanelWindow.isShown(window)
         if setupWindow?.isVisible == true { setupWindow?.close() }
         shopifyWindow?.orderOut(nil)
+        assistantWindow?.close()
         isDemo = true
         waiting = 0
         shuffleDemo()
@@ -1486,6 +1500,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             if codexHooks.codexPresent { agents.append("Codex " + (codexHooksComplete ? "connected" : codex.isInstalled ? "connected the old way" : "not connected")) }
             if copilot.copilotPresent { agents.append("GitHub Copilot " + (copilot.status().current ? "connected" : "not connected")) }
             if cursor.cursorPresent { agents.append("Cursor " + (cursor.status().current ? "connected" : "not connected")) }
+            if grok.grokPresent { agents.append("Grok Build " + (grok.status().current ? "connected" : "not connected")) }
         } else {
             agents.append("Test panel")
         }
@@ -1953,6 +1968,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
     }
 
+    // MARK: Grok Build terminal
+
+    @objc private func connectGrok() {
+        guard options.canManageConnections else { return }
+        let alert = NSAlert()
+        alert.messageText = "Connect Grok Build (preview)?"
+        alert.informativeText = SetupAgentRow.grokChanges + " Grok Bot is separate."
+        alert.addButton(withTitle: "Connect")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try grok.install()
+            codexReport([], [], reminder: SetupAgentRow.grokRestart)
+        } catch { warn("Grok Build could not connect", "\(error)") }
+        refreshSetup()
+    }
+
+    @objc private func disconnectGrok() {
+        guard options.canManageConnections else { return }
+        Confirmation(title: "Disconnect Grok Build?",
+                     detail: "Remove Wingmirror’s status hooks and helper from ~/.grok/hooks. Edited files are kept. Restart Grok Build afterwards.",
+                     proceed: "Disconnect").run(ask: confirmed) {
+            do { try grok.uninstall() }
+            catch { warn("Grok Build could not disconnect", "\(error)") }
+            refreshSetup()
+        }
+    }
+
     @objc private func disconnectClaude() {
         Confirmation.disconnectClaude(settings: AppDelegate.shown(installer.settingsURL)).run(ask: confirmed) {
             report { try self.installer.uninstall() }
@@ -2003,6 +2047,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             guard let self else { return }
             do { _ = try self.cursor.install(); model?.problem = nil }
             catch { model?.problem = "Cursor was not connected, and nothing was changed: \(error)" }
+            self.refreshSetup()
+        }
+        model.connectGrok = { [weak self, weak model] in
+            guard let self, self.options.canManageConnections else { return }
+            do { try self.grok.install(); model?.problem = nil }
+            catch { model?.problem = "Grok Build could not connect. \(error)" }
             self.refreshSetup()
         }
         model.allowTouch = { [weak self] in self?.openInputMonitoring() }
@@ -2091,6 +2141,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         model.cursorPresent = cursor.cursorPresent
         model.cursorConnected = cursor.status().current
         model.cursorAsks = cursor.asksBeforeRisky
+        model.grokPresent = grok.grokPresent
+        model.grokConnected = grok.status().current
         model.touchAllowed = TouchDevice.accessGranted()
         model.touchWorking = touch.status == .active
         model.touchPause = TouchRow.pause(place: model.place, windowOnly: options.preferWindow,
@@ -2214,6 +2266,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             self?.shopifyWindow?.close()
         }
         return model
+    }
+
+    @objc private func showAssistantUpdates() {
+        guard options.canManageConnections, !isDemo else { return }
+        assistantWindow?.close()
+        let available = NSScreen.main?.visibleFrame.height ?? .infinity
+        let size = CGSize(width: AssistantUpdatesView.width, height: AssistantUpdatesView.height(for: available))
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        window.title = "Assistant Updates"
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.isMovableByWindowBackground = true
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(Setup.bg)
+        let view = AssistantUpdatesView(skill: AssistantProgressSkill(), screenHeight: available, choices: AssistantShortcut.selected(for: options)) { choices in
+            UserDefaults.standard.set(choices.map(\.rawValue).sorted(), forKey: AssistantShortcut.key)
+            ownerActions.setAssistantShortcuts(choices)
+        } done: { [weak window] in window?.close() }
+        window.contentView = NSHostingView(rootView: view)
+        window.center()
+        assistantWindow = window
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
     }
 
     @objc private func showShopifyConnect() {

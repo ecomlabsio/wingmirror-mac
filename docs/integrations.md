@@ -1,6 +1,6 @@
 # Connecting coding agents
 
-Wingmirror has built-in connections for Claude Code, Codex, GitHub Copilot and Cursor. This page covers those four briefly, then three agents that have no connection of their own yet (Gemini CLI, OpenCode and Grok Build) and how to put them on the panel today with what the app already accepts. The [manual](manual.md#other-agents) is the reference for the built-in connections and for the HTTP addresses; this page does not repeat it.
+Wingmirror connects to Claude Code, Codex, GitHub Copilot and Cursor. The v1.1 preview adds local Grok Build session status. This guide also covers using Gemini CLI and OpenCode through Wingmirror’s local HTTP interface. See the [manual](manual.md#other-agents) for the HTTP API and [Quick start](manual.md#quick-start) for setup.
 
 The agents were chosen from those developers reported using in the [2026 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent) (read 17 Nov 2026). The survey lists Google's Antigravity and Gemini Code Assist, not Gemini CLI; Gemini CLI is covered because it has a documented hook system. Antigravity is not covered. Grok Build is not in the survey; it is included because its hooks are documented.
 
@@ -25,11 +25,12 @@ The agents were chosen from those developers reported using in the [2026 Stack O
 
 Only the Claude Code and Codex connections have been used with a real install; the manual’s [Status and known limits](manual.md#status-and-known-limits) says what was seen working.
 
-Everything else follows each tool's own documentation as read on 17 November 2026 (Cursor's on 18 November) and is untested:
+The following connections still need verification with real clients.
 
 - **GitHub Copilot.** The built-in connection is written from GitHub's hooks reference and has not been run against a real Copilot install.
 - **Cursor.** The built-in connection is written from Cursor's hooks reference and from reading the code of an installed Cursor. No Cursor session was run with it.
-- **Gemini CLI, OpenCode and Grok Build.** None was run. Every snippet for them is marked untested. Where the documentation does not say something, the text says so and does not guess.
+- **Grok Build.** The v1.1 preview follows the terminal hook reference checked on 16 December 2026. Tests use simulated events.
+- **Gemini CLI and OpenCode.** Neither was run. Every snippet for them is marked untested. Where the documentation does not say something, the text says so and does not guess.
 - **The MCP server** has not been tried with a real client, so every MCP command on this page is untested too, Claude Code's included.
 - **The bridge script** was run against a spare-port instance of the app with made-up events in the documented shapes: Approve, Deny, no answer, no match, and nothing listening. It was not run under any agent.
 
@@ -37,7 +38,7 @@ These tools change often. Check the linked page before relying on an event name 
 
 ## Which route to choose
 
-1. **A built-in connection**, if the agent has one: Claude Code, Codex, GitHub Copilot, Cursor. One menu item, and the menu says when a connection needs updating.
+1. **Use the menu** to connect Claude Code, Codex, GitHub Copilot, Cursor or Grok Build (v1.1 preview).
 2. **Hooks and the generic HTTP addresses**, if the agent runs a command at fixed points in its work (session start and end, prompt sent, turn finished, before a tool). Map those events to `POST /hooks/agent/<name>` and, where a hook can block a tool call, to `POST /hooks/agent/<name>/permission`. Apart from a built-in connection, this is the only route that gives a session card. The contract is in the manual under [Other agents](manual.md#other-agents).
 3. **The MCP server**, if the agent can call tools, alone or alongside hooks. It gives notes and questions by tap, on the agent's own initiative. It gives no session card and approves nothing. See [For agents that call tools (MCP)](manual.md#for-agents-that-call-tools-mcp).
 
@@ -70,7 +71,7 @@ Shell commands expand `$HOME`. In JSON and JSONC, replace `/Users/YOU/Applicatio
 | Cursor | Built in, untested | Yes | Yes | Off by default; opt-in for destructive-looking shell commands. Deny blocks. Approve leaves the command to Cursor's own rules. | Model only |
 | Gemini CLI | Hooks + bridge script | Documented | The approved command only | Deny blocks. Approve does not replace Gemini's own confirmation. | Neither |
 | OpenCode | A small plugin | From the first permission request | No | Documented, only when it would ask | Not established |
-| Grok Build | Hooks + bridge script | Documented | The approved command only | Deny blocks; the hook sees every call. Approve continues to Grok's own check. | Neither through hooks |
+| Grok Build terminal | Built in (v1.1 preview) | Simulated events tested | Running or idle | Approvals stay in Grok Build | Neither |
 
 All seven document local MCP servers over standard input and output, so notes and questions are available to each.
 
@@ -128,7 +129,7 @@ copilot mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/
 
 ## The bridge script
 
-Cursor, Gemini CLI and Grok Build each run a command for a hook, pass the event as JSON on standard input, and read a decision from standard output, each with its own field names and decision format. This script covers the three. Cursor now has a [built-in connection](#cursor), which is the one to use; the script's Cursor form is left here as it was written.
+Cursor, Gemini CLI and Grok Build each run a command for a hook, pass the event as JSON on standard input, and read a decision from standard output, each with its own field names and decision format. This script covers the three. Use the built-in [Cursor connection](#cursor) or [Grok Build preview](#grok-build) when available. Running the old bridge alongside them risks duplicate cards.
 
 **It is an example, not part of Wingmirror, and it has not been run under any agent.** It is not shipped with the app or kept in the repository. Save it yourself, for example as `~/bin/wingmirror-bridge.py`, run `chmod +x` on it, and maintain it: if an agent changes its hook format, the script is yours to change. It needs `/usr/bin/python3`, which comes with the Xcode command line tools.
 
@@ -398,41 +399,13 @@ For notes and questions, add this entry to `~/.config/opencode/opencode.jsonc` a
 
 ## Grok Build
 
-The `grok` terminal agent. No connection is built for it and nothing here has been run.
+**Wingmirror v1.1 preview.** The Grok Build terminal client can report local session status. Grok Bot runs separately. This preview has been tested with synthetic events and awaits verification in the terminal client.
 
-**On the panel:** a session card, working or idle; Deny for shell commands; with the MCP server, notes and questions. All documented, none run.
+1. Start `grok` once. In Wingmirror’s menu choose **Grok Build (preview)**, then **Connect Grok Build**.
+2. Restart the terminal client and check `/hooks`. Remove any old Wingmirror bridge registration before using the new connection.
+3. Send a short prompt. The Agents card should show the workspace and change from running to idle. Exiting the session removes the card. Use **Disconnect Grok Build** to remove Wingmirror’s files.
 
-**Connect (untested).** Save [the bridge script](#the-bridge-script), then save as `~/.grok/hooks/wingmirror.json`:
-
-```json
-{
-  "hooks": {
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok idle" }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok running" }] }],
-    "PostToolUse": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok running" }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok idle" }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "/Users/YOU/bin/wingmirror-bridge.py grok end" }] }],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "WM_MATCH='rm |git push|deploy|sudo ' /Users/YOU/bin/wingmirror-bridge.py grok approve grok", "timeout": 300 }]
-      }
-    ]
-  }
-}
-```
-
-For notes and questions (untested):
-
-```
-grok mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
-```
-
-**Limits:**
-
-- `PreToolUse` is the only blocking event and fires for every tool call, hence `WM_MATCH`. Deny blocks. Nothing in the documentation says an allow skips Grok's own permission check, so Approve lets the call continue to it, and the card reads as running while Grok may still be asking.
-- No model and no context figure through hooks.
-- Grok Build's documentation says it also reads Claude Code's and Cursor's hook files. See the [contributor notes](#not-built-yet-notes-for-contributors) before connecting both.
+The connection uses `~/.grok/hooks/wingmirror.json` and a helper beside it. It sends the event name, session ID and workspace root to the local panel. Approvals stay in Grok Build. Model and context figures are unavailable. See the [Grok Build setup guide](grok-build.md) for terminal commands and troubleshooting.
 
 ## Any other agent
 
@@ -458,7 +431,7 @@ None of this exists in the app. The details come from the documentation listed u
 
 **OpenCode (medium to large).** Copy a plugin into `~/.config/opencode/plugins/` and remove it again; no merging. The mapping would live in the plugin, which is a second language to ship against an API that has just been replaced, and possibly two versions to support. Unknown: which version most people run, the session event names, and whether `ctx.session.get` gives a model or context figure.
 
-**Grok Build (small).** One file of its own in `~/.grok/hooks/`, `/hooks/grok/*` paths with a camelCase mapping, and possibly the status line script: its documentation describes a status line command receiving `model.display_name` and `context_window.used_percentage`.
+**Grok Build status line.** Check whether the command receives a stable session ID before trying to associate `model.display_name` or `context_window.used_percentage` with a card. Leave the owner’s status line alone.
 
 **Cross-loading.** Cursor's documentation says it loads Claude Code's hooks from `~/.claude/settings.json` by default. Wingmirror's Claude Code hooks are HTTP hooks, and the code of the Cursor that was read (the editor 3.30.14 and the command line tool 2026.01.23) keeps only entries of type `prompt` or with a `command` when it converts that file, so they are dropped and a Cursor session is not also posted to `/hooks/claude/*`. That was read, not watched: to confirm it, run the app with `WINGMIRROR_CAPTURE_DIR` set while Cursor works and check that nothing arrives under `/hooks/claude/` with a `cursor_version` in it. Grok Build's documentation says it reads Claude Code's and Cursor's hook files; with the Cursor connection in place its sessions could be posted to `/hooks/cursor/*` and show as Cursor's. That has not been looked at, and is the thing to test before connecting Grok Build.
 
@@ -472,5 +445,5 @@ All read 17 Nov 2026, and Cursor's hooks and third-party hooks pages again on 18
 - **Cursor** — Hooks, Third-party hooks, MCP and the CLI changelog. These are the page titles used for the November review.
 - **Gemini CLI:** [Hooks overview](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/index.md), [Hooks reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) (last changed 10 Apr 2026), [MCP servers](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md), [Configuration](https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md)
 - **OpenCode:** [Plugins](https://opencode.ai/docs/plugins), [Server plugin API](https://opencode.ai/docs/build/plugins/server), [Migrating from V1](https://opencode.ai/docs/build/plugins/migrate-v1), [MCP servers](https://opencode.ai/docs/mcp-servers)
-- **Grok Build:** [Overview](https://docs.grok.com/build/overview), [Hooks](https://docs.grok.com/build/features/hooks), [Status line](https://docs.grok.com/build/features/status-line), [MCP servers](https://docs.grok.com/build/features/mcp-servers), [Permissions](https://docs.grok.com/build/features/permissions)
+- **Grok Build:** [Terminal hooks](https://docs.grok.com/build/features/hooks), [Status line](https://docs.grok.com/build/features/status-line)
 - **Survey:** [2026 Stack Overflow Developer Survey, coding agents](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent)
