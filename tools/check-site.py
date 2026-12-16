@@ -23,6 +23,7 @@ SOURCE = "https://github.com/" + REPO
 VERSION = "v1.0.1"
 RELEASE = f"{SOURCE}/releases/tag/{VERSION}"
 ISSUES = SOURCE + "/issues"
+PREVIEW = SOURCE + "/tree/preview/v1.1"
 BUILD = (f"git clone {SOURCE}.git", "cd wingmirror-mac", "tools/make-app.sh",
          'open "$HOME/Applications/Wingmirror.app"')
 
@@ -88,7 +89,7 @@ class Page(HTMLParser):
             self.errors.append(f"{self.path}: include the complete first install commands in order")
         if url == "/":
             links = {link for _, link, anchor in self.links if anchor}
-            for link in ("#install", "#release", SOURCE, RELEASE, ISSUES, "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
+            for link in ("#install", "#release", SOURCE, RELEASE, ISSUES, PREVIEW, "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
                 if link not in links:
                     self.errors.append(f"{self.path}: missing source launch link {link}")
         noindex = "noindex" in self.meta.get("robots", "").lower()
@@ -112,7 +113,7 @@ def destination(link, source, anchor):
     if parsed.scheme == "https" and parsed.hostname and anchor:
         if parsed.hostname in ("github.com", "www.github.com", "raw.githubusercontent.com",
                                "api.github.com", "codeload.github.com") and re.match(
-                r"^/(?:repos/)?ecomlabsio/wingmirror\b", unquote(parsed.path), re.I) and link not in (SOURCE, RELEASE, ISSUES):
+                r"^/(?:repos/)?ecomlabsio/wingmirror\b", unquote(parsed.path), re.I) and link not in (SOURCE, RELEASE, ISSUES, PREVIEW):
             raise ValueError(f"link to the source repository at {SOURCE}")
         if parsed.hostname not in ("wingmirror.app", "www.wingmirror.app"):
             return None
@@ -325,7 +326,7 @@ def check_public_source(errors):
             errors.append("Check the public source from a clean checkout of the reviewed commit.")
             return
         expected = git("rev-parse", "HEAD")
-        for suffix in ("", "/git/ref/heads/main", f"/releases/tags/{VERSION}"):
+        for suffix in ("", "/git/ref/heads/main", "/git/ref/heads/preview/v1.1", f"/releases/tags/{VERSION}"):
             # No credentials, cookies, redirects or local GitHub client settings.
             connection = HTTPSConnection("api.github.com", timeout=12)
             try:
@@ -342,6 +343,9 @@ def check_public_source(errors):
                 if data.get("private") is not False or data.get("default_branch") != "main":
                     errors.append(f"{SOURCE}: expected a public repository with main as the default branch")
                     return
+            elif suffix == "/git/ref/heads/preview/v1.1":
+                if data.get("ref") != "refs/heads/preview/v1.1" or not data.get("object", {}).get("sha"):
+                    errors.append(f"{PREVIEW}: missing preview branch")
             elif suffix.startswith("/releases/"):
                 if (data.get("draft") is not False or data.get("prerelease") is not False
                         or data.get("tag_name") != VERSION or data.get("html_url") != RELEASE):

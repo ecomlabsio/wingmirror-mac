@@ -837,7 +837,7 @@
   "guide": "Roadmap",
   "title": "v1.1 integration work",
   "href": "/docs/roadmap/#v11-integration-work",
-  "text": "v1.1 integration work We are testing two ways to see more work on the panel. These features are in development and are not included in the stable release. ChatGPT Dot could send short progress updates through a local skill on a connected Mac. A message would show when it was updated and expire if the task goes quiet. Decisions stay in ChatGPT. Grok Build provides hooks for local terminal sessions. We plan to use them for running and idle states first. Grok keeps its permission prompts. Grok Bot and Claude Duet run work in the cloud. We are exploring buttons that open the original app and ways to follow work handed to a local coding session. Wingmirror cannot see their full activity feeds."
+  "text": "v1.1 integration work Try the separate v1.1 preview if you want to help test these integrations. They have been exercised with sample events. We still need live tests with each provider. Quit the stable app before opening the preview. ChatGPT Dot can send short progress updates through a local skill on a connected Mac. Messages expire automatically after five or ten minutes. Decisions stay in ChatGPT. Grok Build provides hooks for local terminal sessions. The preview follows running and idle states until the session ends. Grok keeps its permission prompts. Grok Bot and Claude Duet run work in the cloud. The preview offers launch buttons and can display explicit reports from local tasks. Wingmirror cannot see their full activity feeds."
  },
  {
   "guide": "Roadmap",

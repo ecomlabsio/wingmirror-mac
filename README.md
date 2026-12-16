@@ -35,7 +35,7 @@ Treat panel decisions like terminal prompts. Approving a live request can run a 
 
 ## Known limits and support
 
-Changing pages closes an open review. Reopen it on the Agents page. Claude Code can report a weekly quota without a five-hour reading. [See all known limits](https://wingmirror.app/docs/status/) and [what’s planned for v1.1](docs/ROADMAP.md).
+Changing pages closes an open review. Reopen it on the Agents page. Claude Code can report a weekly quota without a five-hour reading. [See all known limits](https://wingmirror.app/docs/status/) and [what’s planned for v1.1](docs/ROADMAP.md). The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1) is available separately for testing.
 
 - [Search the manual](https://wingmirror.app/docs/) or [read it offline](docs/manual.md).
 - [Troubleshoot a missing session](https://wingmirror.app/docs/troubleshooting/) or [report an issue](https://github.com/ecomlabsio/wingmirror-mac/issues). Use Show Demo for screenshots and redact private data.
