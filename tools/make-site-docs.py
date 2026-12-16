@@ -127,7 +127,7 @@ PAGES = [
              about="Touch, sessions that are missing or incomplete, approvals, the Terminal button, the panel, starting and updating, and Shopify."),
         dict(slug="status", label="Status and known limits", source=MANUAL,
              sections=["Status and known limits"],
-             about="What has been seen working on the real panel, the limits, and what is not verified."),
+             about="Common issues, workarounds and what we’ve tested on real hardware."),
         dict(slug="licence", label="Licence", source=MANUAL,
              sections=["Licence"],
              about="MIT. The fonts and their licence, and who the project is not affiliated with."),
@@ -138,7 +138,7 @@ PAGES = [
         dict(slug="integrations", label="Connecting coding agents", source="docs/integrations.md",
              about="Which route to choose for each agent, a bridge script, and how much of it has been tried."),
         dict(slug="roadmap", label="Roadmap", source="docs/ROADMAP.md",
-             about="Work in progress, ideas for future releases and checks that still need hardware."),
+             about="What’s coming next, what you can try in the v1.1 preview and ideas for later."),
     ]),
 ]
 
