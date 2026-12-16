@@ -71,7 +71,9 @@
   const videoCaption = caption.textContent;
   const viewer = document.getElementById('tour-viewer');
   const stage = document.getElementById('viewer-stage');
-  const image = document.getElementById('viewer-image');
+  const screenshot = document.getElementById('viewer-image');
+  const desk = document.querySelector('.edge-photo button');
+  let image = screenshot;
   const zoom = document.getElementById('viewer-zoom');
   const supportsViewer = typeof viewer.showModal === 'function';
   let current = tour;
@@ -141,12 +143,36 @@
   for (const link of [tour, ...photos, still, expand]) link.addEventListener('click', activate);
   if (!supportsViewer) return;
   still.setAttribute('aria-haspopup', 'dialog');
-  const step = delta => showPhoto(photos.indexOf(current) + delta);
+  // The desk has its own aspect ratio. Keep the tour's current tab intact.
+  if (desk) {
+    desk.hidden = false;
+    desk.addEventListener('click', () => {
+      opener = desk;
+      image = document.querySelector('.edge-photo .edge-frame').cloneNode(true);
+      screenshot.hidden = true;
+      stage.append(image);
+      viewer.classList.add('desk-view');
+      stage.setAttribute('aria-label', 'Desk setup');
+      document.getElementById('viewer-name').textContent = 'Corsair Xeneon Edge';
+      document.getElementById('viewer-caption').textContent = 'Mockup with the Wingmirror demo screen.';
+      viewer.showModal();
+    });
+  }
+  const step = delta => {
+    if (opener !== desk) showPhoto(photos.indexOf(current) + delta);
+  };
   document.getElementById('viewer-previous').addEventListener('click', () => step(-1));
   document.getElementById('viewer-next').addEventListener('click', () => step(1));
   document.getElementById('viewer-close').addEventListener('click', () => viewer.close());
   viewer.addEventListener('close', () => {
     setZoom(false);
+    if (opener === desk) {
+      image.remove();
+      image = screenshot;
+      screenshot.hidden = false;
+      viewer.classList.remove('desk-view');
+      stage.setAttribute('aria-label', 'Screenshot');
+    }
     (photos.includes(opener) ? current : opener).focus({preventScroll: true});
   });
   viewer.addEventListener('click', event => {

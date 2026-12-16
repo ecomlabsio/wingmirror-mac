@@ -34,6 +34,7 @@ async function render() {
       .choices button { min-height: 54px; }
     `});
     await page.evaluate(async () => {
+      document.querySelector('.edge-photo').replaceWith(document.querySelector('.example'));
       const intro = document.querySelector('.intro');
       intro.prepend(document.querySelector('.brand img'));
       intro.append(intro.querySelector('.tag'));
