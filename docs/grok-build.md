@@ -9,10 +9,10 @@
 3. Restart Grok Build. Open `/hooks` and check for a single Wingmirror status command per event. Grok Build can also load Claude Code and Cursor hooks. Check for duplicates before trying a real project.
 4. Open a scratch folder and ask Grok Build a harmless question. The Agents card should show the folder, change to running, then return to idle. Exit the session and check that the card disappears. Wingmirror’s Setup row shows when it received its last event.
 
-If the row is missing, check that you have the terminal client. The Grok Bot app alone cannot provide these hooks. For a custom install, run the following in Terminal after Grok Build has created `~/.grok`. Change the app path if you installed Wingmirror elsewhere.
+If the row is missing, check that you have the terminal client. The Grok Bot app alone cannot provide these hooks. For a custom install, run the following in Terminal after Grok Build has created `~/.grok`. Run this from the preview checkout. Change the app path if you installed Wingmirror elsewhere.
 
 ```sh
-app="$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"
+app="$PWD/dist/Wingmirror.app/Contents/MacOS/Wingmirror"
 "$app" hooks install grok
 "$app" hooks status grok
 ```

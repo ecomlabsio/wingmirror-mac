@@ -10,7 +10,7 @@ Claude Code and Codex can send permission requests to the panel. GitHub Copilot 
 
 Use a window on any display with the mouse, or tap the panel on a Corsair Xeneon Edge. Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
 
-**v1.0.1 · 16 December 2026.** Build from source and choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open the release notes in the menu for current issues and planned upgrades.
+**v1.1 preview · 16 December 2026.** For this preview, follow the [preview build instructions](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1). The general installation instructions below are for the stable app. Build from source and choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open the release notes in the menu for current issues and planned upgrades.
 
 - **Known issues.** Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See [current limits](#status-and-known-limits).
 - **Up next.** Verify the Dot skill and Grok Build hooks with live tasks. Both are preview features. See the [roadmap](ROADMAP.md).

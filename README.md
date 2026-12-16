@@ -2,7 +2,7 @@
 
 See which Claude Code or Codex session needs you. Read a proposed change, answer a question or approve a command from a single panel on your Mac.
 
-[Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
+[Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Stable release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
 
 ![Wingmirror showing four sample coding sessions with a request for approval and a question](docs/images/panel-attention.png)
 
@@ -31,7 +31,7 @@ open "$PWD/dist/Wingmirror.app"
 2. Choose **Exit Demo**, open **Setup…** and use **Send Test** to check the panel.
 3. Read the settings changes for your agent before connecting it. Start a new local session. For Codex, [review and trust the hooks](https://wingmirror.app/docs/codex/).
 
-Already installed? Follow the [update instructions](https://wingmirror.app/docs/files/#updating).
+To update this preview, quit it, return to the preview checkout, run `git pull --ff-only && tools/make-app.sh "$PWD/dist"` and reopen `dist/Wingmirror.app`. The [stable update instructions](https://wingmirror.app/docs/files/#updating) use a different location.
 
 ## What works
 
