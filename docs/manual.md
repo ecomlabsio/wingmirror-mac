@@ -17,7 +17,7 @@ The [Edge](#corsair-xeneon-edge) is optional. Wingmirror currently supports touc
 
 ## Quick start
 
-**Build from source** on an Apple silicon Mac running macOS 14 or later. Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. There is no prebuilt app to download yet.
+**Build the preview from source** on an Apple silicon Mac running macOS 14 or later. Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. For everyday use, [download the stable 1.0.1 app](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg).
 
 **v1.1 preview.** Quit Wingmirror before switching versions. Both versions share settings and only one can run at a time. In Terminal, open your projects folder and run the following commands. For an existing preview, see [Updating](#updating).
 
@@ -194,7 +194,16 @@ We’ve checked other screen sizes with automated tests and screenshots. See [wh
 
 ### From a release
 
-Wingmirror is available as source code. There is no downloadable app or disk image yet. Follow [From source](#from-source) to build the app on your Mac.
+**The disk image installs stable 1.0.1.** To test the v1.1 integrations, [build the preview](#from-source) instead.
+
+[Download Wingmirror 1.0.1 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg.sha256)
+
+The download is signed and notarised. It works on Apple silicon Macs with macOS 14 or later. You don’t need Xcode.
+
+1. If Wingmirror is running, finish pending requests and choose **Quit Wingmirror** from the dotted **w** in the menu bar.
+2. Open `Wingmirror-1.0.1.dmg` and drag **Wingmirror** to **Applications**.
+3. Eject the disk image. Open **Applications** in Finder and double-click **Wingmirror**.
+4. Look for the dotted **w** in the menu bar. Choose **Show Demo** to try the panel with sample data.
 
 ### From source
 
@@ -207,7 +216,7 @@ tools/make-app.sh "$PWD/dist" &&
 open "$PWD/dist/Wingmirror.app"
 ```
 
-The last command opens the preview in `wingmirror-preview/dist/Wingmirror.app`. For the stable app in `~/Applications`, use the [stable setup guide on GitHub](https://github.com/ecomlabsio/wingmirror-mac). Run the preview commands in the rest of this manual from the `wingmirror-preview` folder. If a step fails, see [startup help](#starting-and-updating-problems) or the [build guide](#building-from-source).
+The last command opens the preview in `wingmirror-preview/dist/Wingmirror.app`. See the [stable setup guide](https://wingmirror.app/docs/install/) for the downloaded app. Run the preview commands in the rest of this manual from the `wingmirror-preview` folder. If a step fails, see [startup help](#starting-and-updating-problems) or the [build guide](#building-from-source).
 
 ### First launch
 
@@ -253,7 +262,7 @@ For touch: press **Allow…**, switch Wingmirror on in the Input Monitoring list
 | Input Monitoring | To enable touch on the Edge | macOS requires it before an app may read a touchscreen. Wingmirror takes the Edge's touch controller for itself so taps reach only the panel. It reads no keyboard input. The mouse works without this permission. |
 | Control of Terminal or iTerm | Once, the first time you tap Terminal on a session running in one of them | To select that session's tab and raise its window. If you refuse, the button brings the app forward and no more. To allow it later: System Settings, Privacy & Security, Automation. |
 
-It asks for nothing else: not Accessibility, not Screen Recording, not Full Disk Access.
+You can use a mouse or trackpad without enabling Input Monitoring. Wingmirror doesn’t need Accessibility, Screen Recording or Full Disk Access. If you connect Shopify, macOS may ask for access to the store’s saved Keychain item.
 
 **An ad hoc build and Input Monitoring.** macOS ties Input Monitoring to the app's signature. If an ad hoc rebuild leaves touch off despite Wingmirror appearing as allowed, first try switching permission off and on and reopening the app. If the old entry persists, the following command clears Wingmirror's Input Monitoring grant. Use it only if you need to grant access again.
 
@@ -1235,9 +1244,9 @@ tools/make-app.sh "$PWD/dist" &&
 open "$PWD/dist/Wingmirror.app"
 ```
 
-This keeps the preview separate from the stable app in `~/Applications`. See the [stable README](https://github.com/ecomlabsio/wingmirror-mac) for its update instructions. Reconnect MCP clients to pick up a replacement build.
+This keeps the preview separate from [the stable app](#from-a-release). See the [stable update instructions](https://wingmirror.app/docs/files/#updating) for that version. Reconnect MCP clients to pick up a replacement build.
 
-1. **Touch.** If the build was signed ad hoc and you use an Edge, [check Input Monitoring](#permissions-it-asks-for).
+1. **Touch.** If touch stops working after switching builds, [check Input Monitoring](#permissions-it-asks-for) and reopen Wingmirror.
 2. **Connections.** Review any request to update the Claude Code or Codex connection. If you accept the changes, choose **Update**. Check the menu for **Connection Out of Date** beside Copilot or Cursor.
 3. **Codex.** Review changed hooks in **Settings → Hooks** or with `/hooks` in the terminal.
 4. **Verify the update.** Check the version on the **Release Notes** line in the Wingmirror menu, run **Send Test** in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.
@@ -1404,7 +1413,7 @@ tools/make-app.sh "$PWD/dist" &&
 open "$PWD/dist/Wingmirror.app"
 ```
 
-The preview command puts the app in `dist`. Omitting the folder installs to `~/Applications`, where it could replace your stable copy. Pass a different destination folder as the last argument if needed. It stages the bundle on the same volume, checks the signature before and after replacement and attempts to restore the old bundle if the final check fails. Without `--restart`, an open app keeps running its old executable and can load resources from the new bundle. Quit and reopen it before testing.
+The preview command puts the app in `dist`. Omitting the folder installs to `~/Applications`, where it could replace a stable source build. Pass a different destination folder as the last argument if needed. It stages the bundle on the same volume, checks the signature before and after replacement and attempts to restore the old bundle if the final check fails. Without `--restart`, an open app keeps running its old executable and can load resources from the new bundle. Quit and reopen it before testing.
 
 The last line beginning with `built` shows how the bundle was signed. Signing affects [Input Monitoring](#permissions-it-asks-for) for Edge touch.
 
@@ -1544,7 +1553,7 @@ Wingmirror diagnostics report <log file>             the diagnostics report made
 
 The static website lives in `site/`. Edit the landing page in `site/index.html`. For the manual, edit `docs/manual.md`, `docs/widget-authoring.md`, `docs/integrations.md`, `docs/ROADMAP.md` or `tools/site-docs.css`. Register new second-level manual headings in the page list in `tools/make-site-docs.py`. That script uses Python 3 to generate the pages and search index in `site/docs/` and write `site/sitemap.xml`.
 
-Keep the landing page, [Quick start](#quick-start) and [From source](#from-source) in sync. Point visitors to the source and build instructions until a signed and notarised download has been tested.
+Keep the landing page, [Quick start](#quick-start) and [installation guide](#install) in sync. Distinguish the stable download from the preview build instructions.
 
 Run these commands from the repository root and include generated changes with their source files.
 
@@ -1605,7 +1614,7 @@ The script accepts these environment variables.
 
 For distribution, use a Developer ID Application identity and a saved Keychain profile. The script checks the signature and team of the app and disk image, hardened runtime, stapled ticket and Gatekeeper before replacing the output. You can repeat the checks with `tools/verify-release.sh dist/Wingmirror-1.0.1.dmg 1.0.1`. Test a fresh installation on a separate Mac before announcing the download.
 
-Without a Developer ID, the image is unsigned and the app uses the local development identity if available, otherwise an ad hoc signature. Keep these builds for local packaging tests. The script prints the image's size and SHA-256 and leaves publication to the maintainer. Developer ID signing, notarisation and first launch on a clean Mac still need [verification](#status-and-known-limits).
+Without a Developer ID, the image is unsigned and the app uses the local development identity if available, otherwise an ad hoc signature. Keep these builds for local packaging tests. The script prints the image's size and SHA-256 and leaves publication to the maintainer.
 
 ## Troubleshooting
 
@@ -1760,7 +1769,7 @@ The menu says how each store stands under **Shopify**, and the widget says the s
 
 ## Status and known limits
 
-The [v1.1 preview](#from-source) is available as source code for Apple silicon Macs running macOS 14 or later. See [how to update the preview](#updating) or [return to the stable version](#removing-it).
+The [v1.1 preview](#from-source) is available from source only. The [download](#from-a-release) installs stable 1.0.1. Both require Apple silicon and macOS 14 or later. See [how to update the preview](#updating) or [return to the stable version](#removing-it).
 
 ### Common issues
 
@@ -1788,7 +1797,7 @@ The [v1.1 preview](#from-source) is available as source code for Apple silicon M
 
 ### What we’ve tested
 
-Hands-on testing covers one Mac and one Xeneon Edge in landscape. We’ve used touch to approve Claude Code requests and checked Codex sessions, local messages, the System widget, brightness, sleep and wake. We checked Shopify figures and date ranges with a real store in a test window.
+Hands-on preview testing covers one Mac and one Xeneon Edge in landscape. The separate MacBook installation test covered the stable 1.0.1 download only. We’ve used touch to approve Claude Code requests and checked Codex sessions, local messages, the System widget, brightness, sleep and wake. We checked Shopify figures and date ranges with a real store in a test window.
 
 On one Mac, Dot and the primary Grok Bot each reported **Running** and **Done** for one local task after saving an instruction. A live Grok Build session appeared as idle. We’ve tested the other states in simulations. We still need to run a full Grok Build task, close the session and test a Claude Duet handoff with live accounts.
 

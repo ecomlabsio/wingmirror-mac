@@ -56,7 +56,7 @@ PAGES = [
              about="See how to review Claude Code and Codex requests by touch on the Corsair Xeneon Edge or with a mouse or trackpad in a Mac window."),
         dict(slug="install", label="Install and set up", title="Install and set up", source=MANUAL,
              sections=["Requirements", "Install"],
-             about="Build Wingmirror from source, open Setup and connect your first agent."),
+             about="Install Wingmirror on your Mac, try a sample request and connect your first coding tool."),
     ]),
     ("Agents", [
         dict(slug="claude-code", label="Claude Code", source=MANUAL,
@@ -146,12 +146,12 @@ INDEX_TITLE = "Docs"
 INDEX_LEDE = "Review Claude Code and Codex requests without switching windows. Wingmirror is designed for touch on the Corsair Xeneon Edge. You can also use a mouse or trackpad in a Mac window."
 SHORTCUTS = [
     ("Start here", "overview", "quick-start"),
-    ("Build from source", "install", "from-source"),
+    ("Install the app", "install", "from-a-release"),
     ("Find a missing session", "troubleshooting", "sessions-that-are-missing-or-incomplete"),
     ("Connect Shopify", "shopify", "connecting-a-store"),
     ("Update Wingmirror", "files", "updating"),
 ]
-INDEX_ABOUT = ("Build Wingmirror from source for your Mac, connect Claude Code or Codex, "
+INDEX_ABOUT = ("Install Wingmirror on your Mac, connect Claude Code or Codex, "
                "set up the optional Corsair Xeneon Edge for touch and troubleshoot missing sessions.")
 
 
@@ -919,7 +919,7 @@ class Builder:
             '<a class="wide-only" href="/#what">what it does</a>',
             '<a class="wide-only" href="/#panel">see the panel</a>',
             '<a href="%s"%s>docs</a>' % (self.href(here, None), current),
-            '<a class="get" href="/#install">[ build on Mac ]</a>',
+            '<a class="get" href="/#install">[ download ]</a>',
             "</nav>",
             "</div>",
             "</header>",

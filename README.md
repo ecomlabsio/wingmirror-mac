@@ -10,7 +10,7 @@ The display is optional. Use a mouse or trackpad in a Mac window, or [set up tou
 
 ## Try the integrations
 
-For everyday use, choose [Wingmirror v1.0.1](https://github.com/ecomlabsio/wingmirror-mac). This preview adds the following connections. Approvals stay in the original apps.
+For everyday use, [download the stable Wingmirror 1.0.1 app](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg) or [read the installation guide](https://wingmirror.app/docs/install/). This preview adds the following connections. Approvals stay in the original apps.
 
 - [ChatGPT Dot and Grok Bot](docs/assistant-progress.md#report-tasks-without-asking-every-time) can report local tasks after you save an instruction. We tested one task each with Dot and the primary Grok Bot on one Mac. Both cards changed from **Running** to **Done**. Reports can be missed. Wingmirror cannot monitor cloud chats.
 - [Grok Build](docs/grok-build.md) showed a live terminal session as idle. We’ve tested the other states with simulated events.
@@ -18,7 +18,7 @@ For everyday use, choose [Wingmirror v1.0.1](https://github.com/ecomlabsio/wingm
 
 ## Quick start
 
-Wingmirror is available as source code only. To build it, install a current version of Xcode or the matching Command Line Tools with the macOS SDK. Quit Wingmirror first. The two versions share settings and only one can run at a time. In Terminal, run these commands from your projects folder. The preview stays in its own folder.
+**The v1.1 preview is available as source code only.** To build it, install a current version of Xcode or the matching Command Line Tools with the macOS SDK. Quit Wingmirror first. The two versions share settings and only one can run at a time. In Terminal, run these commands from your projects folder. The preview stays in its own folder.
 
 ```sh
 git clone --branch preview/v1.1 https://github.com/ecomlabsio/wingmirror-mac.git wingmirror-preview &&

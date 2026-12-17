@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -224,9 +224,9 @@
 <pre tabindex="0"><code>git pull --ff-only &amp;&amp;
 tools/make-app.sh "$PWD/dist" &amp;&amp;
 open "$PWD/dist/Wingmirror.app"</code></pre>
-<p>This keeps the preview separate from the stable app in <code>~/Applications</code>. See the <a href="https://github.com/ecomlabsio/wingmirror-mac">stable README</a> for its update instructions. Reconnect MCP clients to pick up a replacement build.</p>
+<p>This keeps the preview separate from <a href="/docs/install/#from-a-release">the stable app</a>. See the <a href="/docs/files/#updating">stable update instructions</a> for that version. Reconnect MCP clients to pick up a replacement build.</p>
 <ol>
-<li><strong>Touch.</strong> If the build was signed ad hoc and you use an Edge, <a href="/docs/install/#permissions-it-asks-for">check Input Monitoring</a>.</li>
+<li><strong>Touch.</strong> If touch stops working after switching builds, <a href="/docs/install/#permissions-it-asks-for">check Input Monitoring</a> and reopen Wingmirror.</li>
 <li><strong>Connections.</strong> Review any request to update the Claude Code or Codex connection. If you accept the changes, choose <strong>Update</strong>. Check the menu for <strong>Connection Out of Date</strong> beside Copilot or Cursor.</li>
 <li><strong>Codex.</strong> Review changed hooks in <strong>Settings → Hooks</strong> or with <code>/hooks</code> in the terminal.</li>
 <li><strong>Verify the update.</strong> Check the version on the <strong>Release Notes</strong> line in the Wingmirror menu, run <strong>Send Test</strong> in Setup and start a new local agent session. Look for a fresh event in Setup. Several builds may share a version number. The build script also prints the build number.</li>

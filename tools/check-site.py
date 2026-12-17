@@ -22,6 +22,8 @@ REPO = "ecomlabsio/wingmirror-mac"
 SOURCE = "https://github.com/" + REPO
 VERSION = "v1.0.1"
 RELEASE = f"{SOURCE}/releases/tag/{VERSION}"
+DOWNLOAD = f"{SOURCE}/releases/download/{VERSION}/Wingmirror-{VERSION[1:]}.dmg"
+CHECKSUM = DOWNLOAD + ".sha256"
 ISSUES = SOURCE + "/issues"
 BUG_REPORT = ISSUES + "/new?template=bug_report.md"
 SECURITY_REPORT = SOURCE + "/security/advisories/new"
@@ -87,16 +89,20 @@ class Page(HTMLParser):
         text = " ".join(" ".join(self.text).split())
         if re.search(r"\[(?:repository|repo|download|release) url\]|\b(?:TODO|TBD|FIXME|lorem ipsum)\b", text, re.I):
             self.errors.append(f"{self.path}: unfinished placeholder")
-        if re.search(r"private testing|invited testers|invite only|tester setup|private (?:GitHub )?repository|download for Mac", text, re.I):
+        if re.search(r"private testing|invited testers|invite only|tester setup|private (?:GitHub )?repository|ready-to-install download is planned|download is still in preparation|Wingmirror is available as source code only", text, re.I):
             self.errors.append(f"{self.path}: stale access or download wording")
         commands = {"/": BUILD, "/docs/overview/": PREVIEW_BUILD, "/docs/install/": PREVIEW_BUILD}
         if url in commands and " && ".join(commands[url]) not in text:
             self.errors.append(f"{self.path}: include the complete first install commands in order")
+        links = {link for _, link, anchor in self.links if anchor}
+        if url in ("/", "/docs/overview/", "/docs/install/") and DOWNLOAD not in links:
+            self.errors.append(f"{self.path}: missing the stable Mac download")
+        if url in ("/", "/docs/install/") and CHECKSUM not in links:
+            self.errors.append(f"{self.path}: missing the disk image checksum")
         if url == "/":
-            links = {link for _, link, anchor in self.links if anchor}
-            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, "/docs/troubleshooting/", "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
+            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, "/docs/troubleshooting/", "/docs/install/#from-a-release", "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
                 if link not in links:
-                    self.errors.append(f"{self.path}: missing source launch link {link}")
+                    self.errors.append(f"{self.path}: missing launch link {link}")
         noindex = "noindex" in self.meta.get("robots", "").lower()
         if noindex != (url == "/404.html"):
             self.errors.append(f"{self.path}: only the 404 page should have noindex")
@@ -119,7 +125,7 @@ def destination(link, source, anchor):
         if parsed.hostname in ("github.com", "www.github.com", "raw.githubusercontent.com",
                                "api.github.com", "codeload.github.com") and re.match(
                 r"^/(?:repos/)?ecomlabsio/wingmirror\b", unquote(parsed.path), re.I) and link not in (
-                    SOURCE, RELEASE, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, PREVIEW + "#quick-start"):
+                    SOURCE, RELEASE, DOWNLOAD, CHECKSUM, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, PREVIEW + "#quick-start"):
             raise ValueError(f"link to the source repository at {SOURCE}")
         if parsed.hostname not in ("wingmirror.app", "www.wingmirror.app"):
             return None
@@ -356,6 +362,11 @@ def check_public_source(errors):
                 if (data.get("draft") is not False or data.get("prerelease") is not False
                         or data.get("tag_name") != VERSION or data.get("html_url") != RELEASE):
                     errors.append(f"{RELEASE}: expected a stable public release")
+                uploaded = {item.get("browser_download_url") for item in data.get("assets", [])
+                            if item.get("state") == "uploaded" and item.get("size", 0) > 0}
+                for asset in (DOWNLOAD, CHECKSUM):
+                    if asset not in uploaded:
+                        errors.append(f"{RELEASE}: missing published asset {asset}")
             elif data.get("object", {}).get("sha") != expected:
                 errors.append(f"{SOURCE}: public main does not match the reviewed commit {expected}")
     except (OSError, subprocess.CalledProcessError, HTTPException, ValueError, AttributeError) as e:
