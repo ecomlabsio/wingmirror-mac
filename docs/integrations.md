@@ -51,14 +51,14 @@ Three things to know about route 2:
 
 All three routes run on the same Mac as Wingmirror. Open the app before testing the connection.
 
-**Finding the executable.** These commands assume the [default source install](manual.md#from-source). If you chose a different folder, substitute its path. To check the installed version and print the full path for an MCP client, run these commands in Terminal.
+**Finding the executable.** These commands use [the downloaded app](manual.md#from-a-release) in Applications. If you built from source or chose another folder, use the path to that copy. To check the installed version and print the full path for an MCP client, run these commands in Terminal.
 
 ```
-"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
-printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"
+"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
+printf '%s\n' "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"
 ```
 
-Shell commands expand `$HOME`. In JSON and JSONC, replace `/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror` with the full path printed above. Keep existing server entries and add only the `wingmirror` entry. For Claude Code you can use **Copy MCP Setup Command** from the menu.
+For a default [source build](manual.md#from-source), use `"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"` in Terminal. In JSON and JSONC, always use the full path printed above. Keep existing server entries and add only the `wingmirror` entry. For Claude Code you can use **Copy MCP Setup Command** from the menu.
 
 ## Comparison
 
@@ -95,7 +95,7 @@ Covers the Codex CLI and the Codex desktop app, which share `~/.codex`.
 For notes and questions, in Codex's documented form (untested):
 
 ```
-codex mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+codex mcp add wingmirror -- "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 **Limits:**
@@ -117,14 +117,14 @@ The connection is built in but has not been tried against a real Copilot install
 For notes and questions, in Copilot's documented form (untested):
 
 ```
-copilot mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+copilot mcp add wingmirror -- "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 **Limits:**
 
 - No model, no context figure and no helpers line. A tool shows once it has finished, not while it runs.
 - A turn that is interrupted may go on reading as running until the next prompt.
-- With `COPILOT_HOME` set in a shell only, connect from that shell: `"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot`.
+- With `COPILOT_HOME` set in a shell only, connect from that shell: `"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot`.
 
 **Not verified against a real install:** whether Copilot loads the file and runs the hooks without asking you to trust them; whether the notification names its session as the other events do; what a tool's arguments look like; how hooks behave in a sandboxed session. What the permission hook is sent is not laid out in GitHub's reference, so the opt-in approvals are the least certain part.
 
@@ -258,7 +258,7 @@ For notes and questions, add this entry to `~/.cursor/mcp.json` and substitute t
   "mcpServers": {
     "wingmirror": {
       "type": "stdio",
-      "command": "/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror",
+      "command": "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror",
       "args": ["mcp"]
     }
   }
@@ -317,7 +317,7 @@ For notes and questions, add this entry to `~/.cursor/mcp.json` and substitute t
 Timeouts here are in milliseconds. For notes and questions (untested):
 
 ```
-gemini mcp add wingmirror "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+gemini mcp add wingmirror "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 **Limits:**
@@ -384,7 +384,7 @@ For notes and questions, add this entry to `~/.config/opencode/opencode.jsonc` a
     "servers": {
       "wingmirror": {
         "type": "local",
-        "command": ["/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
+        "command": ["/Applications/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
       }
     }
   }
@@ -429,7 +429,7 @@ The untested example below adds a session card and requests a panel decision for
 For notes and questions (untested):
 
 ```
-grok mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
+grok mcp add wingmirror -- "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp
 ```
 
 **Limits:**

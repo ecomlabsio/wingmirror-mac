@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -213,8 +213,8 @@ curl -s -H 'Content-Type: application/json' \
 <li>Choose <strong>Copy MCP Setup Command</strong>, under <strong>Claude Code</strong> in the menu. The line is shown only when Wingmirror is running as an app, since the command names the app's own program.</li>
 <li>A message says "Setup command copied". Paste the command into a terminal.</li>
 </ol>
-<p>For the default source build, the equivalent command in Terminal is shown below.</p>
-<pre tabindex="0"><code>claude mcp add --scope user wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<p>For the downloaded app in Applications, the equivalent command in Terminal is shown below.</p>
+<pre tabindex="0"><code>claude mcp add --scope user wingmirror -- "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p>If you installed elsewhere, use the command copied from the menu. It includes the full path to the running app.</p>
 <p>Any other MCP client can be pointed at the same program with the one argument <code>mcp</code>. To undo it, remove the <code>wingmirror</code> server from the client, in the way that client provides.</p>
 <p>The three tools:</p>

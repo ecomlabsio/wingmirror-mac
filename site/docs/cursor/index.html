@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -178,7 +178,7 @@
 <h2 id="what-is-written-1">What is written</h2>
 <p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect Cursor…</strong> in the menu and confirm. Wingmirror's entries are added to <code>~/.cursor/hooks.json</code>, beside whatever is there. That file is shared: you and other tools write hooks in it, so only entries whose command names Wingmirror's script are ever added, replaced or removed, and they go after anyone else's. If there is no file one is made; <code>"version": 1</code> is added if the file has none, because Cursor does not load a file without it.</p>
 <p>To connect from Terminal instead, use the installed app.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install cursor</code></pre>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install cursor</code></pre>
 <p>Before every change a copy of the file is kept in Wingmirror's <code>hooks</code> folder, never in Cursor's. While connected the file is rewritten with its keys sorted, so its layout changes; nothing in it is lost. A file that is not valid JSON, or whose <code>hooks</code> is not laid out as Cursor reads it, is refused and left alone.</p>
 <p>There is one entry for each of seven events. Each runs <code>/bin/sh '~/Library/Application Support/Wingmirror/hooks/cursor-hook.sh' &lt;path&gt;</code> (with the full path written out), which posts the event to <code>http://127.0.0.1:7317/hooks/cursor/&lt;path&gt;</code>, gives up after a second, prints nothing and always ends with status 0. Cursor is told to give each five seconds.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
@@ -232,7 +232,7 @@
 <p>The app does not ask about this when it opens; the menu line is where it shows. The script the hooks run is brought up to date by itself.</p>
 <h2 id="disconnecting-cursor">Disconnecting Cursor</h2>
 <p>Choose <strong>Disconnect Cursor</strong>. Wingmirror removes its hooks and any empty event lists it added. If the file has no other changes, Wingmirror restores the original bytes or removes the file it created. You can also disconnect from Terminal.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall cursor</code></pre>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall cursor</code></pre>
 <p>With the app not running, Cursor behaves as if nothing were installed.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">

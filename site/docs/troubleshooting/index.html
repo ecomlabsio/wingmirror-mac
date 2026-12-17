@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -209,7 +209,7 @@
 <ul>
 <li>Check the menu says "GitHub Copilot: Connected", and start a new session: one that was open before may not have the hooks.</li>
 <li>If Copilot prints "Invalid hook configuration" naming <code>wingmirror.json</code> when it starts, it does not accept the file as this version writes it.</li>
-<li>If <code>COPILOT_HOME</code> is set in your shell, the file may have gone to <code>~/.copilot</code> and not where Copilot looks. Run <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code> from that shell.</li>
+<li>If <code>COPILOT_HOME</code> is set in your shell, the file may have gone to <code>~/.copilot</code> and not where Copilot looks. Run <code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code> from that shell.</li>
 <li>In a sandboxed session the hook may not be allowed to read its script or reach the app.</li>
 </ul>
 <p><strong>A Cursor session is not on the panel.</strong> The connection has not been run under a real Cursor session, so the first thing to rule out is that Cursor is not loading or running the hooks:</p>
@@ -246,15 +246,17 @@
 <p><strong>The action grid says "Actions file has a problem".</strong> The reason is beside it, naming the entry and the rule. Fix <code>actions.json</code> and save it; the last good set of buttons stays until then.</p>
 <p><strong>A card posted by an agent is nowhere to be seen.</strong> Cards show in the Messages widget only. Add it to a page.</p>
 <h2 id="starting-and-updating-problems">Starting and updating problems</h2>
+<p><strong>No Dock icon after installation.</strong> Look for the dotted <strong>w</strong> in the menu bar. Choose <strong>Setup…</strong> or <strong>Panel → Show Panel</strong>. If the icon is missing, open Wingmirror from Applications.</p>
+<p><strong>macOS blocks the download.</strong> Check that your Mac has Apple silicon and runs macOS 14 or later. Use the <a href="/docs/install/#from-a-release">official disk image</a>. If macOS still reports that the app is damaged or cannot be verified, leave your security settings in place and <a href="#top">report the problem</a>.</p>
 <p><strong>Git says “Repository not found” or asks for credentials.</strong> Check the HTTPS address against <a href="/docs/install/#from-source">the source instructions</a>. Cloning a public repository over HTTPS requires no GitHub sign-in. If Git asks for a password, cancel and check whether your Git configuration rewrites GitHub URLs.</p>
 <p><strong>Git says the destination already exists.</strong> If the existing <code>wingmirror-mac</code> folder is your checkout, open it in Terminal and follow <a href="/docs/files/#updating">Updating</a>. Otherwise choose a different parent folder for the clone.</p>
 <p><strong>The build cannot find Swift, the SDK or a SwiftUI method.</strong> Check <code>swift --version</code> and <code>xcrun --sdk macosx --show-sdk-version</code> in Terminal. If either fails or the selected SDK is old, check the active developer tools with <code>xcode-select --print-path</code> and use a current <a href="/docs/building/">Xcode toolchain</a>.</p>
 <p><strong>The build succeeded but no window opened.</strong> A first build installs the app without launching it. Open it from Terminal with <code>open "$HOME/Applications/Wingmirror.app"</code>. Look for the dotted “w” in the menu bar and choose <strong>Setup…</strong>. If the panel is hidden, choose <strong>Show Panel</strong>.</p>
-<p><strong>The previous build is still running.</strong> A rebuild without <code>--restart</code> leaves an open app running. Finish pending approvals, choose <strong>Quit Wingmirror</strong>, then reopen the installed copy. The menu shows the running version. To check the version on disk, run <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version</code>. Reconnect MCP clients to pick up the replacement too.</p>
-<p><strong>The installer reports a failed replacement.</strong> Keep the build folder named in the error. If the final signature check fails, the installer attempts to put the previous bundle back. A rollback failure can leave the previous bundle in that folder. Inspect the error before retrying.</p>
+<p><strong>The previous source build is still running.</strong> A rebuild without <code>--restart</code> leaves an open app running. Finish pending approvals, choose <strong>Quit Wingmirror</strong>, then reopen the installed copy. The menu shows the running version. To check the version on disk, run <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version</code>. Reconnect MCP clients to pick up the replacement too.</p>
+<p><strong>The source build reports a failed replacement.</strong> Keep the build folder named in the error. If the final signature check fails, the installer attempts to put the previous bundle back. A rollback failure can leave the previous bundle in that folder. Inspect the error before retrying.</p>
 <p><strong>"Wingmirror could not start".</strong> It could not listen on 127.0.0.1:7317. Another copy is usually already running: look for its icon in the menu bar. Otherwise another program has the port:</p>
 <pre tabindex="0"><code>lsof -nP -iTCP:7317 -sTCP:LISTEN</code></pre>
-<p><strong>"Could not check for updates".</strong> Wingmirror checks GitHub for published releases. Check the network connection and open the <a href="https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1">release page</a> in your browser. GitHub can temporarily limit update checks. Follow <a href="/docs/files/#updating">Updating</a> to rebuild from the latest source.</p>
+<p><strong>"Could not check for updates".</strong> Wingmirror checks GitHub for published releases. Check the network connection and open the <a href="https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1">release page</a> in your browser. GitHub can temporarily limit update checks. See <a href="/docs/files/#updating">Updating</a> for both the downloaded app and source builds.</p>
 <h2 id="shopify-problems">Shopify problems</h2>
 <p><strong>The panel stays on “Fetching the figures”.</strong> After 20 seconds Wingmirror suggests checking your connection and looking for a macOS Keychain prompt behind other windows. With multiple stores, <strong>Next store</strong> switches to another store while you wait. Check that it names the Wingmirror copy you opened before allowing access. Then choose <strong>Check Now</strong> for the store.</p>
 <p>The menu says how each store stands under <strong>Shopify</strong>, and the widget says the same in a sentence. While there is a problem the last figures stay up, with their age.</p>

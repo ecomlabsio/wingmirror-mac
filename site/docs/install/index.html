@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install and set up · Wingmirror docs</title>
-<meta name="description" content="Build Wingmirror from source, open Setup and connect your first agent.">
+<meta name="description" content="Install Wingmirror on your Mac, try a sample request and connect your first coding tool.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/docs/install/">
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://wingmirror.app/docs/install/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Install and set up · Wingmirror docs">
-<meta property="og:description" content="Build Wingmirror from source, open Setup and connect your first agent.">
+<meta property="og:description" content="Install Wingmirror on your Mac, try a sample request and connect your first coding tool.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -190,7 +190,7 @@
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li><strong>Mac</strong> — Apple Silicon running macOS 14 or later.</li>
-<li><strong>Build tools</strong> — a current version of Xcode or the matching Command Line Tools with the <a href="/docs/building/">macOS SDK</a>.</li>
+<li><strong>Build tools</strong> — only needed to <a href="/docs/building/">build from source</a>. The download runs without Xcode.</li>
 <li><strong>Display</strong> — use a window or fill a display of your choice.</li>
 <li><strong>Agent</strong> — Claude Code, Codex, GitHub Copilot, Cursor or a local agent that can send an HTTP request. You can run <strong>Send Test</strong> before connecting one.</li>
 </ul>
@@ -228,14 +228,21 @@
 <p>We’ve checked other screen sizes with automated tests and screenshots. See <a href="/docs/status/">what we’ve tested on hardware</a>.</p>
 <h2 id="install">Install</h2>
 <h3 id="from-a-release">From a release</h3>
-<p>Wingmirror is available as source code. There is no downloadable app or disk image yet. Follow <a href="#from-source">From source</a> to build the app on your Mac.</p>
+<p><a href="https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg">Download Wingmirror 1.0.1 for Mac</a> · <a href="https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg.sha256">SHA-256 checksum</a></p>
+<p>The download is signed and notarised. It works on Apple silicon Macs with macOS 14 or later. You don’t need Xcode.</p>
+<ol>
+<li>If Wingmirror is running, finish pending requests and choose <strong>Quit Wingmirror</strong> from the dotted <strong>w</strong> in the menu bar.</li>
+<li>Open <code>Wingmirror-1.0.1.dmg</code> and drag <strong>Wingmirror</strong> to <strong>Applications</strong>.</li>
+<li>Eject the disk image. Open <strong>Applications</strong> in Finder and double-click <strong>Wingmirror</strong>.</li>
+<li>Look for the dotted <strong>w</strong> in the menu bar. Choose <strong>Show Demo</strong> to try the panel with sample data.</li>
+</ol>
 <h3 id="from-source">From source</h3>
 <p>For a first install, open Terminal in the folder where you want to keep the source. With the <a href="/docs/building/">build tools</a> installed, run the following commands together. If you already have a checkout, follow <a href="/docs/files/#updating">Updating</a>.</p>
 <pre tabindex="0"><code>git clone https://github.com/ecomlabsio/wingmirror-mac.git &amp;&amp;
 cd wingmirror-mac &amp;&amp;
 tools/make-app.sh &amp;&amp;
 open "$HOME/Applications/Wingmirror.app"</code></pre>
-<p>The script installs <code>~/Applications/Wingmirror.app</code>. The last command opens the app. If a step fails, see <a href="/docs/troubleshooting/#starting-and-updating-problems">startup help</a> or the <a href="/docs/building/">build guide</a>.</p>
+<p>The script installs <code>~/Applications/Wingmirror.app</code>. The last command opens the app. In the Terminal examples for connecting agents and creating widgets, replace <code>/Applications/Wingmirror.app</code> with <code>$HOME/Applications/Wingmirror.app</code> for this build. If a step fails, see <a href="/docs/troubleshooting/#starting-and-updating-problems">startup help</a> or the <a href="/docs/building/">build guide</a>.</p>
 <h3 id="first-launch">First launch</h3>
 <p>Look for a dotted “w” with a solid block in the Mac menu bar. Wingmirror has no Dock icon. <strong>Setup</strong> opens automatically the first time you launch the app. Choose <strong>Setup…</strong> in the menu to reopen it. The panel opens on the Edge if attached, otherwise in a window. Follow the <a href="/docs/overview/#quick-start">quick start</a> to check the panel and connect an agent.</p>
 <p>When the app opens it may also ask one or two questions, each at most once per launch:</p>
@@ -282,7 +289,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 </tbody>
 </table>
 </div>
-<p>It asks for nothing else: not Accessibility, not Screen Recording, not Full Disk Access.</p>
+<p>You can use a mouse or trackpad without enabling Input Monitoring. Wingmirror doesn’t need Accessibility, Screen Recording or Full Disk Access. If you connect Shopify, macOS may ask for access to the store’s saved Keychain item.</p>
 <p><strong>An ad hoc build and Input Monitoring.</strong> macOS ties Input Monitoring to the app's signature. If an ad hoc rebuild leaves touch off despite Wingmirror appearing as allowed, first try switching permission off and on and reopening the app. If the old entry persists, the following command clears Wingmirror's Input Monitoring grant. Use it only if you need to grant access again.</p>
 <pre tabindex="0"><code>tccutil reset ListenEvent app.wingmirror.Wingmirror</code></pre>
 <p>In the menu, choose <strong>Open Input Monitoring Settings…</strong>, switch Wingmirror on, then quit and reopen the app. If you build often, see <a href="/docs/building/">local signing options</a>.</p>

@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -261,10 +261,10 @@
 <li>A request through <code>/hooks/agent/&lt;name&gt;/permission</code> is badged <strong>Advisory approval</strong> on the panel, always. The app cannot tell whether the agent will obey the answer. Where the request comes from a hook the agent waits on, a Deny does block the call, but that is the hook's doing; keep the agent's own permission settings as the real guard.</li>
 </ul>
 <p>All three routes run on the same Mac as Wingmirror. Open the app before testing the connection.</p>
-<p><strong>Finding the executable.</strong> These commands assume the <a href="/docs/install/#from-source">default source install</a>. If you chose a different folder, substitute its path. To check the installed version and print the full path for an MCP client, run these commands in Terminal.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
-printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code></pre>
-<p>Shell commands expand <code>$HOME</code>. In JSON and JSONC, replace <code>/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror</code> with the full path printed above. Keep existing server entries and add only the <code>wingmirror</code> entry. For Claude Code you can use <strong>Copy MCP Setup Command</strong> from the menu.</p>
+<p><strong>Finding the executable.</strong> These commands use <a href="/docs/install/#from-a-release">the downloaded app</a> in Applications. If you built from source or chose another folder, use the path to that copy. To check the installed version and print the full path for an MCP client, run these commands in Terminal.</p>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" --version
+printf '%s\n' "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code></pre>
+<p>For a default <a href="/docs/install/#from-source">source build</a>, use <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code> in Terminal. In JSON and JSONC, always use the full path printed above. Keep existing server entries and add only the <code>wingmirror</code> entry. For Claude Code you can use <strong>Copy MCP Setup Command</strong> from the menu.</p>
 <h2 id="comparison">Comparison</h2>
 <p>“Documented” means the tool’s reference describes the behaviour. See <a href="#how-much-of-this-has-been-tried">what we’ve tried</a> for live and simulated checks.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
@@ -293,7 +293,7 @@ printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</cod
 <p><strong>On the panel</strong> you can follow activity, see the model and approve or deny requests. If the panel receives no answer within 590 seconds, Codex handles the prompt itself.</p>
 <p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect Codex…</strong> in the menu. Then trust the hooks in Codex: <code>/hooks</code> in the terminal, or <strong>Settings → Hooks</strong> in the desktop app. Until you do, the hooks send nothing. Details: <a href="/docs/codex/">Connecting Codex</a>.</p>
 <p>For notes and questions, in Codex's documented form (untested):</p>
-<pre tabindex="0"><code>codex mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>codex mcp add wingmirror -- "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p><strong>Limits:</strong></p>
 <ul>
 <li>No context figure: nothing Codex sends is a percentage or a window size.</li>
@@ -306,12 +306,12 @@ printf '%s\n' "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</cod
 <p><strong>Connect:</strong> press <strong>Connect</strong> in the setup window, or choose <strong>Connect GitHub Copilot…</strong> in the menu. Both are shown only if <code>~/.copilot</code> exists. One file is written, <code>~/.copilot/hooks/wingmirror.json</code>, and nothing else of Copilot's is touched. Do not edit that file by hand: the menu then shows the connection as out of date, and updating it writes the file again. Details: <a href="/docs/github-copilot/">Connecting GitHub Copilot</a>.</p>
 <p><strong>Approve and Deny</strong> are off as connected: a request is answered in Copilot and the card only says one is waiting. Tick <strong>Ask on the Panel Before Risky Commands</strong>, under <strong>GitHub Copilot</strong> in the menu, to register Copilot's permission hook as well. Copilot puts every request through that hook before its own rules, so the app answers at once, leaving the request to Copilot, unless the command looks destructive (<code>rm</code>, <code>sudo</code>, <code>git push</code>, <code>git reset --hard</code>, <code>--force</code>, a deploy or publish, <code>terraform apply</code>, <code>kubectl delete</code> and the like). Those wait up to five minutes for a tap. With no answer Copilot asks in its own way.</p>
 <p>For notes and questions, in Copilot's documented form (untested):</p>
-<pre tabindex="0"><code>copilot mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>copilot mcp add wingmirror -- "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p><strong>Limits:</strong></p>
 <ul>
 <li>No model, no context figure and no helpers line. A tool shows once it has finished, not while it runs.</li>
 <li>A turn that is interrupted may go on reading as running until the next prompt.</li>
-<li>With <code>COPILOT_HOME</code> set in a shell only, connect from that shell: <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code>.</li>
+<li>With <code>COPILOT_HOME</code> set in a shell only, connect from that shell: <code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code>.</li>
 </ul>
 <p><strong>Not verified against a real install:</strong> whether Copilot loads the file and runs the hooks without asking you to trust them; whether the notification names its session as the other events do; what a tool's arguments look like; how hooks behave in a sandboxed session. What the permission hook is sent is not laid out in GitHub's reference, so the opt-in approvals are the least certain part.</p>
 <h2 id="the-bridge-script">The bridge script</h2>
@@ -430,7 +430,7 @@ if out:
   "mcpServers": {
     "wingmirror": {
       "type": "stdio",
-      "command": "/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror",
+      "command": "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror",
       "args": ["mcp"]
     }
   }
@@ -478,7 +478,7 @@ if out:
   }
 }</code></pre>
 <p>Timeouts here are in milliseconds. For notes and questions (untested):</p>
-<pre tabindex="0"><code>gemini mcp add wingmirror "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>gemini mcp add wingmirror "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p><strong>Limits:</strong></p>
 <ul>
 <li>Deny blocks the tool. Approve only lets it continue to Gemini's own confirmation, which may ask again at the keyboard; nothing in the documentation says an <code>allow</code> skips it. The panel is a gate before Gemini's own, not a replacement, and after Approve the card reads as running while Gemini may still be asking.</li>
@@ -534,7 +534,7 @@ export default Plugin.define({
     "servers": {
       "wingmirror": {
         "type": "local",
-        "command": ["/Users/YOU/Applications/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
+        "command": ["/Applications/Wingmirror.app/Contents/MacOS/Wingmirror", "mcp"]
       }
     }
   }
@@ -567,7 +567,7 @@ export default Plugin.define({
   }
 }</code></pre>
 <p>For notes and questions (untested):</p>
-<pre tabindex="0"><code>grok mcp add wingmirror -- "$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
+<pre tabindex="0"><code>grok mcp add wingmirror -- "/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" mcp</code></pre>
 <p><strong>Limits:</strong></p>
 <ul>
 <li><code>PreToolUse</code> is the only blocking event and fires for every tool call, hence <code>WM_MATCH</code>. Deny blocks. Nothing in the documentation says an allow skips Grok's own permission check, so Approve lets the call continue to it, and the card reads as running while Grok may still be asking.</li>

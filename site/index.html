@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://wingmirror.app/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Wingmirror · Review Claude Code and Codex requests by touch on Mac">
-<meta property="og:description" content="Keep working on your main screen. Review requests by touch on the Corsair Xeneon Edge or use a Mac window with your mouse or trackpad. Try the demo.">
+<meta property="og:description" content="Keep working on your main screen. Review requests by touch on the Corsair Xeneon Edge or use a Mac window with your mouse or trackpad. Free for Apple silicon Macs.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -35,7 +35,7 @@
 <a class="wide-only" href="#how">how it works</a>
 <a class="wide-only" href="#privacy">privacy</a>
 <a href="/docs/">docs</a>
-<a class="get" href="#install">[ get started ]</a>
+<a class="get" href="#install">[ install ]</a>
 </nav>
 </div>
 </header>
@@ -49,8 +49,8 @@
 <p class="lede">Building an app or website with Claude Code or Codex? Wingmirror puts approval requests on the <a href="#panel">Corsair Xeneon Edge</a> below your monitor. Glance down, review the change and tap Approve or Deny without switching windows.</p>
 <p class="screen-option">The touchscreen is optional. You can also use a Mac window with your mouse or trackpad.</p>
 <div class="cta">
-<a class="btn btn--solid" href="#panel">Watch the demo <span aria-hidden="true">↓</span></a>
-<a class="btn btn--line" href="#install">Build on Mac <span aria-hidden="true">↓</span></a>
+<a class="btn btn--solid" href="https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg">Download for Mac <span aria-hidden="true">↓</span></a>
+<a class="btn btn--line" href="#panel">Watch demo <span aria-hidden="true">↓</span></a>
 </div>
 <p class="release"><a href="#release">v1.0.1 release notes</a> · <a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub ↗</a> <span class="platform">Apple silicon · macOS 14+</span></p>
 </div>
@@ -349,29 +349,41 @@
 <div class="wrap section two two--top">
 <section id="install" class="stack" aria-labelledby="install-title">
 <p class="tag c-agents">E / Install</p>
-<h2 id="install-title" class="h2">Build from source.</h2>
-<p class="lede">For now, you’ll need Apple’s developer tools to build the app from <a href="https://github.com/ecomlabsio/wingmirror-mac">source code on GitHub</a>. A ready-to-install download is planned. Already installed it? <a href="/docs/files/#updating">Update your copy</a>.</p>
+<h2 id="install-title" class="h2">Get Wingmirror.</h2>
+<p class="lede">Free for Apple silicon Macs running macOS 14 or later. Signed by Ecommerce development ltd and notarised by Apple.</p>
+<div class="install-links">
+<a class="btn btn--solid" href="https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg">Download for Mac <span aria-hidden="true">↓</span></a>
+<span class="caption">v1.0.1 · 2.4 MB · <a href="https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg.sha256">SHA-256</a></span>
+</div>
 <ol class="steps">
-<li><div><span>Build and open Wingmirror</span><p>Install a current version of Xcode or the matching Command Line Tools with the macOS SDK. In Terminal, run this in your projects folder.</p>
-<pre tabindex="0" aria-label="First install commands"><code id="install-commands">git clone https://github.com/ecomlabsio/wingmirror-mac.git &amp;&amp;
+<li><div><span>Install the app</span><p>Quit any running copy. Open the downloaded disk image, drag Wingmirror to Applications, then eject the disk image.</p></div></li>
+<li><div><span>Try a sample request</span><p>Open Wingmirror from Applications. In Setup, choose <strong>Send Test</strong>. Answer the question on the panel. Either answer is safe.</p></div></li>
+<li><div><span>Explore the panel</span><p>Click the dotted <strong>w</strong> in the menu bar and choose <strong>Show Demo</strong>. When you’re ready, exit Demo and open Setup to connect your coding tool.</p>
+<a href="/docs/overview/#quick-start">Quick start</a></div></li>
+</ol>
+<div class="links">
+<a class="link" href="/docs/install/#from-a-release">Installation guide</a>
+<a class="link" href="/docs/files/#updating">Update an existing copy</a>
+</div>
+<details class="from-source">
+<summary>Build from source</summary>
+<p>For developers with Xcode or the matching Command Line Tools and macOS SDK. Run these commands in Terminal from your projects folder.</p>
+<pre tabindex="0" aria-label="Build from source commands"><code id="install-commands">git clone https://github.com/ecomlabsio/wingmirror-mac.git &amp;&amp;
 cd wingmirror-mac &amp;&amp;
 tools/make-app.sh &amp;&amp;
 open "$HOME/Applications/Wingmirror.app"</code></pre>
 <div class="install-links">
 <button id="copy-commands" type="button" hidden>Copy commands</button>
-<a href="/docs/install/#from-source">Full install instructions</a>
+<a href="/docs/install/#from-source">Source build guide</a>
 </div>
-<span id="copy-status" role="status"></span></div></li>
-<li><div><span>Try a sample request</span><p>Open Setup from the menu bar. With the Agents page visible, choose Send Test and answer the question on the panel. The test runs no commands.</p></div></li>
-<li><div><span>Connect an agent</span><p>Read the changes in Setup and choose Connect. For Codex, review and trust the hooks in <strong>Settings → Hooks</strong> or use <code>/hooks</code> in the terminal. Start a new local session and send a prompt to see its card.</p>
-<a href="/docs/overview/#quick-start">Quick start</a></div></li>
-</ol>
+<span id="copy-status" role="status"></span>
+</details>
 </section>
 <section id="requirements" class="stack" aria-labelledby="requirements-title">
 <p class="tag">F / Requirements</p>
 <h2 id="requirements-title" class="h2">What you need.</h2>
 <dl class="spec spec--plain">
-<div><dt>A Mac</dt><dd>macOS 14 or later on Apple silicon, with a <a href="/docs/building/">current Swift toolchain and macOS SDK</a>.</dd></div>
+<div><dt>A Mac</dt><dd>Apple silicon (M1 or later) and macOS 14 or later. No developer tools needed for the download.</dd></div>
 <div><dt>A screen</dt><dd>Touch controls currently require a <a href="/docs/install/#corsair-xeneon-edge">Corsair Xeneon Edge</a> in landscape. On any other display, use a mouse or trackpad.</dd></div>
 <div><dt>A coding tool</dt><dd>Use Claude Code or Codex for approvals. GitHub Copilot and Cursor support is experimental. Try Show Demo or Send Test without an agent.</dd></div>
 <div><dt>A Shopify store</dt><dd>Optional. <a href="/docs/shopify/#connecting-a-store">Connect a store</a>, then <a href="/docs/arranging-the-panel/#agents-and-shopify-side-by-side">add its widget</a> under Edit.</dd></div>
@@ -402,16 +414,16 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 <div class="stack">
 <h3>Up next</h3>
 <ol class="steps">
-<li><div><span>A Mac download</span><p>Install Wingmirror without having to build it yourself.</p></div></li>
 <li><div><span>Keep your place</span><p>Return to the open review after switching panel pages.</p></div></li>
-<li><div><span>Try the v1.1 preview</span><p>The <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">separate preview</a> adds local Grok Build status and a Duet shortcut. With saved instructions, Dot and Grok Bot can report tasks on this Mac. Updates can be missed. Approvals stay in the original apps.</p></div></li>
+<li><div><span>Test more coding tools</span><p>Check Copilot and Cursor activity against what happens in real projects.</p></div></li>
+<li><div><span>Try the v1.1 preview</span><p>The <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1">source-only preview</a> adds local Grok Build status and a Duet shortcut. With saved instructions, Dot and Grok Bot can report tasks on this Mac. Updates can be missed. Approvals stay in the original apps.</p></div></li>
 </ol>
 <p><strong>More touchscreens are planned.</strong> The Edge is the only model with touch support today. We haven’t confirmed other models or release dates.</p>
 <a class="link" href="/docs/roadmap/">Full roadmap</a>
 </div>
 </div>
 <div class="links">
-<a class="link" href="https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1">v1.0.1 source on GitHub ↗</a>
+<a class="link" href="https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1">v1.0.1 on GitHub ↗</a>
 <a class="link" href="/docs/troubleshooting/">Troubleshooting</a>
 <a class="link" href="https://github.com/ecomlabsio/wingmirror-mac/issues">Search existing reports ↗</a>
 <a class="link" href="https://github.com/ecomlabsio/wingmirror-mac/issues/new?template=bug_report.md">Report a bug on GitHub ↗</a>
@@ -423,7 +435,7 @@ open "$HOME/Applications/Wingmirror.app"</code></pre>
 </main>
 
 <footer class="wrap foot">
-<p class="doto"><a href="#install">build on Mac</a></p>
+<p class="doto"><a href="#install">get the app</a></p>
 <div class="foot-row">
 <strong>Free, MIT licensed.</strong>
 <nav class="foot-nav" aria-label="More">

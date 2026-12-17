@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -155,7 +155,7 @@
 <h1 id="top">Writing your own widgets</h1>
 <p>A widget is a folder with two files, <code>manifest.json</code> and <code>index.html</code>, in <code>~/Library/Application Support/Wingmirror/widgets/</code>. The panel scans for changes every two seconds. Each folder must pass the same checks as <code>widget validate</code>. It may contain at most 500 regular files, 500 subfolders and 32 MiB in total. Unreadable files, symbolic links inside the folder or incomplete scans keep it off the panel.</p>
 <p>To create a starter widget with the installed app, run this command in Terminal.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" widget new needs-me "Needs Me"</code></pre>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" widget new needs-me "Needs Me"</code></pre>
 <p>From a checkout, you can use Swift Package Manager instead.</p>
 <pre tabindex="0"><code>swift run Wingmirror widget new needs-me "Needs Me"</code></pre>
 <p>That creates a working widget that counts the sessions at work. Here it is changed to count the sessions waiting for you, and to turn to the accent colour when there are any.</p>

@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -181,7 +181,7 @@
 <h2 id="1-connect">1. Connect</h2>
 <p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect Codex…</strong> in the menu and confirm. The "Done" message lists the backups and reminds you of step 2.</p>
 <p>To connect from Terminal instead, use the installed app. Then <a href="#2-trust-the-hooks-in-codex">review the hooks in Codex</a>.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install codex</code></pre>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install codex</code></pre>
 <p><strong>In <code>~/.codex/hooks.json</code></strong>, one entry is added for each of nine events. Each runs <code>/bin/sh '~/Library/Application Support/Wingmirror/hooks/codex-hook.sh' &lt;path&gt;</code> (with the full path written out), which posts the event to <code>http://127.0.0.1:7317/hooks/codex/&lt;path&gt;</code>.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
 <table class="cols-4">
@@ -236,7 +236,7 @@
 <p>In the second and third cases the app also asks <strong>"Update the Codex connection?"</strong> when it opens, with <strong>Update</strong> and <strong>Later</strong>. After any of these, trust the hooks in Codex again (step 2).</p>
 <h2 id="disconnecting-codex">Disconnecting Codex</h2>
 <p>Choose <strong>Disconnect Codex</strong>. Wingmirror removes its entries from <code>hooks.json</code> and deletes that file if Wingmirror created it and it is now empty. It removes its own script from the start of <code>notify</code> in <code>config.toml</code>, preserving the rest of the command, including later edits. Existing files are backed up before changes. You can also disconnect from Terminal.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall codex</code></pre>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall codex</code></pre>
 <p>With the app not running, Codex behaves as if nothing were installed.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">

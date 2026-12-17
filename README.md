@@ -2,7 +2,7 @@
 
 Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. When Claude Code or Codex needs permission to edit a file or run a command, glance down, review the request and tap **Approve** or **Deny**. Your pointer stays in place on your main screen.
 
-[Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
+**[Download for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg)** · [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
 
 ![Wingmirror showing four sample coding sessions with a request for approval and a question](docs/images/panel-attention.png)
 
@@ -10,7 +10,20 @@ The display is optional. Use a mouse or trackpad in a Mac window, or [set up tou
 
 ## Quick start
 
-Wingmirror is available as source code only. To build it, install a current version of Xcode or the matching Command Line Tools with the macOS SDK. For a first install, run these commands in Terminal from your projects folder.
+[Download Wingmirror 1.0.1](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg.sha256)
+
+Quit any running copy. Open the downloaded disk image, drag **Wingmirror** to **Applications**, eject the disk image and open Wingmirror from Applications. The app is signed and notarised. No Xcode or Terminal required.
+
+1. Open the dotted **w** in the menu bar. Choose **Show Demo** to try a review with sample data. No account, agent or store is needed.
+2. Choose **Exit Demo**, open **Setup…** and use **Send Test** to check the panel.
+3. In Setup, review what will change and choose **Connect** for your coding tool. For Codex, [review and trust the hooks](docs/manual.md#2-trust-the-hooks-in-codex) before starting a new session.
+4. Start a local session in your coding tool and send a prompt. Look for its card on the **Agents** page.
+
+Already installed? Follow the [update instructions](https://wingmirror.app/docs/files/#updating).
+
+## Build from source
+
+If you prefer to build Wingmirror, install a current version of Xcode or the matching Command Line Tools with the macOS SDK. For a first build, run these commands in Terminal from your projects folder.
 
 ```sh
 git clone https://github.com/ecomlabsio/wingmirror-mac.git &&
@@ -19,12 +32,7 @@ tools/make-app.sh &&
 open "$HOME/Applications/Wingmirror.app"
 ```
 
-1. Open the dotted **w** in the menu bar. Choose **Show Demo** to try a review with sample data. No account, agent or store is needed.
-2. Choose **Exit Demo**, open **Setup…** and use **Send Test** to check the panel.
-3. In Setup, review what will change and choose **Connect** for your coding tool. For Codex, [review and trust the hooks](docs/manual.md#2-trust-the-hooks-in-codex) before starting a new session.
-4. Start a local session in your coding tool and send a prompt. Look for its card on the **Agents** page.
-
-Already installed? Follow the [update instructions](https://wingmirror.app/docs/files/#updating).
+This installs the app in `~/Applications`. Quit any other copy first. Both copies share settings.
 
 ## What works
 

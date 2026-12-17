@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -178,7 +178,7 @@
 <h2 id="what-is-written">What is written</h2>
 <p>Press <strong>Connect</strong> in the setup window, or choose <strong>Connect GitHub Copilot…</strong> in the menu and confirm. One file is written, <code>~/.copilot/hooks/wingmirror.json</code>, and nothing else of Copilot's is touched: Copilot loads every <code>.json</code> file in that folder as hooks, so Wingmirror keeps to a file of its own. The <code>hooks</code> folder is made if it is not there yet.</p>
 <p>To connect from Terminal instead, use the installed app.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code></pre>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks install copilot</code></pre>
 <p>The file holds one entry for each of eight events. Each runs <code>/bin/sh '~/Library/Application Support/Wingmirror/hooks/copilot-hook.sh' &lt;path&gt;</code> (with the full path written out), which posts the event to <code>http://127.0.0.1:7317/hooks/copilot/&lt;path&gt;</code>, gives up after a second, prints nothing and always succeeds. Copilot is told to give each five seconds.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
 <table class="cols-3">
@@ -232,7 +232,7 @@
 <p>The app does not ask about this when it opens; the menu line is where it shows. The script the hooks run is brought up to date by itself.</p>
 <h2 id="disconnecting-github-copilot">Disconnecting GitHub Copilot</h2>
 <p>Choose <strong>Disconnect GitHub Copilot</strong> to remove <code>wingmirror.json</code>. Wingmirror removes the <code>hooks</code> folder too if it created the folder and it is empty. You can also disconnect from Terminal.</p>
-<pre tabindex="0"><code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall copilot</code></pre>
+<pre tabindex="0"><code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror" hooks uninstall copilot</code></pre>
 <p>With the app not running, Copilot behaves as if nothing were installed.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">

@@ -34,7 +34,7 @@
 <a class="wide-only" href="/#what">what it does</a>
 <a class="wide-only" href="/#panel">see the panel</a>
 <a href="/docs/" aria-current="true">docs</a>
-<a class="get" href="/#install">[ build on Mac ]</a>
+<a class="get" href="/#install">[ download ]</a>
 </nav>
 </div>
 </header>
@@ -291,7 +291,7 @@ wait</code></pre>
 </div>
 <p>The six folders and files given as "for a spare port" are followed by a run on 7317 as well, in place of the real ones. <code>WINGMIRROR_PANEL_TOKEN</code>, <code>WINGMIRROR_TALLY_FILE</code>, <code>WINGMIRROR_SESSIONS_FILE</code>, <code>WINGMIRROR_LOG_FILE</code>, <code>WINGMIRROR_DEMO_DATA</code> and the three Shopify variables are ignored on 7317.</p>
 <h2 id="the-command-line">The command line</h2>
-<p>In this reference, <code>Wingmirror</code> stands for <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code> with the default install, or <code>swift run Wingmirror</code> from a checkout. Choose one subcommand at a time.</p>
+<p>In this reference, <code>Wingmirror</code> stands for <code>"/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code> for the downloaded app. Use <code>"$HOME/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"</code> for a default source build or <code>swift run Wingmirror</code> from a checkout. Choose one subcommand at a time.</p>
 <pre tabindex="0"><code>Wingmirror --version                              print the version and exit
 Wingmirror hooks install | uninstall | status       Claude Code
 Wingmirror hooks install codex | uninstall codex    Codex
@@ -307,7 +307,7 @@ Wingmirror diagnostics report &lt;log file&gt;             the diagnostics repor
 <p><code>swift test</code> covers the server's contract, the panel rules, the daily tally, the token scanner, the list of sessions kept across a restart, the reading of the Claude desktop app's records, the watching of Claude Code's own record of a session for a prompt answered at the keyboard, the MCP server driven from the outside, the installers for the four agents, screen placement, the widget kit, the display driver against a stand-in panel, terminal selection, the touch parser, and the diagnostics: what is said of a touch, what the panel may write and how fast, and the report made from a log. <code>WingmirrorAppTests</code> covers the app itself where that can be done without a person: the questions the menu asks before it acts and what each says, the menu bar mark with and without its dot, the count of sessions waiting against a bus started for the test, the setup window's wording and its test question, the words for where the panel is and the choices under <strong>Panel On</strong>, finding a session's process, the window that connects a Shopify store, and what an exported layout leaves out. Every bus a test starts takes a free port, never 7317. Three of its tests draw pictures for looking at and are skipped unless <code>WINGMIRROR_TEST_PICTURES</code> names a folder. The parsers are pinned to payloads captured from real sessions and the real panel, kept in <code>Tests/fixtures/</code> with paths and ids replaced. Those with no capture yet are listed under <a href="/docs/status/">Status and known limits</a>. <code>WingmirrorShopifyTests</code> covers the Shopify client against made-up answers in the shapes a real store gave: the fixed queries, both ways of signing in, every refusal and pause, the figures made from the answers, and the provider's pace. No test touches the network or the Keychain.</p>
 <h2 id="the-website">The website</h2>
 <p>The static website lives in <code>site/</code>. Edit the landing page in <code>site/index.html</code>. For the manual, edit <code>docs/manual.md</code>, <code>docs/widget-authoring.md</code>, <code>docs/integrations.md</code>, <code>docs/ROADMAP.md</code> or <code>tools/site-docs.css</code>. Register new second-level manual headings in the page list in <code>tools/make-site-docs.py</code>. That script uses Python 3 to generate the pages and search index in <code>site/docs/</code> and write <code>site/sitemap.xml</code>.</p>
-<p>Keep the landing page, <a href="/docs/overview/#quick-start">Quick start</a> and <a href="/docs/install/#from-source">From source</a> in sync. Point visitors to the source and build instructions until a signed and notarised download has been tested.</p>
+<p>Keep the landing page, <a href="/docs/overview/#quick-start">Quick start</a> and <a href="/docs/install/#install">installation guide</a> in sync. Distinguish the stable download from the preview build instructions.</p>
 <p>Run these commands from the repository root and include generated changes with their source files.</p>
 <pre tabindex="0"><code>python3 tools/make-site-docs.py
 python3 tools/make-site-docs.py --check
@@ -342,7 +342,7 @@ python3 tools/check-site.py</code></pre>
 </div>
 <p>The panel is plain HTML, CSS and JavaScript served by the app, with no build step. The app is one Swift package using Apple frameworks only.</p>
 <h2 id="making-a-release">Making a release</h2>
-<p>This is a packaging step for maintainers. For a local install, use <a href="/docs/install/#from-source">From source</a>. The following example creates <code>dist/Wingmirror-1.0.1.dmg</code> with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.</p>
+<p>This is a packaging step for maintainers. For a local install, <a href="/docs/install/#from-a-release">use the download</a> or <a href="/docs/install/#from-source">build from source</a>. The following example creates <code>dist/Wingmirror-1.0.1.dmg</code> with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.</p>
 <pre tabindex="0"><code>tools/make-release.sh 1.0.1</code></pre>
 <p>The script accepts these environment variables.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
@@ -359,7 +359,7 @@ python3 tools/check-site.py</code></pre>
 </table>
 </div>
 <p>For distribution, use a Developer ID Application identity and a saved Keychain profile. The script checks the signature and team of the app and disk image, hardened runtime, stapled ticket and Gatekeeper before replacing the output. You can repeat the checks with <code>tools/verify-release.sh dist/Wingmirror-1.0.1.dmg 1.0.1</code>. Test a fresh installation on a separate Mac before announcing the download.</p>
-<p>Without a Developer ID, the image is unsigned and the app uses the local development identity if available, otherwise an ad hoc signature. Keep these builds for local packaging tests. The script prints the image's size and SHA-256 and leaves publication to the maintainer. Developer ID signing, notarisation and first launch on a clean Mac still need <a href="/docs/status/">verification</a>.</p>
+<p>Without a Developer ID, the image is unsigned and the app uses the local development identity if available, otherwise an ad hoc signature. Keep these builds for local packaging tests. The script prints the image's size and SHA-256 and leaves publication to the maintainer.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">
 <a class="prev" href="/docs/own-widgets/" rel="prev"><span class="label">Previous</span>Writing your own widgets</a>

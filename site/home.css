@@ -344,8 +344,11 @@ html:has(#tour-viewer[open]) { overflow: hidden; }
 .steps li::before { content: "0" counter(step); color: var(--accent); }
 .steps li > div { display: grid; min-width: 0; gap: 10px; }
 .steps p { font: inherit; color: var(--soft); }
-.steps pre { white-space: pre-wrap; padding: 12px; background: var(--bg); font-size: 13px; }
-.steps code { overflow-wrap: anywhere; }
+.from-source { width: 100%; min-width: 0; border-top: 1px solid var(--line); color: var(--soft); font: 400 14px/1.5 var(--mono); }
+.from-source summary { cursor: pointer; padding: 14px 0; color: var(--fg); }
+.from-source summary:hover { color: var(--accent); }
+.from-source pre { margin: 14px 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); font-size: 13px; }
+.steps code, .from-source code { overflow-wrap: anywhere; }
 .steps a { justify-self: start; color: var(--fg); text-decoration-color: var(--accent); }
 .steps a:hover { color: var(--accent); }
 .install-links { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
