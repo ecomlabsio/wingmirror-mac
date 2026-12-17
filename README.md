@@ -48,7 +48,9 @@ Treat panel decisions like terminal prompts. Approving a live request can run a 
 Changing pages closes an open review. Reopen it on the Agents page. Claude Code can report a weekly quota without a five-hour reading. [See preview limits and test results](docs/manual.md#status-and-known-limits) and [what’s planned](docs/ROADMAP.md).
 
 - [Read the preview manual](docs/manual.md) or [search the stable guide](https://wingmirror.app/docs/).
-- [Troubleshoot a missing session](docs/manual.md#troubleshooting) or [report an issue](https://github.com/ecomlabsio/wingmirror-mac/issues). Use Show Demo for screenshots and redact private data.
+- [Troubleshoot a missing session](docs/manual.md#troubleshooting) or [search existing reports](https://github.com/ecomlabsio/wingmirror-mac/issues).
+- [Report a bug on GitHub](https://github.com/ecomlabsio/wingmirror-mac/issues/new?template=bug_report.md). Reports are public. Use **Show Demo** for screenshots and leave out private details.
+- [Report a security concern privately](https://github.com/ecomlabsio/wingmirror-mac/security/advisories/new).
 - [Build and test](docs/manual.md#building-from-source) · [Write a widget](docs/widget-authoring.md) · [Contribute](CONTRIBUTING.md)
 
 ## About

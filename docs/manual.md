@@ -1270,6 +1270,8 @@ The last line removes the Input Monitoring entry. A Shopify store that was not d
 
 ## Privacy and security
 
+If you find a security problem, [report it privately on GitHub](https://github.com/ecomlabsio/wingmirror-mac/security/advisories/new). Keep the details out of public issues.
+
 Wingmirror handles session and approval data on your Mac. There is no Wingmirror account or telemetry. The built-in network requests, local records and optional integrations are described below.
 
 - **It listens on 127.0.0.1 only.** Nothing off the Mac can reach it. It also refuses any request addressed to another host name, and its API, the agents' endpoints and the live stream refuse any request from a web page other than its own, so a page open in your browser cannot read your sessions or post a decision. The panel's own page, fonts and widget files are plain read-only files and are served to anything on the Mac that asks.
@@ -1607,6 +1609,8 @@ Without a Developer ID, the image is unsigned and the app uses the local develop
 
 ## Troubleshooting
 
+If these steps don’t help, [search existing reports](https://github.com/ecomlabsio/wingmirror-mac/issues) or [report a bug on GitHub](https://github.com/ecomlabsio/wingmirror-mac/issues/new?template=bug_report.md). Tell us what you tried, what happened and what you expected. Reports are public. Use **Show Demo** for screenshots and leave out passwords, tokens, chats, file paths, logs and store details. [Send security concerns privately](https://github.com/ecomlabsio/wingmirror-mac/security/advisories/new).
+
 ### Touch problems
 
 **Touch does nothing, or moves the Mac's pointer.** The menu says why on its Touch line. If Input Monitoring is not allowed, choose **Open Input Monitoring Settings…**, allow Wingmirror, then quit and reopen it: macOS applies the permission when the app next opens. If the line says it is waiting for the touch controller, check the USB-C cable; over HDMI the USB cable must be in too. If it says the panel is not on the Edge, the panel is in a window or on another display and touch is left with macOS: choose **Automatic** under **Panel ▸ Panel On** to put it back. If it says touch needs a Xeneon Edge, none is attached, and the panel is worked with the mouse.
@@ -1794,7 +1798,9 @@ Automated tests and simulated sessions cover more cases than we’ve tried on ha
 - **With real sessions** — compare Copilot, Cursor and MCP with their clients. Check simultaneous requests, long waits, restored cards, desktop sessions and the latest Claude Code events.
 - **On other Macs** — check setup, diagnostics, layout imports, shortcuts, permissions and updates. Compare the Git, usage and System figures with their original sources.
 
-[See what’s next](ROADMAP.md) or [report an issue](https://github.com/ecomlabsio/wingmirror-mac/issues).
+[See what’s next](ROADMAP.md) or [try the troubleshooting guide](#troubleshooting).
+
+Still stuck? [Search existing reports](https://github.com/ecomlabsio/wingmirror-mac/issues) or [report a bug on GitHub](https://github.com/ecomlabsio/wingmirror-mac/issues/new?template=bug_report.md). Reports are public. Use **Show Demo** for screenshots and leave out private details. [Send security concerns privately](https://github.com/ecomlabsio/wingmirror-mac/security/advisories/new).
 
 ## Licence
 

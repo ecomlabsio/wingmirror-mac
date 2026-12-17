@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting
+    url: https://wingmirror.app/docs/troubleshooting/
+    about: Check common fixes for setup, missing sessions and touch controls.
