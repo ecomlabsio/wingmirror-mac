@@ -76,8 +76,8 @@
   @keyframes sh-beat { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   /* Nothing moves by itself unless the owner's effects are on and the widget can be seen. */
   @media (prefers-reduced-motion: no-preference) {
-    .lively:not(.resting) .now i { animation: sh-pulse 2.2s ease-out infinite; }
-    .lively:not(.resting) .dot:not(.old) { animation: sh-beat 2.4s ease-in-out infinite; }
+    .lively:not(.resting) .now i { animation: sh-pulse 2.2s ease-out; }
+    .lively:not(.resting) .dot:not(.old) { animation: sh-beat 2.4s ease-in-out; }
     .lively:not(.resting) .bar div { transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
     .tabs .wm-button { transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease; }
   }
@@ -383,10 +383,12 @@
       name.type = "button";
       name.addEventListener("click", nextStore);
     }
-    const fresh = el("div", { class: "fresh wm-mono" });
+    const dot = el("i", { class: "dot" });
+    const age = room >= 520 ? el("span", {}) : null;
+    const fresh = el("div", { class: "fresh wm-mono" }, dot, age);
     const node = el("div", { class: "head" }, bag(room >= 700 ? 28 : 26), room >= 620 ? el("span", { class: "wm-label", text: "Shopify" }) : null, name, el("span", { class: "grow" }), fresh);
     // Where there is not the width for words, the dot alone still says fresh or not.
-    return { node, name, fresh, worded: room >= 520 };
+    return { node, name, dot, age };
   }
 
   function tabs(narrow) {
@@ -790,7 +792,9 @@
     const key = (old ? "o" : "f") + age + (reason || "");
     if (built.head.said === key) return;
     built.head.said = key;
-    built.head.fresh.replaceChildren(el("i", { class: "dot" + (old ? " old" : "") }), built.head.worded ? el("span", { text: !age ? "" : reason ? `as of ${age}` : `updated ${age}` }) : "");
+    // Updating the age must not recreate the dot and restart its animation every second.
+    built.head.dot.classList.toggle("old", old);
+    if (built.head.age) built.head.age.textContent = !age ? "" : reason ? `as of ${age}` : `updated ${age}`;
     if (built.trouble) built.trouble.textContent = reason || "";
     if (!reason) {
       if (built.troubled) { built.troubled = false; drawAgainst(); settle(); }

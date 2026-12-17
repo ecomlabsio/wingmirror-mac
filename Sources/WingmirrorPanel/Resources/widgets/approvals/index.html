@@ -44,7 +44,7 @@
   [data-theme="guildhall"] #root.asking { border-image: var(--gh-frame-bright) 30 / calc(30 * var(--gh-px)); background: var(--gh-grain), linear-gradient(180deg, #2E210D 0%, #20160B 40%, #17100A 100%); }
   :root[data-theme="guildhall"]:has(#root.asking) body::after { content: none; }
   [data-theme="guildhall"] #root.asking::before { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 calc(40 * var(--gh-px)) rgba(242, 193, 78, 0.34);
-    animation: gh-glow 2.8s ease-in-out infinite alternate; will-change: opacity; }
+    animation: gh-glow 1s ease-in-out 3 alternate; }
   @keyframes gh-glow { from { opacity: 0.25; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { [data-theme="guildhall"] #root.asking::before { animation: none; } }
   [data-theme="guildhall"] .project { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
@@ -290,7 +290,15 @@
   wm.subscribe("sessions", (value) => { sessions = value || []; render(); });
   // Whether a request fits is measured in the real typeface, so it is measured again once loaded.
   document.fonts.ready.then(() => { drawn = ""; render(); });
-  wm.subscribe("clock", () => { for (const node of root.querySelectorAll("[data-since]")) node.textContent = since(node.dataset.since); });
+  function tick() {
+    if (!wm.seen()) return;
+    for (const node of root.querySelectorAll("[data-since]")) {
+      const text = since(node.dataset.since);
+      if (node.textContent !== text) node.textContent = text;
+    }
+  }
+  wm.subscribe("clock", tick);
+  wm.onSeen(tick);
   wm.onResize((next) => { rows = next.rows; tight = false; drawn = ""; render(); });
 })();
 </script>

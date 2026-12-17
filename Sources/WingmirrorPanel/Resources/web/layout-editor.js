@@ -758,7 +758,7 @@
 
   // Which of the look's choices a page may have for itself is the host's to say; the theme,
   // where the bar is and what it shows belong to the whole panel.
-  const LOOK_KEYS = ["theme", "density", "accent", "accent_hue", "surface", "background", "rail", "wordmark", "theme_wording", "effects", "arrival", "arrival_again"];
+  const LOOK_KEYS = ["theme", "density", "accent", "accent_hue", "surface", "background", "rail", "wordmark", "theme_wording", "effects", "arrival", "arrival_again", "continuous_backdrops"];
   const ACCENT_NAMES = { amber: "Amber", cyan: "Cyan", green: "Green", violet: "Violet", rose: "Rose", white: "White" };
 
   function lookMain() {
@@ -872,6 +872,11 @@
       row("When an agent needs you", styles, { stacked: true }),
       el("p", { class: "edit-note", text: !on ? "Effects are off." : (chosen === "theme" ? `${own}, which is this theme's own. ` : "") + ARRIVAL_SAYS[arrivalIs(draft.look)] }),
       row("Remind", again, { under: "while it waits" }),
+      toggle("Animate backdrops", on && draft.look.continuous_backdrops !== false, (next) => {
+        draft.look.continuous_backdrops = next;
+        did = next ? "Backdrops moving" : "Backdrops still";
+        draw();
+      }, { disabled: !on, cls: "tall", under: "Turn off to save power on Agents and Ambient" }),
       el("div", { class: "edit-space" }),
       el("div", { class: "edit-foot" },
         el("p", { class: "edit-note", text: "Said again more gently. None of it plays while the Mac is set to reduce motion." }),

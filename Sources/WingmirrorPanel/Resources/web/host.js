@@ -136,7 +136,7 @@
     density: "large", accent: "amber", accent_hue: 200, surface: "flat", background: "black",
     ambient_minutes: 0, ambient_style: "drift", ambient_clock: "large", ambient_figures: true, ambient_quotes: false, ambient_still: false,
     rail: "bottom", wordmark: true, ambient_button: false, theme: "classic", theme_wording: true, effects: true,
-    arrival: "theme", arrival_again: 0,
+    arrival: "theme", arrival_again: 0, continuous_backdrops: true,
   };
   const PER_PAGE = ["density", "accent", "accent_hue", "surface", "background"];
   const DENSITY = { large: 1, standard: 0.8, fine: 0.66 };
@@ -255,6 +255,8 @@
       id: themeId(chosen), wording: themeOf(chosen).wording === true && chosen.theme_wording !== false,
       // Whether the short flourishes play: the owner's choice, and never against "reduce motion".
       effects: effectsOn(chosen),
+      // The backdrop itself tracks changes to Reduce Motion, even after the panel has loaded.
+      backdrops: chosen.effects !== false && chosen.continuous_backdrops !== false,
       vars, scale: scaleOf(chosen), style: chosen.surface === "cards" ? "cards" : "flat",
       bg: read("--wm-bg"), surface: read("--wm-surface"), track: read("--wm-track"), line: read("--wm-line"), border: read("--wm-border"),
       dim: read("--wm-dim"), muted: read("--wm-muted"), fg: read("--wm-fg"), accent: read("--wm-accent"), accentPressed: read("--wm-accent-pressed"),

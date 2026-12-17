@@ -123,7 +123,7 @@ public struct BusConfig {
     /// last heard from, which is every few seconds for a session with a heartbeat.
     public var sessionsRefreshSeconds: TimeInterval = 30
     /// The source version, also read by tools/make-app.sh via the executable's --version.
-    public static let defaultVersion = "1.0.1"
+    public static let defaultVersion = "1.0.2"
     public var version = BusConfig.defaultVersion
     /// Whether diagnostics are being recorded when the bus starts. `setDiagnostics` changes it.
     public var diagnostics = false

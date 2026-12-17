@@ -2,7 +2,7 @@
 
 Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. When Claude Code or Codex needs permission to edit a file or run a command, glance down, review the request and tap **Approve** or **Deny**. Your pointer stays in place on your main screen.
 
-**[Download for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg)** · [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.1)
+**[Download for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg)** · [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.2)
 
 ![Wingmirror showing four sample coding sessions with a request for approval and a question](docs/images/panel-attention.png)
 
@@ -10,7 +10,7 @@ The display is optional. Use a mouse or trackpad in a Mac window, or [set up tou
 
 ## Quick start
 
-[Download Wingmirror 1.0.1](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg.sha256)
+[Download Wingmirror 1.0.2](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg.sha256)
 
 Quit any running copy. Open the downloaded disk image, drag **Wingmirror** to **Applications**, eject the disk image and open Wingmirror from Applications. The app is signed and notarised. No Xcode or Terminal required.
 
@@ -20,6 +20,8 @@ Quit any running copy. Open the downloaded disk image, drag **Wingmirror** to **
 4. Start a local session in your coding tool and send a prompt. Look for its card on the **Agents** page.
 
 Already installed? Follow the [update instructions](https://wingmirror.app/docs/files/#updating).
+
+**New in 1.0.2** · Less drawing while idle. Animations are on by default. To save power, turn off **Animate backdrops** under **Edit → Look → Effects**, then tap **Done**. [Changelog](CHANGELOG.md)
 
 ## Build from source
 

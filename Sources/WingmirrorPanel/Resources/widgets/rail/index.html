@@ -202,11 +202,14 @@
   const tabs = document.getElementById("tabs");
 
   function showTime() {
+    if (!wm.seen()) return;
     const now = new Date();
-    clock.textContent = `${two(now.getHours())}:${two(now.getMinutes())}`;
+    const text = `${two(now.getHours())}:${two(now.getMinutes())}`;
+    if (clock.textContent !== text) clock.textContent = text;
   }
   showTime();
   wm.subscribe("clock", showTime);
+  wm.onSeen(showTime);
 
   // The theme's phrases are longer than the plain ones. Where the bar has no room for them, with
   // many pages or long names, the plain ones are used instead.

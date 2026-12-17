@@ -215,12 +215,18 @@
     while (notes.children.length > 1 && notes.scrollWidth > notes.clientWidth) notes.lastChild.remove();
   }
 
-  wm.subscribe("system", (value) => {
+  // Keep just the latest sample while another page covers the graphs.
+  let latest;
+  function refresh() {
+    if (!wm.seen() || latest === undefined) return;
+    const value = latest;
     const next = JSON.stringify(value || null);
     if (next === drawn) return;
     drawn = next;
     render(value || null);
-  });
+  }
+  wm.subscribe("system", (value) => { latest = value || null; refresh(); });
+  wm.onSeen(refresh);
 })();
 </script>
 </body>

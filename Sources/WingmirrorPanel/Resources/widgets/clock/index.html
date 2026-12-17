@@ -32,9 +32,13 @@
   const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function show() {
+    if (!wm.seen()) return;
     const now = new Date();
-    document.getElementById("time").textContent = `${two(now.getHours())}:${two(now.getMinutes())}${seconds ? ":" + two(now.getSeconds()) : ""}`;
-    document.getElementById("date").textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+    const time = document.getElementById("time"), date = document.getElementById("date");
+    const stamp = `${two(now.getHours())}:${two(now.getMinutes())}${seconds ? ":" + two(now.getSeconds()) : ""}`;
+    const day = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+    if (time.textContent !== stamp) time.textContent = stamp;
+    if (date.textContent !== day) date.textContent = day;
   }
   // The time is as large as the room allows, whatever the size and the type setting: eight
   // characters need more width than five, and a widget one row high has no room for the date.
@@ -48,6 +52,7 @@
   fit(size);
   show();
   wm.subscribe("clock", show);
+  wm.onSeen(show);
   wm.onResize(fit);
   wm.onSettings((next) => { seconds = next.seconds === true; show(); });
 })();

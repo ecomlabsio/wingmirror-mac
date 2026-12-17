@@ -20,10 +20,11 @@ TOUR = "/panel/tour.mp4"
 VIEWS = {f"/panel/{name}.png" for name in ("agents", "review", "usage", "store", "desk")}
 REPO = "ecomlabsio/wingmirror-mac"
 SOURCE = "https://github.com/" + REPO
-VERSION = "v1.0.1"
+VERSION = "v1.0.2"
 RELEASE = f"{SOURCE}/releases/tag/{VERSION}"
 DOWNLOAD = f"{SOURCE}/releases/download/{VERSION}/Wingmirror-{VERSION[1:]}.dmg"
 CHECKSUM = DOWNLOAD + ".sha256"
+CHANGELOG = SOURCE + "/blob/main/CHANGELOG.md"
 ISSUES = SOURCE + "/issues"
 BUG_REPORT = ISSUES + "/new?template=bug_report.md"
 SECURITY_REPORT = SOURCE + "/security/advisories/new"
@@ -97,7 +98,7 @@ class Page(HTMLParser):
         if url in ("/", "/docs/install/") and CHECKSUM not in links:
             self.errors.append(f"{self.path}: missing the disk image checksum")
         if url == "/":
-            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, "/docs/troubleshooting/", "/docs/install/#from-a-release", "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
+            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, CHANGELOG, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, "/docs/troubleshooting/", "/docs/install/#from-a-release", "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
                 if link not in links:
                     self.errors.append(f"{self.path}: missing launch link {link}")
         noindex = "noindex" in self.meta.get("robots", "").lower()
@@ -122,7 +123,7 @@ def destination(link, source, anchor):
         if parsed.hostname in ("github.com", "www.github.com", "raw.githubusercontent.com",
                                "api.github.com", "codeload.github.com") and re.match(
                 r"^/(?:repos/)?ecomlabsio/wingmirror\b", unquote(parsed.path), re.I) and link not in (
-                    SOURCE, RELEASE, DOWNLOAD, CHECKSUM, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, PREVIEW + "#quick-start"):
+                    SOURCE, RELEASE, CHANGELOG, DOWNLOAD, CHECKSUM, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, PREVIEW + "#quick-start"):
             raise ValueError(f"link to the source repository at {SOURCE}")
         if parsed.hostname not in ("wingmirror.app", "www.wingmirror.app"):
             return None

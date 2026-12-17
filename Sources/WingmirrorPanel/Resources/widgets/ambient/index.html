@@ -17,9 +17,8 @@
   /* Every length below is for the whole panel, 2560 by 720. Given less room than that the page
      sets --s under 1 and all of it is drawn smaller together, the small lettering only so far. */
   :root { --s: 1; }
-  /* The time wanders a little, so nothing sits on the same pixels for hours. The owner can
-     have it hold still instead; what is behind it moves either way. */
-  #face { position: absolute; left: calc(150px * var(--s)); top: calc(150px * var(--s)); transition: transform 40s linear; will-change: transform; }
+  /* The clock can change position once a minute independently of the backdrop. */
+  #face { position: absolute; left: calc(150px * var(--s)); top: calc(150px * var(--s)); transition: transform 1.5s ease-in-out; }
   #time { font-size: calc(260px * var(--s)); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--wm-fg); }
   #date { margin-top: calc(18px * var(--s)); font-size: max(22px, calc(34px * var(--s))); color: var(--wm-muted); }
   /* The small clock: two fifths of the size, the date kept large enough to read. */
@@ -30,7 +29,7 @@
   #line { position: relative; height: max(30px, calc(44px * var(--s))); margin-top: calc(30px * var(--s)); font-family: var(--wm-font-text); font-size: max(22px, calc(34px * var(--s))); font-weight: 400; line-height: max(30px, calc(44px * var(--s))); color: var(--wm-muted); }
   #line span { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 1s ease; }
   @media (prefers-reduced-motion: reduce) {
-    #face, #line span { transition: none; will-change: auto; }
+    #face, #line span { transition: none; }
   }
   #line span.on { opacity: 1; }
   #line[hidden] { display: none; }
@@ -109,7 +108,8 @@
   const line = document.getElementById("line");
   line.hidden = !quotes;
   // Only a plain false hides the figures, so a layout saved before the setting existed keeps them.
-  document.getElementById("foot").hidden = settings.figures === false || layer === "backdrop";
+  const figures = settings.figures !== false && layer !== "backdrop";
+  document.getElementById("foot").hidden = !figures;
   // Under Guildhall the drifting lights are embers rising from a hearth, and the lines beneath
   // the clock and the word for the agents are the theme's own, unless its wording is off.
   const hearth = !!theme && theme.id === "guildhall";
@@ -117,19 +117,19 @@
   // The theme's words for this page's labels: the plain ones on the left, its own on the right.
   const WORDS = worded ? { "Agents open": "In the party" } : {};
   for (const label of document.querySelectorAll("#foot .wm-label")) label.textContent = WORDS[label.textContent] || label.textContent;
-  let sessions = [];
 
   // ---- the time and the few figures worth seeing from across the room ----
   const two = (n) => String(n).padStart(2, "0");
   const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  let minute = -1;
+  let shownMinute = -1;
   function showTime() {
     const now = new Date();
-    if (now.getMinutes() === minute) return;
-    minute = now.getMinutes();
+    const minute = Math.floor(now.getTime() / 60000);
+    if (minute === shownMinute) return;
+    shownMinute = minute;
     if (clock !== "off") {
-      document.getElementById("time").textContent = `${two(now.getHours())}:${two(minute)}`;
+      document.getElementById("time").textContent = `${two(now.getHours())}:${two(now.getMinutes())}`;
       document.getElementById("date").textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
     }
     if (quotes) showLine(now);
@@ -287,9 +287,10 @@
   }
   function figure(id, text, unit) {
     const node = document.getElementById(id);
-    node.hidden = text === null;
+    if (node.hidden !== (text === null)) node.hidden = text === null;
     if (text === null) return;
     const number = node.querySelector("b");
+    if (number.textContent === text + (unit || "")) return;
     number.textContent = text;
     if (unit) { const small = document.createElement("small"); small.textContent = unit; number.append(small); }
     clear();
@@ -317,7 +318,7 @@
 
   // ---- what is behind it all: the panel's shared backdrop, at whatever size this page is ----
   // Drift has one light for each session, and under Guildhall is drawn as embers instead.
-  const backdrop = layer === "face" ? null : wmBackdrop(sky, style, theme);
+  const backdrop = layer === "face" ? null : wmBackdrop(sky, style, theme, { still: theme?.backdrops === false });
 
   // Where this cannot be seen, as the settings area's picture of the page cannot while the page
   // itself is up over it, the picture rests and the time is left as it was. Both are brought
@@ -329,8 +330,15 @@
     if (seen && timed) showTime();
   });
   if (timed) wm.subscribe("clock", () => { if (wm.seen()) showTime(); });
-  wm.subscribe("sessions", (value) => { sessions = value || []; if (backdrop) backdrop.update({ sessions }); figure("agents", sessions.length ? String(sessions.length) : null); });
-  wm.subscribe("usage", (usage) => {
+  // Only Drift uses session IDs. The full-screen picture behind a separate
+  // clock has no figures of its own to update.
+  const lights = backdrop && style === "drift" && !hearth;
+  if (figures || lights) wm.subscribe("sessions", (value) => {
+    const sessions = value || [];
+    if (lights) backdrop.update({ sessions });
+    if (figures) figure("agents", sessions.length ? String(sessions.length) : null);
+  });
+  if (figures) wm.subscribe("usage", (usage) => {
     const limits = usage && usage.raw && usage.raw.rate_limits ? usage.raw.rate_limits : {};
     figure("five", percent(limits.five_hour), "%");
     figure("week", percent(limits.seven_day), "%");

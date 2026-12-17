@@ -74,7 +74,7 @@ window.wmBackdrop = (() => {
     let W = 0, H = 0;            // the canvas in pixels on the glass, which is what is drawn in
     let sessions = [], dim = 1, still = false;
     let wanted = true;           // start() and stop()
-    let request = 0;             // the frame asked for, while the loop runs
+    let timer = 0;              // exactly one timer while visible and moving
     let gone = false;
 
     /// A colour as the canvas reads it, as three numbers, so one can be drawn at any strength.
@@ -135,17 +135,22 @@ window.wmBackdrop = (() => {
       ctx.globalCompositeOperation = "source-over";
       ctx.lineWidth = 1.5;
       ctx.lineCap = "round";
+      // Batch the two colours. In particular, the first picture builds up 160 steps
+      // of trails and used to send up to 67,200 separate strokes to WebKit.
+      const bright = new Path2D(), faint = new Path2D();
       for (const mote of motes) {
         const a = angle(mote.x, mote.y, t);
         const nx = mote.x + Math.cos(a) * 3.2, ny = mote.y + Math.sin(a) * 3.2;
-        ctx.strokeStyle = tint(mote.age % 5 < 1 ? accent : thread, 0.7 * dim);
-        ctx.beginPath();
-        ctx.moveTo(mote.x, mote.y);
-        ctx.lineTo(nx, ny);
-        ctx.stroke();
+        const path = mote.age % 5 < 1 ? bright : faint;
+        path.moveTo(mote.x, mote.y);
+        path.lineTo(nx, ny);
         mote.x = nx; mote.y = ny; mote.age += 1;
         if (mote.age > 260 || nx < -10 || nx > W + 10 || ny < -10 || ny > H + 10) { mote.x = Math.random() * W; mote.y = Math.random() * H; mote.age = 0; }
       }
+      ctx.strokeStyle = tint(thread, 0.7 * dim);
+      ctx.stroke(faint);
+      ctx.strokeStyle = tint(accent, 0.7 * dim);
+      ctx.stroke(bright);
     }
 
     // ---- stars: a slow starfield, the brighter ones nearer and so a little quicker ----
@@ -218,7 +223,9 @@ window.wmBackdrop = (() => {
     }
 
     const draw = kind === "flow" ? flow : kind === "stars" ? starfield : kind === "embers" ? embers : drift;
-    const interval = 50;   // 20 frames a second
+    // The lights and stars move only a few pixels a second. Wake for a new
+    // picture instead of every refresh of a 60 or 120 Hz display.
+    const interval = kind === "drift" ? 200 : kind === "stars" ? 125 : 100;
     let time = 400;        // seconds, advancing only while the picture is running
 
     /// Something to look at at once, without waiting for a frame to come round: a frame as it
@@ -250,22 +257,18 @@ window.wmBackdrop = (() => {
       return true;
     }
 
-    // Keep the fraction of a frame left over on different refresh rates. A missed
-    // paint costs at most one drawing pass, and waking never fast-forwards the sky.
+    // Use elapsed time for motion, but never replay missed frames on wake.
     let last = 0;
-    function frame(now) {
-      request = requestAnimationFrame(frame);
-      const steps = Math.floor((now - last + 1) / interval);
-      if (steps < 1) return;
-      last += steps * interval;
-      time += Math.min(2, steps) * interval / 1000;
+    function frame() {
+      const now = performance.now();
+      time += Math.max(0, Math.min(2 * interval, now - last)) / 1000;
+      last = now;
       draw(time);
     }
-    /// Runs the loop or ends it, whichever everything that bears on it comes to.
     function sync() {
       const run = !gone && wanted && !still && !document.hidden && !calm.matches && W > 0 && H > 0;
-      if (run && !request) { last = performance.now(); request = requestAnimationFrame(frame); }
-      if (!run && request) { cancelAnimationFrame(request); request = 0; }
+      if (run && !timer) { last = performance.now(); timer = setInterval(frame, interval); }
+      if (!run && timer) { clearInterval(timer); timer = 0; }
     }
     function take(next) {
       const given = next || {};
@@ -294,11 +297,14 @@ window.wmBackdrop = (() => {
       update(next) {
         if (gone) return;
         const before = dim;
+        const previous = sessions;
         take(next);
         // Only what shows is drawn again: a light for a session that came or went, a new
         // brightness. Flow's lines take a new brightness as they go, unless nothing is moving.
         const lit = dim !== before;
-        if (kind === "flow" ? lit && !request : lit || (kind === "drift" && next && Array.isArray(next.sessions))) picture(time);
+        const changed = kind === "drift" && previous !== sessions &&
+          (previous.length !== sessions.length || previous.some((id, i) => id !== sessions[i]));
+        if (kind === "flow" ? lit && !timer : lit || changed) picture(time);
         sync();
       },
       destroy() {

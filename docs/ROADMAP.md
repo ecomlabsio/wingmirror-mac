@@ -1,6 +1,6 @@
 # Roadmap
 
-[Download Wingmirror 1.0.1 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.1/Wingmirror-1.0.1.dmg). This is the stable release for Apple silicon Macs running macOS 14 or later. The v1.1 preview is available from source only. See how to [install the stable app](manual.md#from-a-release) and review [known limits](manual.md#status-and-known-limits).
+[Download Wingmirror 1.0.2 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg). This is the stable release for Apple silicon Macs running macOS 14 or later. The v1.1 preview is available from source only. See how to [install the stable app](manual.md#from-a-release) and review [known limits](manual.md#status-and-known-limits).
 
 ## Up next
 

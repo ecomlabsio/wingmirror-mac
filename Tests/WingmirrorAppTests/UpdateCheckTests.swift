@@ -22,6 +22,9 @@ final class UpdateCheckTests: XCTestCase {
     func testStableVersionsCompareNumerically() {
         XCTAssertTrue(UpdateCheck.isNewer("v1.10.0", than: "1.9.9"))
         XCTAssertTrue(UpdateCheck.isNewer("1.0.1", than: "1.0"))
+        XCTAssertTrue(UpdateCheck.isNewer("v1.0.2", than: "1.0.1"))
+        XCTAssertFalse(UpdateCheck.isNewer("v1.0.2", than: "1.0.2"))
+        XCTAssertFalse(UpdateCheck.isNewer("v1.0.2", than: "1.1.0"))
         XCTAssertFalse(UpdateCheck.isNewer("v1.0.0", than: "1.0"))
         XCTAssertFalse(UpdateCheck.isNewer("1.9.9", than: "2.0.0"))
         XCTAssertFalse(UpdateCheck.isNewer("v1.0.0", than: "unknown"))

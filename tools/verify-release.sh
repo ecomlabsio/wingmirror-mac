@@ -1,6 +1,6 @@
 #!/bin/sh
 # Verify the final image and the app inside it, without launching or installing it.
-#   tools/verify-release.sh dist/Wingmirror-1.0.1.dmg 1.0.1 [--local-test]
+#   tools/verify-release.sh dist/Wingmirror-1.0.2.dmg 1.0.2 [--local-test]
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ] || { [ "$#" -eq 3 ] && [ "$3" != "--local-test" ]; }; then
   echo 'usage: tools/verify-release.sh image.dmg version [--local-test]' >&2

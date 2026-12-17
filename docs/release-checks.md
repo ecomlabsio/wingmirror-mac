@@ -4,6 +4,8 @@ Use an isolated test profile and sample sessions for integration checks. Port 73
 
 ## Every build
 
+- Check a fresh layout with **Effects** and **Animate backdrops** on. Save a still background, reopen and confirm it stays still while clocks, session changes and approvals continue. Check macOS Reduce Motion and the panel cover. Compare idle CPU with the prior release on the same layout.
+
 - Test Claude quota with just a weekly figure, a true five-hour zero, a partial report and a reset while idle. Confirm the weekly ring stays current and a fresh reading replaces the waiting state.
 - Check the release notes menu item opens the matching version, issues and roadmap. Verify the tagged source and update check without GitHub credentials.
 
@@ -34,4 +36,4 @@ Use an isolated test profile and sample sessions for integration checks. Port 73
 ## Before distribution
 
 - Use a test store to exercise credential replacement, a failed removal, retry and disconnect during a refresh. Verify that polling stops and no stale figures return.
-- Run `tools/verify-release.sh dist/Wingmirror-1.0.1.dmg 1.0.1` on the final disk image. Recheck its SHA-256 after downloading it anonymously. Check first launch on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.
+- Run `tools/verify-release.sh dist/Wingmirror-1.0.2.dmg 1.0.2` on the final disk image. Recheck its SHA-256 after downloading it anonymously. Check first launch on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.

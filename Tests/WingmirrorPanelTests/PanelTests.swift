@@ -507,7 +507,6 @@ final class PanelServingTests: XCTestCase {
     func testThePicturesRestWhileTheirWidgetsCannotBeSeen() async throws {
         let agents = String(decoding: try await get("/widgets/agents/index.html").data, as: UTF8.self)
         XCTAssertTrue(agents.contains("if (spaceHost.hidden || spaceDimmed || !wm.seen()) backdrop.stop(); else backdrop.start();"))
-        XCTAssertTrue(agents.contains("wm.onSeen(spaceRun);"))
         XCTAssertEqual(agents.components(separatedBy: "backdrop.start()").count - 1, 1, "the picture is started in one place, where every reason to stop it is weighed")
         let ambient = String(decoding: try await get("/widgets/ambient/index.html").data, as: UTF8.self)
         XCTAssertTrue(ambient.contains("if (backdrop && !wm.seen()) backdrop.stop();"))

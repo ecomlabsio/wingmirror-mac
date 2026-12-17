@@ -98,29 +98,22 @@
   .recent .decided.denied .what { text-decoration: line-through; }
   .quiet .recent .decided .verdict, .stale .recent .decided .verdict { color: var(--wm-muted); }
   /* What the session is doing this moment, under what it has done: the tool that is running,
-     or that it is thinking, and for how long. In the accent, with a slow glint while it works. */
+     or that it is thinking, and for how long. Pulse the dot briefly, then leave the accent
+     visible without repainting the text on every frame. */
   .doing { flex: none; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; min-width: 0; font-size: 24px; font-weight: 600; line-height: 30px; color: var(--wm-accent); white-space: nowrap; }
-  .doing .beat { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--wm-accent); animation: beat 1.6s ease-in-out infinite; }
-  .doing .what { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-    background: linear-gradient(100deg, var(--wm-accent) 42%, var(--wm-accent-pressed) 50%, var(--wm-accent) 58%) 0 0 / 240% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent; animation: glint 2.8s linear infinite; }
+  .doing .beat { flex: none; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  @media (prefers-reduced-motion: no-preference) {
+    #root.lively .col:not(.quiet) .doing .beat { animation: beat 1.5s ease-in-out 2; }
+  }
+  .doing .what { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .doing .for { flex: none; margin-left: auto; font-weight: 500; }
-  @keyframes beat { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-  @keyframes glint { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  @keyframes beat { 50% { opacity: 0.35; } }
   /* While something else needs you, it steps back with the rest of its card and holds still. */
   .quiet .doing { color: var(--wm-muted); }
-  .quiet .doing .beat { background: currentColor; animation: none; }
-  .quiet .doing .what { background: none; color: inherit; animation: none; }
   /* A session at rest says when it last did something, in the same place and quietly. */
   .doing.rested { color: var(--wm-muted); font-weight: 500; }
   .doing.rested .when { flex: 0 1 auto; min-width: 0; overflow: hidden; }
   .quiet .doing.rested, .stale .doing.rested { color: var(--wm-dim); }
-  #root:not(.lively) .doing .beat, #root:not(.lively) .doing .what { animation: none; }
-  #root:not(.lively) .doing .what { background: none; color: inherit; }
-  @media (prefers-reduced-motion: reduce) {
-    .doing .beat, .doing .what { animation: none; }
-    .doing .what { background: none; color: inherit; }
-  }
   /* A calm card tapped while a request waits opens nothing, and says why for a moment: plain
      words in the same place, never in the accent, and with effects on a small shake of the
      card. The request keeps the eye. */
@@ -477,7 +470,7 @@
     border-image: var(--gh-frame-bright) 30 / calc(30 * var(--gh-px)) / calc(5 * var(--gh-px)); box-shadow: 0 0 calc(22 * var(--gh-px)) rgba(242, 193, 78, 0.22); }
   [data-theme="guildhall"] .sheet { position: absolute; border-image-outset: 0; }
   [data-theme="guildhall"] .card::before, [data-theme="guildhall"] .sheet:not(.about)::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-    box-shadow: inset 0 0 calc(46 * var(--gh-px)) rgba(242, 193, 78, 0.34); animation: gh-glow 2.8s ease-in-out infinite alternate; will-change: opacity; }
+    box-shadow: inset 0 0 calc(46 * var(--gh-px)) rgba(242, 193, 78, 0.34); animation: gh-glow 1s ease-in-out 3 alternate; }
   @keyframes gh-glow { from { opacity: 0.25; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { [data-theme="guildhall"] .card::before, [data-theme="guildhall"] .sheet::before { animation: none; } }
   /* A session opened from its card is not asking for anything: the plain frame. */
@@ -724,8 +717,9 @@
     const line = node.parentNode;
     for (let form = Number(node.dataset.form) || 0; form < 3; form += 1) {
       const text = ageForm(node.dataset.since, form);
+      if (node.dataset.form === String(form) && node.textContent === text) return;
       if (node.textContent !== text) node.textContent = text;
-      node.dataset.form = String(form);
+      if (node.dataset.form !== String(form)) node.dataset.form = String(form);
       if (line.scrollWidth <= line.clientWidth + 1) break;
     }
   }
@@ -887,6 +881,9 @@
   function fitRested(node) {
     const when = node.querySelector(".when");
     const forms = node.dataset.forms ? node.dataset.forms.split("|") : restedForms(node.dataset.rested);
+    // A resize or a font change rebuilds the card. Between those, only a new
+    // age can change which wording fits.
+    if (node.getAttribute("aria-label") === forms[0]) return;
     node.setAttribute("aria-label", forms[0]);
     for (const form of forms) {
       if (when.textContent !== form) when.textContent = form;
@@ -1847,7 +1844,6 @@
   spaceHost.classList.toggle("wide", !!space && space[0] === "drift" && !ornate);
   const SPACE_MS = 400;
   let backdrop = null;      // the picture, made the first time there is somewhere to show it
-  let spaceStill = false;   // whether it was last told to hold still
   let spaceDimmed = false;  // whether a request open over the cards has it dimmed
   let spaceGrid = "";       // the columns, rows and size the places below were worked out for
   let spaceCells = new Map();   // place -> { x, y, w, h, l, r, alpha, from, to, start }: how much of the picture shows there
@@ -1895,7 +1891,10 @@
     if (!backdrop) return;
     if (spaceHost.hidden || spaceDimmed || !wm.seen()) backdrop.stop(); else backdrop.start();
   }
-  wm.onSeen(spaceRun);
+  wm.onSeen((visible) => {
+    spaceRun();
+    if (visible) tick();
+  });
   /// Nothing of the picture is on show: it stops drawing and is taken out of the page.
   function spaceRest() {
     cancelAnimationFrame(spaceFrame);
@@ -1925,16 +1924,14 @@
     spaceHost.classList.toggle("plain", !lively);
     spaceHost.classList.toggle("dimmed", dimmed);
     spaceDimmed = dimmed;
-    // With effects off it is one still frame.
     if (!backdrop) {
-      spaceStill = !lively;
       // Drift is not told of the sessions. It would then have a light for each, and with a
       // few sessions the few lights are as likely to be behind the cards as beside them; left
       // alone it has five of its own across the whole widget.
-      backdrop = wmBackdrop(spaceHost, space[0], theme, { intensity: ornate && space[0] === "drift" ? 0.5 : space[1], still: spaceStill, ground: !bare });
-    } else if (spaceStill !== !lively) {
-      spaceStill = !lively;
-      backdrop.update({ still: spaceStill });
+      backdrop = wmBackdrop(spaceHost, space[0], theme, {
+        intensity: ornate && space[0] === "drift" ? 0.5 : space[1], ground: !bare,
+        still: theme?.backdrops === false,
+      });
     }
     spaceRun();
     spaceMask();
@@ -2300,14 +2297,18 @@
       && Array.from(row.querySelectorAll(".wm-button")).every((button) => button.hidden || button.scrollWidth <= button.clientWidth + 1);
   }
 
+  function setText(node, value) {
+    if (node.textContent !== value) node.textContent = value;
+  }
   function tick() {
+    if (!wm.seen()) return;
     // Rows or columns that are no longer needed go once nothing has needed the owner for a while.
     if (pinned && plan.owed && Date.now() - askedAt >= CALM_MS) render();
-    for (const node of root.querySelectorAll("[data-since]")) { if (node.dataset.hours === "1") fitAge(node); else if (node.classList.contains("waiting")) showWaiting(node); else node.textContent = since(node.dataset.since, false); }
-    for (const node of root.querySelectorAll("[data-ago]")) node.textContent = ago(node.dataset.ago);
-    for (const node of root.querySelectorAll("[data-spent]")) node.textContent = spent(node.dataset.spent);
+    for (const node of root.querySelectorAll("[data-since]")) { if (node.dataset.hours === "1") fitAge(node); else if (node.classList.contains("waiting")) showWaiting(node); else setText(node, since(node.dataset.since, false)); }
+    for (const node of root.querySelectorAll("[data-ago]")) setText(node, ago(node.dataset.ago));
+    for (const node of root.querySelectorAll("[data-spent]")) setText(node, spent(node.dataset.spent));
     for (const node of root.querySelectorAll("[data-rested]")) fitRested(node);
-    for (const node of root.querySelectorAll("[data-quiet]")) { const text = quietText(node.dataset.quiet); if (node.textContent !== text) node.textContent = text; }
+    for (const node of root.querySelectorAll("[data-quiet]")) setText(node, quietText(node.dataset.quiet));
   }
 
   wm.subscribe("sessions", (value) => { sessions = value || []; render(); });
