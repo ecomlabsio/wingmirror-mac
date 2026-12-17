@@ -23,6 +23,8 @@ SOURCE = "https://github.com/" + REPO
 VERSION = "v1.0.1"
 RELEASE = f"{SOURCE}/releases/tag/{VERSION}"
 ISSUES = SOURCE + "/issues"
+BUG_REPORT = ISSUES + "/new?template=bug_report.md"
+SECURITY_REPORT = SOURCE + "/security/advisories/new"
 PREVIEW = SOURCE + "/tree/preview/v1.1"
 BUILD = (f"git clone {SOURCE}.git", "cd wingmirror-mac", "tools/make-app.sh",
          'open "$HOME/Applications/Wingmirror.app"')
@@ -89,7 +91,7 @@ class Page(HTMLParser):
             self.errors.append(f"{self.path}: include the complete first install commands in order")
         if url == "/":
             links = {link for _, link, anchor in self.links if anchor}
-            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, ISSUES, PREVIEW, "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
+            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, "/docs/troubleshooting/", "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
                 if link not in links:
                     self.errors.append(f"{self.path}: missing source launch link {link}")
         noindex = "noindex" in self.meta.get("robots", "").lower()
@@ -114,7 +116,7 @@ def destination(link, source, anchor):
         if parsed.hostname in ("github.com", "www.github.com", "raw.githubusercontent.com",
                                "api.github.com", "codeload.github.com") and re.match(
                 r"^/(?:repos/)?ecomlabsio/wingmirror\b", unquote(parsed.path), re.I) and link not in (
-                    SOURCE, RELEASE, ISSUES, PREVIEW, PREVIEW + "#quick-start"):
+                    SOURCE, RELEASE, ISSUES, BUG_REPORT, SECURITY_REPORT, PREVIEW, PREVIEW + "#quick-start"):
             raise ValueError(f"link to the source repository at {SOURCE}")
         if parsed.hostname not in ("wingmirror.app", "www.wingmirror.app"):
             return None

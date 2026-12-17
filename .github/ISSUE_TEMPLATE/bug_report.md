@@ -1,22 +1,24 @@
 ---
-name: Report a problem
-about: Describe a repeatable problem in Wingmirror
+name: Report a bug
+about: Tell us what went wrong in Wingmirror
+labels: bug
 ---
 
-Please use **Show Demo** for screenshots. This report is public. Leave out credentials, session content, file paths, local logs and store details.
+**This report is public.** For a security concern, [send a private report](https://github.com/ecomlabsio/wingmirror-mac/security/advisories/new) instead.
+
+<!-- Use Show Demo for screenshots. Leave out passwords, tokens, chats, file paths, logs and store details. -->
+
+### What did you try?
+
+<!-- A few steps help, even if it only happened once. -->
 
 ### What happened?
 
-Include what you expected and what you saw.
+### What did you expect?
 
-### Steps to reproduce
+### Your setup (optional)
 
-1.
-
-### Setup
-
-- Wingmirror version from **Release Notes** in the menu bar and whether you’re using the stable app or the preview
-- Build number if available, from the last `built` line in Terminal. Please leave out the rest of the line.
-- macOS version and display type
-- Agent name and version, if relevant
-- Does this happen in Show Demo?
+- Wingmirror version (look for Release Notes in the menu bar) and whether it’s the preview
+- macOS version and screen or touchscreen model
+- Coding tool, if relevant
+- Does it happen with Show Demo?

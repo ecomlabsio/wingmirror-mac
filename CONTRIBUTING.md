@@ -2,6 +2,10 @@
 
 Start with a small change and describe the behaviour it fixes. For a new integration, explain which events a provider actually sends, how a user disconnects and what happens if the app is closed. Label simulated and live results separately.
 
+## Reporting problems
+
+[Search existing reports](https://github.com/ecomlabsio/wingmirror-mac/issues) or [report a bug](https://github.com/ecomlabsio/wingmirror-mac/issues/new?template=bug_report.md). Reports are public. Use **Show Demo** for screenshots and leave out private data. [Report security concerns privately](SECURITY.md).
+
 ## Test safely
 
 Use an Apple silicon Mac with macOS 14 or later and a current Swift toolchain. Keep test builds on a spare port. The installed app uses port 7317 and can answer real requests.

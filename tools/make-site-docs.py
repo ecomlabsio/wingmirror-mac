@@ -941,6 +941,7 @@ class Builder:
             '<a href="%s">docs</a>' % self.href(here, None),
             '<a href="%s">status and known limits</a>' % self.href(here, "status"),
             '<a href="/docs/privacy/">privacy</a>',
+            '<a href="https://github.com/ecomlabsio/wingmirror-mac/issues/new?template=bug_report.md">report a bug on GitHub ↗</a>',
             "</nav>",
             "</div>",
             '<div class="small">',
