@@ -8,6 +8,7 @@ import WingmirrorPanel
 import WingmirrorShopify
 
 // Wingmirror                      menubar app: starts the bus and shows the panel
+// Wingmirror --ambient            show the ambient page once after startup, if no decision is waiting
 // Wingmirror --window             same, but in an ordinary window even when the Edge is attached
 // Wingmirror --headless           the bus only
 // Wingmirror --snapshot out.png   render the panel off screen, print checks, write a picture, quit
@@ -22,6 +23,7 @@ import WingmirrorShopify
 // Wingmirror hooks install codex | uninstall codex        Codex
 // Wingmirror hooks install copilot | uninstall copilot    GitHub Copilot
 // Wingmirror hooks install cursor | uninstall cursor      Cursor
+// Wingmirror hooks install | uninstall | status grok      Grok Build terminal
 // Wingmirror widget new <id> [name]      start a widget in your widgets folder
 // Wingmirror widget validate <folder>    check a widget folder
 // Wingmirror widget pack <folder>        zip a valid widget as <id>.wmwidget
@@ -126,6 +128,25 @@ if arguments.first == "hooks", arguments.count == 3, arguments[2] == "cursor" {
     exit(0)
 }
 
+if arguments.first == "hooks", arguments.count == 3, arguments[2] == "grok" {
+    guard commandPort == RunMode.livePort else { fail("Manage Grok Build hooks from the live app.") }
+    let grok = GrokInstaller.standard()
+    do {
+        switch arguments[1] {
+        case "install":
+            print(try grok.install() ? "Wrote \(grok.hooksURL.path). Restart Grok Build to load the status hooks." : "Already installed.")
+        case "uninstall":
+            print(try grok.uninstall() ? "Removed \(grok.hooksURL.path). Restart Grok Build." : "No Wingmirror registration found.")
+        case "status":
+            let status = grok.status()
+            print(status.current ? "Grok Build status hooks installed." : status.installed ? "Check the Grok Build helper." : "Grok Build status hooks not installed.")
+        default:
+            fail("usage: Wingmirror hooks install grok | uninstall grok | status grok")
+        }
+    } catch { fail("\(error)") }
+    exit(0)
+}
+
 if arguments == ["--version"] {
     print(AppDelegate.version)
     exit(0)
@@ -220,6 +241,7 @@ while let argument = remaining.popFirst() {
     switch argument {
     case "--headless": headless = true
     case "--window": options.preferWindow = true
+    case "--ambient": options.startAmbient = true
     case "--demo": options.demo = true
     case "--tap-approve": options.tapApprove = true
     case "--gate-check": options.gateCheck = true
@@ -255,7 +277,7 @@ while let argument = remaining.popFirst() {
         guard let path = remaining.popFirst() else { fail("--snapshot needs a file path") }
         options.snapshot = URL(fileURLWithPath: path)
     default:
-        fail("usage: Wingmirror [--window | --headless | --snapshot <png> [--demo] [--page <n>] [--eval <javascript>] [--inject-tap <x>,<y>] [--inject-drag <x1>,<y1>,<x2>,<y2>] [--inject-lost] [--tap-approve] [--gate-check] [--view-size <w>x<h>] [--settle <seconds>] | --setup-snapshot <png> | --shopify-snapshot <png>]\n   or: Wingmirror hooks install | uninstall | status\n       Wingmirror hooks install | uninstall  codex | copilot | cursor\n       Wingmirror widget new <id> [name] | validate <folder> | pack <folder>\n       Wingmirror mcp\n       Wingmirror diagnostics report <log file>")
+        fail("usage: Wingmirror [--ambient] [--window | --headless | --snapshot <png> [--demo] [--page <n>] [--eval <javascript>] [--inject-tap <x>,<y>] [--inject-drag <x1>,<y1>,<x2>,<y2>] [--inject-lost] [--tap-approve] [--gate-check] [--view-size <w>x<h>] [--settle <seconds>] | --setup-snapshot <png> | --shopify-snapshot <png>]\n   or: Wingmirror hooks install | uninstall | status\n       Wingmirror hooks install | uninstall  codex | copilot | cursor\n       Wingmirror hooks install grok | uninstall grok | status grok\n       Wingmirror widget new <id> [name] | validate <folder> | pack <folder>\n       Wingmirror mcp\n       Wingmirror diagnostics report <log file>")
     }
 }
 
@@ -397,6 +419,7 @@ if mode.isLive || (!mode.isSnapshot && environment["WINGMIRROR_SETTINGS"] != nil
         cursor.asksBeforeRisky = UserDefaults.standard.bool(forKey: "cursorAsksBeforeRisky")
         let cursorHooks = cursor.status()
         found["cursor"] = cursorHooks.installed && cursorHooks.current
+        found["grok-build"] = GrokInstaller.standard().status().current
         return found
     }
 }

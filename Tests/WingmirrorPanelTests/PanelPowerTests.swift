@@ -51,14 +51,15 @@ extension PanelServingTests {
         XCTAssertEqual(result as? Bool, true)
     }
 
-    /// Drive real widgets with a virtual clock. No display-rate callbacks should
+    /// Measure actual draws on both GPU and CPU paths. No display-rate callbacks should
     /// be pending for a still or covered picture, even after repeated data.
     @MainActor
     func testMovingBackdropsDefaultOnAndRespectVisibilityAndReducedMotion() async throws {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         configuration.userContentController.addUserScript(WKUserScript(source: """
-            Object.defineProperty(document, "hidden", { value: false });
+            Object.defineProperty(document, "hidden", { value: false, configurable: true });
+            \(Self.motionProbe)
             const media = window.matchMedia.bind(window);
             window.preference = Object.assign(new EventTarget(), { matches: false });
             window.matchMedia = query => query.includes("prefers-reduced-motion") ? preference : media(query);
@@ -74,27 +75,12 @@ extension PanelServingTests {
                     try await Task.sleep(nanoseconds: 25_000_000)
                 }
                 let result = try await web.callAsyncJavaScript("""
-                    let now = 1000, id = 0, paints = 0;
-                    const timers = new Map();
-                    performance.now = () => now;
-                    window.setInterval = (fn, ms) => { timers.set(++id, { fn, ms }); return id; };
-                    window.clearInterval = key => timers.delete(key);
-                    const context = CanvasRenderingContext2D.prototype;
-                    for (const name of ["fillRect", "clearRect"]) {
-                      const original = context[name];
-                      context[name] = function (...args) { paints++; return original.apply(this, args); };
-                    }
-                    function advance() {
-                      const before = paints;
-                      for (let i = 0; i < 50; i++) {
-                        for (const { fn, ms } of timers.values()) {
-                          if (ms < 100) throw Error("Unexpected high-frequency timer");
-                          now += ms;
-                          fn();
-                        }
-                      }
-                      return paints - before;
-                    }
+                    const draws = observeBackdrop();
+                    const check = async enabled => {
+                      const before = draws();
+                      await new Promise(resolve => setTimeout(resolve, 180));
+                      return before > 0 && (draws() > before) === enabled;
+                    };
                     const send = data => window.dispatchEvent(new MessageEvent("message", {
                       source: window, data: { wm: 1, ...data }
                     }));
@@ -105,23 +91,28 @@ extension PanelServingTests {
                     send({ type: "init", size: { width: innerWidth, height: innerHeight }, theme, settings });
                     await wm.ready();
                     sessions();
-                    const normal = () => timers.size === (moving ? 1 : 0) && advance() === (moving ? 50 : 0);
-                    const started = paints > 0 && normal();
+                    const started = await check(moving);
                     seen(false);
                     sessions();
-                    const covered = timers.size === 0;
+                    const covered = await check(false);
                     seen(true);
                     sessions();
-                    const resumed = normal();
+                    const resumed = await check(moving);
                     preference.matches = true;
                     preference.dispatchEvent(new Event("change"));
-                    const quiet = timers.size === 0;
+                    const quiet = await check(false);
                     preference.matches = false;
                     preference.dispatchEvent(new Event("change"));
-                    return { started, covered, resumed, quiet, restored: normal() };
+                    const restored = await check(moving);
+                    Object.defineProperty(document, "hidden", { value: true, configurable: true });
+                    document.dispatchEvent(new Event("visibilitychange"));
+                    const hidden = await check(false);
+                    Object.defineProperty(document, "hidden", { value: false, configurable: true });
+                    document.dispatchEvent(new Event("visibilitychange"));
+                    return { started, covered, resumed, quiet, restored, hidden, visible: await check(moving) };
                     """, arguments: ["widget": widget, "moving": moving], in: nil, contentWorld: .page)
                 let state = try XCTUnwrap(result as? [String: Bool])
-                for key in ["started", "covered", "resumed", "quiet", "restored"] {
+                for key in ["started", "covered", "resumed", "quiet", "restored", "hidden", "visible"] {
                     XCTAssertEqual(state[key], true, "\(widget), moving = \(moving), \(key)")
                 }
             }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap · Wingmirror docs</title>
-<meta name="description" content="What’s coming next, what you can try in the v1.1 preview and ideas for later.">
+<meta name="description" content="Performance work, experimental integrations and plans for other touchscreens.">
 <meta name="theme-color" content="#08090A">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://wingmirror.app/docs/roadmap/">
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://wingmirror.app/docs/roadmap/">
 <meta property="og:site_name" content="Wingmirror">
 <meta property="og:title" content="Roadmap · Wingmirror docs">
-<meta property="og:description" content="What’s coming next, what you can try in the v1.1 preview and ideas for later.">
+<meta property="og:description" content="Performance work, experimental integrations and plans for other touchscreens.">
 <meta property="og:image" content="https://wingmirror.app/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -57,6 +57,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -94,7 +96,7 @@
 <ul>
 <li><a href="#up-next">Up next</a>
 </li>
-<li><a href="#try-the-v11-preview">Try the v1.1 preview</a>
+<li><a href="#experimental-connections-in-11">Experimental connections in 1.1</a>
 </li>
 <li><a href="#more-touchscreens">More touchscreens</a>
 </li>
@@ -121,6 +123,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -158,7 +162,7 @@
 <ul>
 <li><a href="#up-next">Up next</a>
 </li>
-<li><a href="#try-the-v11-preview">Try the v1.1 preview</a>
+<li><a href="#experimental-connections-in-11">Experimental connections in 1.1</a>
 </li>
 <li><a href="#more-touchscreens">More touchscreens</a>
 </li>
@@ -173,18 +177,19 @@
 <p class="label doc-crumb"><a href="/docs/">Docs</a> · Guides</p>
 <article class="doc">
 <h1 id="top">Roadmap</h1>
-<p><a href="https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg">Download Wingmirror 1.0.2 for Mac</a>. This is the stable release for Apple silicon Macs running macOS 14 or later. The v1.1 preview is available from source only. See how to <a href="/docs/install/#from-a-release">install the stable app</a> and review <a href="/docs/status/">known limits</a>.</p>
+<p><a href="https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg">Download Wingmirror 1.1.0 for Mac</a> for Apple silicon and macOS 14 or later. See <a href="/docs/status/">known issues</a> and <a href="/#release">release notes</a>.</p>
 <h2 id="up-next">Up next</h2>
 <ul>
-<li><strong>Keep your place in a review.</strong> Switch pages and return to the same line. If you’ve already answered in the terminal, the review should close.</li>
-<li><strong>Check Copilot and Cursor with real projects.</strong> Compare the activity you see on the panel with what’s happening in each editor.</li>
+<li><strong>Optimise background animation.</strong> Keep Flow smooth when timers change and check power use during longer sessions. <a href="/docs/status/#background-performance">Compare Normal and Low Power</a>.</li>
+<li><strong>Keep your place in a review.</strong> Return to the same line after switching pages. Close a review when you’ve answered in the terminal.</li>
+<li><strong>Check more real sessions.</strong> Test a complete Grok Build task, a Claude Duet handoff and live activity in Copilot and Cursor.</li>
 </ul>
-<h2 id="try-the-v11-preview">Try the v1.1 preview</h2>
-<p>Quit the stable app before opening the <a href="https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start">v1.1 preview</a>. The two versions share settings. Approvals stay in the original apps.</p>
+<h2 id="experimental-connections-in-11">Experimental connections in 1.1</h2>
+<p>These options are included in the download. Approvals stay in the original apps.</p>
 <ul>
-<li><strong>ChatGPT Dot and Grok Bot.</strong> We saved an instruction in Dot and the primary Grok Bot on one Mac. Each then reported one local task as <strong>Running</strong> and <strong>Done</strong> without a reminder. Updates depend on the assistant following the instruction and may need your approval. Wingmirror cannot monitor cloud chats.</li>
-<li><strong>Grok Build.</strong> We saw a live terminal session appear as idle. We tested the other states in simulations. We still need to run a full task and close the session on a live account.</li>
-<li><strong>Claude Duet.</strong> The preview includes an optional shortcut. We haven’t tested a handoff with a live account.</li>
+<li><strong><a href="/docs/assistant-progress/#report-tasks-without-asking-every-time">ChatGPT Dot and Grok Bot</a>.</strong> Each reported one local task as Running and Done on our test Mac. Updates rely on the assistant following your saved instruction. Wingmirror cannot monitor cloud chats.</li>
+<li><strong><a href="/docs/grok-build/">Grok Build</a>.</strong> We saw a live terminal session appear as idle. Tests for the other states used simulated events.</li>
+<li><strong>Claude Duet.</strong> The optional shortcut opens the app. We haven’t verified a live handoff.</li>
 </ul>
 <h2 id="more-touchscreens">More touchscreens</h2>
 <p>We designed Wingmirror for the Corsair Xeneon Edge so you can tap a decision without switching windows or moving your pointer. We plan to support other touchscreens too. The Edge is the only display with native touch support today. We haven’t confirmed other models or release dates. On any display, you can use a mouse or trackpad.</p>

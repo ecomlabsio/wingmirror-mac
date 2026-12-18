@@ -1,7 +1,7 @@
 #!/bin/sh
 # make-release: builds dist/Wingmirror-<version>.dmg, a disk image to hand to another Mac.
 #
-#   tools/make-release.sh <version>                          e.g. tools/make-release.sh 1.0.2
+#   tools/make-release.sh <version>                          e.g. tools/make-release.sh 1.1.0
 #
 # Environment:
 #   WINGMIRROR_SIGN_IDENTITY   a "Developer ID Application: ..." name or its hash. The app and
@@ -28,7 +28,7 @@ fi
 VERSION="$1"
 case "$VERSION" in
   ""|*[!0-9.]*|.*|*.|*..*)
-    echo "the version must be digits and dots, such as 1.0.2, not \"$VERSION\"" >&2; exit 2 ;;
+    echo "the version must be digits and dots, such as 1.1.0, not \"$VERSION\"" >&2; exit 2 ;;
 esac
 
 IDENTITY="${WINGMIRROR_SIGN_IDENTITY:-}"

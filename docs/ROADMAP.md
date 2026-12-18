@@ -1,19 +1,20 @@
 # Roadmap
 
-[Download Wingmirror 1.0.2 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg). This is the stable release for Apple silicon Macs running macOS 14 or later. The v1.1 preview is available from source only. See how to [install the stable app](manual.md#from-a-release) and review [known limits](manual.md#status-and-known-limits).
+[Download Wingmirror 1.1.0 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg) for Apple silicon and macOS 14 or later. See [known issues](manual.md#status-and-known-limits) and [release notes](https://wingmirror.app/#release).
 
 ## Up next
 
-- **Keep your place in a review.** Switch pages and return to the same line. If you’ve already answered in the terminal, the review should close.
-- **Check Copilot and Cursor with real projects.** Compare the activity you see on the panel with what’s happening in each editor.
+- **Optimise background animation.** Keep Flow smooth when timers change and check power use during longer sessions. [Compare Normal and Low Power](manual.md#background-performance).
+- **Keep your place in a review.** Return to the same line after switching pages. Close a review when you’ve answered in the terminal.
+- **Check more real sessions.** Test a complete Grok Build task, a Claude Duet handoff and live activity in Copilot and Cursor.
 
-## Try the v1.1 preview
+## Experimental connections in 1.1
 
-Quit the stable app before opening the [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start). The two versions share settings. Approvals stay in the original apps.
+These options are included in the download. Approvals stay in the original apps.
 
-- **ChatGPT Dot and Grok Bot.** We saved an instruction in Dot and the primary Grok Bot on one Mac. Each then reported one local task as **Running** and **Done** without a reminder. Updates depend on the assistant following the instruction and may need your approval. Wingmirror cannot monitor cloud chats.
-- **Grok Build.** We saw a live terminal session appear as idle. We tested the other states in simulations. We still need to run a full task and close the session on a live account.
-- **Claude Duet.** The preview includes an optional shortcut. We haven’t tested a handoff with a live account.
+- **[ChatGPT Dot and Grok Bot](assistant-progress.md#report-tasks-without-asking-every-time).** Each reported one local task as Running and Done on our test Mac. Updates rely on the assistant following your saved instruction. Wingmirror cannot monitor cloud chats.
+- **[Grok Build](grok-build.md).** We saw a live terminal session appear as idle. Tests for the other states used simulated events.
+- **Claude Duet.** The optional shortcut opens the app. We haven’t verified a live handoff.
 
 ## More touchscreens
 

@@ -123,7 +123,7 @@ public struct BusConfig {
     /// last heard from, which is every few seconds for a session with a heartbeat.
     public var sessionsRefreshSeconds: TimeInterval = 30
     /// The source version, also read by tools/make-app.sh via the executable's --version.
-    public static let defaultVersion = "1.0.2"
+    public static let defaultVersion = "1.1.0"
     public var version = BusConfig.defaultVersion
     /// Whether diagnostics are being recorded when the bus starts. `setDiagnostics` changes it.
     public var diagnostics = false
@@ -152,7 +152,7 @@ public struct BusConfig {
     /// middle of a turn, to tell one at work from one that went without saying so.
     public var sessionRunning: ((String?, [String: String]) -> Bool)?
     /// Says which agents have Wingmirror's hooks in place to reach this bus, by name: `claude`,
-    /// `codex`, `copilot`, `cursor`. The bus cannot look for itself, since the hooks live in the
+    /// `codex`, `copilot`, `cursor`, `grok-build`. The bus cannot look for itself, since the hooks live in the
     /// agents' own settings. An agent left out, and every agent when this is nil, is reported
     /// as not known. Asked when the bus is made and now and then after, never on the queue
     /// that answers requests.
@@ -275,7 +275,7 @@ public final class Bus: @unchecked Sendable {
     private var watchTimer: DispatchSourceTimer?
     /// The agents with an adapter of their own. Any other name is one that reports over the
     /// generic endpoint or the tools server, and counts as `other`.
-    static let namedAgents = ["claude", "codex", "copilot", "cursor"]
+    static let namedAgents = ["claude", "codex", "copilot", "cursor", "grok-build"]
     /// The name the app's setup window asks its test question under. Nothing else uses it.
     public static let setupAgent = "wingmirror-setup"
     /// Whether an agent's name is that of the setup window's own test and not an agent's. The
@@ -297,9 +297,9 @@ public final class Bus: @unchecked Sendable {
     private var tally = Tally()
     /// The day the tally was last looked at on, to notice midnight going by.
     private var tallyDay = ""
-    /// The list of sessions as last written to disk: all of it, and the part that does not move
-    /// with every word from a session.
-    private var sessionsWritten = (core: "", whole: "")
+    /// Compare values first. Most ticks have nothing to write and need no JSON encoding.
+    private var sessionsWritten: [SavedSession]?
+    private var tallySnapshot: (day: String, value: [String: Any])?
     /// When that list was last compared with what is on disk, and when it was last written.
     private var sessionsLookedAt = DispatchTime(uptimeNanoseconds: 0)
     private var sessionsWrittenAt = DispatchTime(uptimeNanoseconds: 0)
@@ -321,7 +321,10 @@ public final class Bus: @unchecked Sendable {
     private var scanTimer: DispatchSourceTimer?
     private var tokens: [String: Any]?
     /// Each session's states through the day, for the activity timeline. Kept after a session ends.
-    private var history: [String: History] = [:]
+    private var history: [String: History] = [:] {
+        didSet { activitySnapshot = nil }
+    }
+    private var activitySnapshot: [[String: Any]]?
     private var historyOrder: [String] = []
     /// When each session entered the state it is in now.
     private var stateSince: [String: (state: String, since: Date)] = [:]
@@ -721,6 +724,8 @@ public final class Bus: @unchecked Sendable {
     /// contain a slash, so even an external id with slashes has only one interpretation.
     static func genericID(_ agent: String, _ external: String) -> String { "agent/\(agent)/\(external)" }
     static func isGenericID(_ id: String) -> Bool { id.hasPrefix("agent/") }
+    // Grok Build may share a workspace and source ID with another terminal integration.
+    private static func isReservedID(_ id: String) -> Bool { isGenericID(id) || id.hasPrefix("grok-build/") }
 
     private struct Session {
         let id: String
@@ -1008,7 +1013,7 @@ public final class Bus: @unchecked Sendable {
     /// It goes by the way the word came, not the name it came under: only an agent's own
     /// adapter counts for that agent, and whatever uses the endpoint open to any agent is
     /// `other`, even when it gives one of their names (the tools server takes its name from
-    /// the program that started it, which can be one of the four).
+    /// the program that started it, which can be one of the named agents).
     private func heard(_ agent: String) {
         heardFrom[Bus.namedAgents.contains(agent) && !byGenericRoute ? agent : "other"] = config.now()
     }
@@ -1145,7 +1150,7 @@ public final class Bus: @unchecked Sendable {
                 // A session that flaps for hours must not grow without limit.
                 if let count = history[id]?.segments.count, count > 400 { history[id]?.segments.removeFirst(count - 400) }
             }
-            if let project { history[id]?.project = project }
+            if let project, history[id]?.project != project { history[id]?.project = project }
         }
         for id in stateSince.keys where sessions[id] == nil {
             stateSince[id] = nil
@@ -1162,6 +1167,33 @@ public final class Bus: @unchecked Sendable {
     /// Actions that can still be answered from the panel, oldest first.
     private func orderedPending() -> [Pending] {
         pending.values.filter(\.live).sorted { $0.sequence < $1.sequence }
+    }
+
+    /// Tool and system updates need the same timeline until a state or project changes.
+    /// Reuse the formatted timestamps across snapshots, including the first frame on reconnect.
+    private func activityForPanel() -> [[String: Any]] {
+        if let activitySnapshot { return activitySnapshot }
+        let value = historyOrder.compactMap { id -> [String: Any]? in
+            guard let entry = history[id], !Bus.isSetupTest(entry.agent) else { return nil }
+            let segments: [[String: Any]] = entry.segments.indices.compactMap { index in
+                let segment = entry.segments[index]
+                guard segment.state != "ended" else { return nil }
+                let end: Any = index + 1 < entry.segments.count ? stamp(entry.segments[index + 1].from) : NSNull()
+                return ["state": segment.state, "from": stamp(segment.from), "to": end]
+            }
+            return ["id": id, "project": entry.project ?? NSNull(), "agent": entry.agent, "segments": segments]
+        }
+        activitySnapshot = value
+        return value
+    }
+
+    /// Recompute the fourteen daily rows on rollover or when a count changes.
+    private func tallyForPanel(_ now: Date) -> [String: Any] {
+        let day = Tally.day(now)
+        if let tallySnapshot, !tally.unsaved, tallySnapshot.day == day { return tallySnapshot.value }
+        let value = tally.json(now)
+        tallySnapshot = (day, value)
+        return value
     }
 
     private func snapshot() -> [String: Any] {
@@ -1205,16 +1237,7 @@ public final class Bus: @unchecked Sendable {
             "sessions": sessionList,
             "pending": actions.map { pendingJSON($0) },
             "usage": ["raw": usageRaw(now), "tokens": tokens ?? NSNull()],
-            "activity": historyOrder.compactMap { id -> [String: Any]? in
-                guard let entry = history[id], !Bus.isSetupTest(entry.agent) else { return nil }
-                let segments: [[String: Any]] = entry.segments.indices.compactMap { index in
-                    let segment = entry.segments[index]
-                    guard segment.state != "ended" else { return nil }
-                    let end: Any = index + 1 < entry.segments.count ? stamp(entry.segments[index + 1].from) : NSNull()
-                    return ["state": segment.state, "from": stamp(segment.from), "to": end]
-                }
-                return ["id": id, "project": entry.project ?? NSNull(), "agent": entry.agent, "segments": segments]
-            },
+            "activity": activityForPanel(),
             "layout": layout,
             "display": displayState?.json ?? NSNull(),
             "widgets_version": widgetsVersion,
@@ -1227,7 +1250,7 @@ public final class Bus: @unchecked Sendable {
             },
             "extras": extras,
             "connections": connections(),
-            "tally": tally.json(now),
+            "tally": tallyForPanel(now),
             // The cards the owner has put away and that are still away, so the panel can say
             // how many there are and bring them back.
             "hidden": sessions.values.filter { !isHidden($0, now) && isPutAway($0) }.sorted { ($0.startedAt, $0.id) < ($1.startedAt, $1.id) }.map { session in
@@ -1413,6 +1436,7 @@ public final class Bus: @unchecked Sendable {
     /// can quit without stopping it.
     private func saveTally() {
         guard tally.unsaved else { return }
+        tallySnapshot = nil
         guard let url = config.tallyURL else { tally.unsaved = false; return }
         guard let data = tally.data() else { return }
         do {
@@ -1528,15 +1552,13 @@ public final class Bus: @unchecked Sendable {
         let now = config.now()
         let kept = sessions.values.filter { !Bus.isSetupTest($0.agent) && !isHidden($0, now) }
             .sorted { ($0.startedAt, $0.id) < ($1.startedAt, $1.id) }.map(saved)
-        func text(_ times: Bool) -> String {
-            String(decoding: (try? JSONSerialization.data(withJSONObject: kept.map { $0.json(moving: times) }, options: [.sortedKeys])) ?? Data(), as: UTF8.self)
+        if let previous = sessionsWritten {
+            guard kept != previous else { return }
+            if !last, DispatchTime.now() < sessionsWrittenAt + config.sessionsRefreshSeconds,
+               kept.elementsEqual(previous, by: { $0.withoutProgress == $1.withoutProgress }) { return }
         }
-        let core = text(false)
-        let whole = text(true)
-        let old = DispatchTime.now() >= sessionsWrittenAt + config.sessionsRefreshSeconds
-        guard core != sessionsWritten.core || (whole != sessionsWritten.whole && (last || old)) else { return }
         guard let data = SavedSession.data(kept, at: now), SavedSession.write(data, to: url) else { return }
-        sessionsWritten = (core, whole)
+        sessionsWritten = kept
         sessionsWrittenAt = .now()
     }
 
@@ -1886,7 +1908,7 @@ public final class Bus: @unchecked Sendable {
             only("POST") {
                 guard let body = object(request) else { return respond(.error(400, "invalid_json")) }
                 guard let id = body[key] as? String, !id.isEmpty else { return respond(.error(400, "missing_\(key)")) }
-                guard byGenericRoute || !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard byGenericRoute || !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 run(body, id)
             }
         }
@@ -1969,7 +1991,7 @@ public final class Bus: @unchecked Sendable {
             only("POST") {
                 guard let body = object(request) else { return respond(.error(400, "invalid_json")) }
                 guard let id = (body["session_id"] ?? body["sessionId"]) as? String, !id.isEmpty else { return respond(.error(400, "missing_session_id")) }
-                guard !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 speaker = "copilot"
                 defer { speaker = "claude" }
                 copilotSeen(body, id)
@@ -1983,7 +2005,7 @@ public final class Bus: @unchecked Sendable {
             only("POST") {
                 guard let body = object(request) else { return respond(.error(400, "invalid_json")) }
                 guard let id = (body["session_id"] ?? body["sessionId"]) as? String, !id.isEmpty else { return respond(.error(400, "missing_session_id")) }
-                guard !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 speaker = "copilot"
                 defer { speaker = "claude" }
                 copilotSeen(body, id)
@@ -1997,6 +2019,28 @@ public final class Bus: @unchecked Sendable {
                 }
                 respond(.empty(204))
             }
+        case "/hooks/grok/status":
+            hook("sessionId") { body, external in
+                let id = "grok-build/" + external
+                let state: String
+                switch body["hookEventName"] as? String {
+                case "SessionStart", "Stop", "StopFailure", "StopCancelled": state = "idle"
+                case "UserPromptSubmit", "PostToolUse", "PostToolUseFailure": state = "running"
+                case "SessionEnd":
+                    heard("grok-build")
+                    sessionEnd(id)
+                    return respond(.empty(204))
+                default: return respond(.error(400, "unknown_hook_event"))
+                }
+                // Read the hook's status fields only. There are no decisions, tool
+                // arguments or transcripts here. Normal quiet expiry covers lost ends.
+                let root = (body["workspaceRoot"] as? String).flatMap { $0.hasPrefix("/") ? $0 : nil }
+                var session = touch(id, agent: "grok-build", cwd: root, initial: state)
+                session.state = state
+                sessions[id] = session
+                changed()
+                respond(.empty(204))
+            }
         case "/hooks/cursor/session-start", "/hooks/cursor/session-end", "/hooks/cursor/prompt", "/hooks/cursor/stop",
              "/hooks/cursor/tool-start", "/hooks/cursor/tool-done", "/hooks/cursor/permission":
             // Cursor's hooks. It names a session `conversation_id` on every event; the editor
@@ -2006,7 +2050,7 @@ public final class Bus: @unchecked Sendable {
                 guard let id = [sent["conversation_id"], sent["session_id"]].compactMap({ $0 as? String }).first(where: { !$0.isEmpty }) else {
                     return respond(.error(400, "missing_conversation_id"))
                 }
-                guard !Bus.isGenericID(id) else { return respond(.error(400, "reserved_session_id")) }
+                guard !Bus.isReservedID(id) else { return respond(.error(400, "reserved_session_id")) }
                 speaker = "cursor"
                 defer { speaker = "claude" }
                 let event = String(request.path.dropFirst("/hooks/cursor/".count))

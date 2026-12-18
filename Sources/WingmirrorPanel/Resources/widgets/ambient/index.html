@@ -7,13 +7,13 @@
 <style>
   /* What the panel shows when nothing is going on: the time, and something slow to look at.
      The host puts it over the whole panel and takes it away at a touch or when an agent stirs.
-     On the ambient page it is there twice: once under everything, as large as the panel, drawing
-     the backdrop alone; and once wherever the owner has placed it, drawing the time, the line and
-     the figures on a ground that is see-through, so the backdrop shows behind them. Anywhere
-     else it draws the lot, as it always did. Only a frame that draws the backdrop has a ground. */
+     A full-size clock shares its frame with the backdrop. When the owner arranges the page,
+     the backdrop fills the panel in its own frame, and the clock, line and figures sit in a
+     transparent frame wherever the owner has placed them. */
   html, body { background: transparent; }
   html.ground, html.ground body { background: #000; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Composite the moving picture independently of the clock and its lettering. */
+  #sky { position: absolute; inset: 0; }
   /* Every length below is for the whole panel, 2560 by 720. Given less room than that the page
      sets --s under 1 and all of it is drawn smaller together, the small lettering only so far. */
   :root { --s: 1; }
@@ -21,6 +21,12 @@
   #face { position: absolute; left: calc(150px * var(--s)); top: calc(150px * var(--s)); transition: transform 1.5s ease-in-out; }
   #time { font-size: calc(260px * var(--s)); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--wm-fg); }
   #date { margin-top: calc(18px * var(--s)); font-size: max(22px, calc(34px * var(--s))); color: var(--wm-muted); }
+  /* Keep letters legible when a bright strand passes behind the clock or figures. */
+  #face, #foot { isolation: isolate; text-shadow: 0 1px 5px #000c, 0 0 16px #0008; }
+  #face::before, #foot:has(.figure:not([hidden]))::before {
+    content: ""; position: absolute; z-index: -1; inset: -45% -35%; pointer-events: none;
+    background: radial-gradient(ellipse at center, #0009, #0006 45%, transparent 72%);
+  }
   /* The small clock: two fifths of the size, the date kept large enough to read. */
   #face.small #time { font-size: calc(104px * var(--s)); }
   #face.small #date { margin-top: calc(10px * var(--s)); font-size: max(22px, calc(24px * var(--s))); }
@@ -61,7 +67,7 @@
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
+<div id="sky" aria-hidden="true"></div>
 <div id="face"><div id="time" class="wm-mono"></div><div id="date" class="wm-label"></div><div id="line" hidden><span></span><span></span></div></div>
 <img id="logo" alt="" hidden>
 <div id="foot">
@@ -70,6 +76,8 @@
   <div class="figure" id="week" hidden><b class="wm-mono"></b><span class="wm-label">Weekly</span></div>
 </div>
 <script src="/web/sdk/wm.js"></script>
+<script src="/web/sdk/twgl.min.js"></script>
+<script src="/web/sdk/motion.js"></script>
 <script src="/web/sdk/backdrop.js"></script>
 <script>
 (async () => {
@@ -94,7 +102,7 @@
     logo.src = theme.logo;
     logo.hidden = false;
   }
-  const style = ["flow", "stars"].includes(settings.style) ? settings.style : "drift";
+  const style = ["flow", "stars", "silk"].includes(settings.style) ? settings.style : "drift";
   const clock = layer === "backdrop" ? "off" : ["small", "off"].includes(settings.clock) ? settings.clock : "large";
   const face = document.getElementById("face");
   // Only a plain true brings the lines out; they are off unless asked for.

@@ -51,6 +51,16 @@ final class RunModeTests: XCTestCase {
         }
     }
 
+    func testAmbientLaunchIsInteractiveOnly() throws {
+        var options = AppOptions(port: 7317)
+        XCTAssertFalse(options.startAmbient)
+        options.startAmbient = true
+        XCTAssertTrue(try RunMode(options: options, headless: false, configuredPort: nil, realDisplay: false).isLive)
+        XCTAssertThrowsError(try RunMode(options: options, headless: true, configuredPort: nil, realDisplay: false))
+        options.snapshot = URL(fileURLWithPath: "/tmp/example.png")
+        XCTAssertThrowsError(try RunMode(options: options, headless: false, configuredPort: nil, realDisplay: false))
+    }
+
     func testMalformedPortAndMixedModesAreRejectedBeforeStartup() {
         for value in ["", "wrong", "0", "67000", "-1"] { XCTAssertThrowsError(try RunMode.configuredPort(value)) }
         var options = AppOptions(port: 7317)

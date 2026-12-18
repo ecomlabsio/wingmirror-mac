@@ -71,6 +71,10 @@ PAGES = [
         dict(slug="cursor", label="Cursor", source=MANUAL,
              sections=["Connecting Cursor"],
              about="What is written, what a Cursor card shows, updating and disconnecting."),
+        dict(slug="grok-build", label="Grok Build preview", source="docs/grok-build.md",
+             about="Connect and disconnect the local Grok Build terminal client. Which events reach the panel."),
+        dict(slug="assistant-progress", label="Assistant updates", source="docs/assistant-progress.md",
+             about="Set up optional local task updates from Dot and Grok Bot and add shortcuts, including Claude Duet."),
         dict(slug="other-agents", label="Other agents", source=MANUAL,
              sections=["Other agents"],
              about="The HTTP addresses for sessions, permission requests, cards and questions, and the MCP server for agents that call tools."),
@@ -134,7 +138,7 @@ PAGES = [
         dict(slug="integrations", label="Connecting coding agents", source="docs/integrations.md",
              about="Which route to choose for each agent, a bridge script, and how much of it has been tried."),
         dict(slug="roadmap", label="Roadmap", source="docs/ROADMAP.md",
-             about="What’s coming next, what you can try in the v1.1 preview and ideas for later."),
+             about="Performance work, experimental integrations and plans for other touchscreens."),
     ]),
 ]
 
@@ -712,7 +716,12 @@ class Builder:
                 fail(source, line, "a link to a heading in a file that is not published: %s" % target)
             if path == "LICENSE":
                 return self.href(page["slug"], "licence", "mit-licence")
-            # Files outside the manual keep their labels as plain text.
+            # Link only the files used in the assistant setup steps to their public source.
+            if path in ("tools/assistant-session.sh",
+                        "Sources/WingmirrorHooks/Resources/wingmirror-progress/SKILL.md",
+                        "Sources/WingmirrorHooks/Resources/wingmirror-progress/scripts/progress.sh"):
+                return "https://github.com/ecomlabsio/wingmirror-mac/blob/main/" + path
+            # Other files outside the manual keep their labels as plain text.
             return None
         return link
 

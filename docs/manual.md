@@ -2,7 +2,7 @@
 
 Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. When Claude Code or Codex needs permission to edit a file or run a command, glance down, review the request and tap **Approve** or **Deny**. Your pointer stays in place on your main screen.
 
-[Wingmirror v1.0.2](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.2) · [Website](https://wingmirror.app/) · [Documentation](https://wingmirror.app/docs/) · [Quick start](#quick-start) · [Known limits](#status-and-known-limits) · [Roadmap](ROADMAP.md) · [MIT licence](../LICENSE)
+[Wingmirror v1.1.0](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.1.0) · [Website](https://wingmirror.app/) · [Documentation](https://wingmirror.app/docs/) · [Quick start](#quick-start) · [Known limits](#status-and-known-limits) · [Roadmap](ROADMAP.md) · [MIT licence](../LICENSE)
 
 ![The Agents page with four sample sessions. One needs approval, one is waiting for a reply and two are working.](images/panel-attention.png)
 
@@ -10,15 +10,15 @@ Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. W
 
 The [Edge](#corsair-xeneon-edge) is optional. Wingmirror currently supports touch on this display only. On other displays, use a mouse or trackpad in a [Mac window](#without-an-edge). Wingmirror starts with **Agents** and **Usage** pages. You can [arrange your own widgets](#arranging-the-panel) and optionally [show Shopify sales beside your sessions](#agents-and-shopify-side-by-side).
 
-**v1.0.2 · Build 47.** Choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open **Wingmirror v1.0.2 Release Notes** in the menu for current issues and planned upgrades.
+**v1.1.0 · Build 56.** Choose **Show Demo** in the menu bar to try the panel with sample sessions and store figures. Open **Wingmirror v1.1.0 Release Notes** in the menu for current issues and planned upgrades.
 
-- **New in 1.0.2.** Wingmirror does less drawing while idle. Animations are on by default. To save power, turn off **Animate backdrops** under **Edit → Look → Effects** and tap **Done**. [See all changes](https://github.com/ecomlabsio/wingmirror-mac/blob/main/CHANGELOG.md).
+- **New in 1.1.0.** Choose Normal, Low Power or Off under **Edit → Display → Motion**. [Compare CPU use](#background-performance) or [see all changes](https://github.com/ecomlabsio/wingmirror-mac/blob/main/CHANGELOG.md).
 - **Known issues.** Switching pages closes an open review. Reopen it on the Agents page. Finish pending requests before quitting. Claude Code can report a weekly quota without a five-hour reading. See [current limits](#status-and-known-limits).
-- **Try the [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start).** Test local task reports from Dot and Grok Bot, Grok Build session tracking and app shortcuts. See [what we’ve verified](ROADMAP.md).
+- **Optional connections.** Try [Dot and Grok Bot task reports](assistant-progress.md#report-tasks-without-asking-every-time), [Grok Build terminal status](grok-build.md) and [assistant shortcuts](assistant-progress.md#grok-bot-and-claude-duet). Approvals for these tools stay in their own apps.
 
 ## Quick start
 
-[Download Wingmirror 1.0.2 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg) for Apple silicon and macOS 14 or later. Already have a copy? See [Updating](#updating).
+[Download Wingmirror 1.1.0 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg) for Apple silicon and macOS 14 or later. Already have a copy? See [Updating](#updating).
 
 Open the disk image, drag **Wingmirror** to **Applications**, eject the disk image and open Wingmirror from Applications. You can also [build from source](#from-source).
 
@@ -109,7 +109,7 @@ The type size, the accent colour, flat widgets or cards, and what is behind them
 
 ### The ambient page
 
-The time appears over lights, flowing lines or stars, with a few figures and an optional quote. The picture moves by default. To save power, switch off **Animate backdrops** under **Edit → Look → Effects**. It takes the panel after a few quiet minutes (2, 5 or 15; off by default) or from a button on the bar, and goes at a touch or the moment a session starts work or needs you. The clock moves slowly about the page so that it does not sit on the same pixels all day; it can be told to keep still.
+Ambient shows the clock over a live background, with optional figures and quotes. Open it from the bar or choose an idle delay of 2, 5 or 15 minutes under **Edit → Display**. Automatic display is off by default. Tap to return to the cards. A request that needs you brings them back automatically. Choose **Motion** to control the background and **Keep the clock still** to stop the clock changing position.
 
 It is arranged like any other page. The clock and the figures are a widget, **Ambient**, which starts as large as the panel; make it smaller or take it off, and any other widget can stand beside it or in its place over the same backdrop: a clock with seconds, the quota, the Mac's figures, one of your own. See [Arranging the panel](#arranging-the-panel).
 
@@ -188,12 +188,12 @@ We’ve checked other screen sizes with automated tests and screenshots. See [wh
 
 ### From a release
 
-[Download Wingmirror 1.0.2 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg.sha256)
+[Download Wingmirror 1.1.0 for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg.sha256)
 
 The download is signed and notarised. It works on Apple silicon Macs with macOS 14 or later. You don’t need Xcode.
 
 1. If Wingmirror is running, finish pending requests and choose **Quit Wingmirror** from the dotted **w** in the menu bar.
-2. Open `Wingmirror-1.0.2.dmg` and drag **Wingmirror** to **Applications**.
+2. Open `Wingmirror-1.1.0.dmg` and drag **Wingmirror** to **Applications**.
 3. Eject the disk image. Open **Applications** in Finder and double-click **Wingmirror**.
 4. Look for the dotted **w** in the menu bar. Choose **Show Demo** to try the panel with sample data.
 
@@ -236,6 +236,7 @@ Each row has a circle that fills in when the step is done, and a button when the
 | **Codex** | Shown only if the folder `~/.codex` exists. Connect backs up and adds hooks to `~/.codex/hooks.json`. If `~/.codex/config.toml` exists it also backs up that file and updates `notify`. Review and trust the hooks in Codex. | **Connect** |
 | **GitHub Copilot** | Shown only if the folder `~/.copilot` exists. That Connect writes one file of its own, `~/.copilot/hooks/wingmirror.json`, and changes nothing else. Once connected, where its requests are answered: in Copilot, or, with **Ask on the Panel Before Risky Commands** ticked in the menu, on the panel for a command that looks risky. | **Connect** |
 | **Cursor** | Shown only if the folder `~/.cursor` exists. That Connect adds hooks to `~/.cursor/hooks.json` beside any already there, with a copy of the file kept first. Once connected, where its requests are answered: in Cursor, or, with **Ask on the Panel Before Risky Commands** ticked in the menu, on the panel first for a shell command that looks risky, where Deny refuses it and Approve leaves it to Cursor's own settings. | **Connect** |
+| **Grok Build (preview)** | Shown when local Grok Build is detected. Installs status hooks only. See [Grok Build](grok-build.md). | **Connect** |
 | **Touch** | If touch is paused, Setup explains how to show the panel on the Edge, turn touch back on or check the USB connection. When ready, macOS asks for Input Monitoring before an app may read a touchscreen. Once allowed: "Input Monitoring is allowed, but macOS applies it when the app next opens." Once working: "On." | **Allow…**, then **Reopen Wingmirror** |
 | **Try it** | That it sends one made-up question to the panel, marked as a test. Then "Waiting for a tap on the panel…", and once tapped, "Answered on the panel" with the answer; or that nobody tapped within a minute and the question has gone. | **Send Test**, then **Send Again** |
 | **Open at login** | Shown when running from the app bundle. | **Turn On** or **Turn Off** |
@@ -540,7 +541,9 @@ With the app not running, Cursor behaves as if nothing were installed.
 
 ## Other agents
 
-The [integration examples](integrations.md) for Gemini CLI, OpenCode and Grok Build are untested scripts for the stable app. The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start) has a separate built-in Grok Build connection.
+See [Grok Build](grok-build.md) for local terminal sessions. Open [Assistant updates](assistant-progress.md) for sample messages, task reports and app shortcuts. You still answer these assistants in their own apps.
+
+[docs/integrations.md](integrations.md) includes experimental examples for Gemini CLI and OpenCode.
 
 Anything that can make an HTTP request can put a session on the panel, ask for a decision, post a note or ask a question. None of this needs setting up in the app. The four addresses:
 
@@ -680,7 +683,7 @@ Sizes are in the editor's cells, columns by rows. "Least" is the smallest a widg
 
 | Widget | What it shows | Sizes | Least | Settings (default) |
 | --- | --- | --- | --- | --- |
-| Agents | The session cards, with approvals and questions on them | 16 × 8, 24 × 8 | 12 × 6 | Columns: 3, 4, 5, 6 or 8 (6). Fill the width when few (on). Empty space: Off, Drift, Flow or Stars (Stars). Show which agent (on). Agent mark colour: Own, Accent or Plain (Own). Keep cards in place (on). Playful words while thinking (off). Approve edits from the card (on). Show idle sessions (on). |
+| Agents | The session cards, with approvals and questions on them | 16 × 8, 24 × 8 | 12 × 6 | Columns: 3, 4, 5, 6 or 8 (6). Fill the width when few (on). Empty space: Off, Drift, Flow, Stars or Silk (Stars). Show which agent (on). Agent mark colour: Own, Accent or Plain (Own). Keep cards in place (on). Playful words while thinking (off). Approve edits from the card (on). Show idle sessions (on). |
 | Approvals | The requests waiting, oldest first, with Approve and Deny, for a page without the Agents widget. Each says which agent is asking, and "Advisory" where the agent may not be bound by the answer. A command shown whole, or an edit on its file name, can be approved. It has no reader: for anything longer, Approve's place is taken by **Terminal**, which brings that session's terminal to the front. Questions are not shown here. | 8 × 4, 8 × 8, 12 × 4, 12 × 8 | 8 × 4 | None |
 | Messages | The cards agents have posted, newest first. A tap on one opens it across the widget to read in full, with **Back** and **Dismiss**; the cross at its end dismisses it from the list. With more than one, the top line has **Clear all**, and a button that turns to the next page when they do not all fit. Whatever is dismissed can be brought back with **Undo** for five seconds. | 6 × 4, 8 × 4, 8 × 8, 12 × 4, 12 × 8, 24 × 4 | 4 × 3 | Show who sent it (on) |
 | Action Grid | Buttons that run your own shortcuts, scripts and links | 4 × 4, 8 × 4, 12 × 4, 8 × 8, 12 × 8, 24 × 4, 24 × 8 | 2 × 2 | Columns: auto or 2 to 8 (auto). Show labels (on). |
@@ -706,7 +709,7 @@ The figures in that picture are made up, like the sessions beside them.
 
 - **Columns.** How many cards across. With more sessions than columns the cards go to two shorter rows.
 - **Fill the width when few.** With fewer sessions than columns, the cards share the whole width, never fewer than three across. With the cards kept in place the width runs as far as the last card, so a gap a session left is still a gap.
-- **Empty space.** What is shown where the widget has no card: the spare columns beside a few cards, the end of a second row, or the whole widget when no session is open. **Drift**, **Flow** and **Stars** use the same pictures as the ambient page. They move by default. For a still picture, switch off **Animate backdrops** under **Edit → Look → Effects**. **Off** leaves the space bare. On a page with the Dusk or Glow background, or a theme's own, the lights are drawn over the page's background with no black of their own. On the ambient page the space is always bare where the widgets lie flat, since that page has its picture behind everything. Under Guildhall, Drift is embers from a hearth, and with cards each empty place is a frame the picture is seen through. A card that turns up eases in as the picture gives way under it, and the picture comes back where a session ends. It dims and holds still while any session needs you, is not drawn at all while cards fill the widget or a request or a session is open across it, and is one still frame with **Effects** off in Look or with the Mac set to reduce motion.
+- **Empty space.** Choose **Drift**, **Flow**, **Stars** or **Silk** for unused slots on the Agents page. Choose **Off** here to leave the slots bare. Under **Edit → Display**, **Colours** and **Motion** apply to Agents and Ambient together. When a session needs you, the background dims and pauses. It stops when the grid is full or a review covers it. With the Guildhall theme, Drift shows rising embers.
 - **Tap a card to open the session.** A card that is not asking for anything opens across the widget when tapped, with where the session is working, what it last did, and the card's figures with more room: context use as a figure and as a line over time, lines changed and cost. **Back** is at the bottom right, where it is on an opened request, and **End session** is alone at the top. A session in the list of the rest opens the same way from its line. There are three things to do with an opened session:
   - **Terminal** brings its terminal to the front.
   - **Hide card** takes the card off the panel. It comes back when the session next does something: takes a prompt, finishes, or asks for something. Use it for a session that is sitting idle and in the way. For six seconds after hiding, a button under the cards names the card and offers **Undo**. While any cards are hidden the bar says how many ("2 hidden") beside its count, and a touch there brings them all back.
@@ -716,7 +719,7 @@ The figures in that picture are made up, like the sessions beside them.
 
   While any request is waiting, a tap on a calm card opens nothing and the card says "Answer the open request first" for a moment. A session with a request open has to be answered first, and the opened session closes by itself if any session starts needing you, so a request is never hidden behind it.
 - **Show which agent.** On by default: each card carries a two-letter mark ahead of the agent's name, CC for Claude Code, CX for Codex, CP for GitHub Copilot, CU for Cursor, and the first two letters of any other agent's name. **Agent mark colour** chooses how it is coloured: each agent's own colour, the panel's accent, or plain grey. A picture of your own can take the place of an agent's letters: see [Your own agent icons](#your-own-agent-icons).
-- **Keep cards in place.** On by default: every card has a cell of its own, a column and a row, and stays in it whatever its session or any other is doing. Switched off, the cards order themselves and a session that needs you moves to the front, two rows tall when there are two rows.
+- **Keep cards in place.** On by default: every card has a cell of its own, a column and a row, and stays in it whatever its session or any other is doing. Switch it off to put requests first, then running sessions, then idle sessions with the most recent activity first. A request spans both rows when there are two.
   - **A request changes no place.** A session that needs you turns to the accent colour in its own cell, at the size the cell is. In one row that is the full-height card. In two rows it is a shorter one: what is asked and which tool, the project, as many whole lines of the command or question as fit, and one row of buttons, Approve and Deny (or the answers to a question) and Terminal where there is room, none under 64 px on the glass. A command too long to show whole offers **Read all** in place of Approve, as on any card. Where the buttons do not fit (an edit in eight columns at the large text size, a question with long answers) the card has one button, **Answer**, which opens the request across the widget with everything at full size. A tap on such a card anywhere but a button opens it the same way, which is also where Terminal is when the card had no room for it.
   - **A place left empty stays empty** until a session with no card takes it: a card that ends, goes quiet or is hidden leaves a gap, and no card slides along to fill it. A project that comes back takes its own place again if that is free, otherwise the first free one. Two sessions of one agent in one project are two cards with a place each.
   - **The grid changes only when it must**, once, and never because of a request: a second row when there are more sessions than columns, another column while few cards share the width, your own change of the Columns setting or of the widget's size (the cards then keep their order along the rows). Rows and columns no longer needed go only once nothing has needed you for eight seconds; a card from the row that goes takes the free place nearest its column, and the top row stays as it is. Approve is deaf for a moment after any such change.
@@ -749,7 +752,15 @@ These three sections are three columns: the sections on the left, as everywhere,
 
 Under the picture of the page is **Bar**: along the bottom or along the top. The settings area's own bar moves with it. Beside it is **Effects**, a button that says how the effects stand (the way in force, or "Off") and puts their controls in the right-hand column in place of the look's; **Back to Look** brings those back. The effects belong to the whole panel.
 
-**Animate backdrops** is on by default. To save power, go to **Edit → Look → Effects**, switch off **Animate backdrops** and tap **Done**. The background stays still on the ambient page and in empty spaces between agent cards. You can keep the short effects for requests and answers. With **Effects** off or macOS **Reduce motion** on, the picture stays still. Session changes, requests and the clock continue to update.
+**Backdrop motion** applies to both the ambient page and the empty spaces on Agents. Open **Edit → Display → Motion** or **Edit → Look → Effects → Motion**. Choose a setting and tap **Done**.
+
+| Motion | What you see |
+| --- | --- |
+| Normal | Full detail with live movement. This is the default. |
+| Low Power | The same animation at a lower frame rate and resolution, with fewer particles in busy scenes. |
+| Off | The background stays still. The clock, live cards and requests keep updating. |
+
+If you previously switched off **Animate backdrops**, your choice carries over as **Off**. Switching off **Effects** or enabling macOS **Reduce Motion** pauses background motion regardless of your choice. Switching off background motion alone leaves the short approval and arrival effects available.
 
 **Effects.** With the switch on, which it is out of the box, answering a request is marked by a short effect, and so is a request arriving. Each is decoration only. Your answer goes to the agent the moment you tap, exactly as with the switch off; the effect is drawn afterwards, and only once the answer has been taken, so a tap on a request that has gone in the meantime shows none. Nothing in an effect can be touched or is in the way of a touch: another card can be answered straight through one. The longest is over in nine tenths of a second on the card and seven tenths across the panel, and nothing runs between them. None play over the lock, the ambient page or the settings area, and none play at all while the Mac's **Reduce motion** setting is on.
 
@@ -786,7 +797,7 @@ Choosing a way plays it once on the picture of the page, and **Play it** plays i
 - **Bars and dials.** A session's context is a blue bar with a tick every tenth and a bright cap where it has got to. The two quota rings are dials: a gold bezel, the arc cut into forty, blue until 90% and ember orange from there. Every figure and timer keeps the plain numeral face.
 - **Agents.** An agent's two letters are on a small shield in its colour, and a session's state is a stone, green while it works. A picture of your own for an agent is shown as it is, without the shield.
 - **The bar.** A strip trimmed in gold along both edges, the clock on a dark plate, the pages as tabs.
-- **The ambient page.** **Drift** is drawn as embers rising from a hearth's glow; **Flow** and **Stars** are as they are. The time is in raised gold lettering, and the lines to work by are a set of its own, the sort of thing an old adventurer says to a young one.
+- **The ambient page.** **Drift** shows embers rising from a hearth. **Flow**, **Stars** and **Silk** keep their usual shapes. The time is in raised gold lettering, and the lines to work by are a set of its own, the sort of thing an old adventurer says to a young one.
 - **The opening** sets the name in gold over a forge's glow, and **the settings area** wears the same leather, trim and buttons.
 
 Its wording, while the switch is on:
@@ -825,12 +836,14 @@ The rest of the screen is the ambient page, with a picture of it as it is arrang
 | Row | Choices |
 | --- | --- |
 | Ambient after | Never, 2 min, 5 min, 15 min: how long with no session at work and none needing you before the ambient page takes the panel |
-| Backdrop | Drift, Flow, Stars |
+| Backdrop | Drift for soft lights, Flow for streaming trails, Stars for a night sky or Silk for ribbons of light |
+| Colours | Theme follows your accent. Tide, Iris, Sunset and Mist set the colours of both the ambient page and the empty spaces in Agents. Your buttons and status colours stay the same. |
+| Motion | Normal, Low Power or Off for both Ambient and Agents |
 | Clock | Large, Small, Off |
 | Quotes under the clock | A short line to work by, changing every five minutes |
 | Agent and quota figures | How many agents are open, and the five-hour and weekly quota |
 | Ambient button on the bar | A button on the bar that shows the ambient page straight away |
-| Keep the clock still | Off unless you switch it on. The clock, date and quote stay in one place. Choose whether the picture moves under **Look → Effects → Animate backdrops**. |
+| Keep the clock still | Off unless you switch it on. The clock, date and quote stay in one place. Choose **Motion** separately for the background. |
 
 Clock, the quotes, the figures and keeping still belong to the Ambient widget, and are in its own panel on the board as well: the same choices, not a second set. With that widget taken off the ambient page they are greyed here.
 
@@ -1131,6 +1144,8 @@ Eight kinds of line ask before they act, because one click cannot take them back
 | Brightness: … | The level as a percentage, "blanked" or "asleep", and a slider. Shown when the Edge answers. |
 | Claude Code: … ▸ | Connected, Partly Connected or Not Connected. Inside: **Connect Claude Code…**, **Repair Claude Code Connection** or **Disconnect Claude Code**; when connected, **Hold a Helper's Request for** (30 Seconds, 2 Minutes, 5 Minutes, 15 Minutes or 1 Hour: see [When nobody taps](#when-nobody-taps)); and, when connected and running as an app, **Copy MCP Setup Command** (see [For agents that call tools (MCP)](#for-agents-that-call-tools-mcp)). |
 | Codex: … ▸ | Shown only when `~/.codex` exists. One of the four states under [Connecting Codex](#connecting-codex). Inside: **Connect Codex…**, **Repair Codex Connection**, **Update Codex Connection…** or **Disconnect Codex**. |
+| Grok Build (preview): … ▸ | Connect or disconnect [local Grok Build sessions](grok-build.md). |
+| Assistant Updates… | [Send a sample, manage the local skill and choose app shortcuts](assistant-progress.md). |
 | GitHub Copilot: … ▸ | Shown only when `~/.copilot` exists. One of the three states under [Connecting GitHub Copilot](#connecting-github-copilot). Inside: **Connect GitHub Copilot…**, **Update GitHub Copilot Connection…** or **Disconnect GitHub Copilot**, **Ask on the Panel Before Risky Commands**, ticked when on, and **Edit Your Risky Commands…**. |
 | Cursor: … ▸ | Shown only when `~/.cursor` exists. One of the three states under [Connecting Cursor](#connecting-cursor). Inside: **Connect Cursor…**, **Update Cursor Connection…** or **Disconnect Cursor**, and **Ask on the Panel Before Risky Commands**, ticked when on, and **Edit Your Risky Commands…**. |
 | Panel ▸ | **Hide Panel** / **Show Panel** (hiding also hands touch back to macOS) and **Reload Panel**. **Panel On ▸**: **Automatic (the Edge when attached, otherwise a window)**, **Full Screen on** each attached display, and **In a Window**, with the one in use ticked (see [Without an Edge](#without-an-edge)). The Touch line: on; waiting for the Edge's touch controller; refused, with the reason, **Open Input Monitoring Settings…** and **Retry Touch**; off because the panel is not on the Edge, with **Retry Touch**; "needs a Xeneon Edge" when none is attached; or switched off, with **Turn Touch On**. While it is on or waiting the next line is **Turn Touch Off**. **Export Layout…** / **Import Layout…** (see [Moving a layout to another Mac](#moving-a-layout-to-another-mac)). **Choose Logo…** / **Remove Logo** (see [Your logo](#your-logo)). |
@@ -1141,7 +1156,7 @@ Eight kinds of line ask before they act, because one click cannot take them back
 | Open at Login | Shown when running as an app. |
 | Setup… | The setup window. |
 | Show Demo | Opens a temporary panel with sample sessions and figures. See [Recording a demo](#recording-a-demo). |
-| Wingmirror v1.0.2 Release Notes | Shows the running version in the menu. Opens the website’s stable release notes. |
+| Wingmirror v1.1.0 Release Notes | Shows the running version in the menu. Opens the website’s stable release notes. |
 | Check for Updates… | Asks GitHub for the latest stable release. |
 | Bus on 127.0.0.1:7317 | The local address Wingmirror listens on. |
 | Quit Wingmirror | Lights the panel again if it was blanked, and hands touch back. |
@@ -1250,15 +1265,15 @@ An update preserves your layout, logo, actions, widgets and rules. The stronger 
 
 ### Removing it
 
-If you’re keeping the preview, turn off **Open at Login** in the stable app, quit it and remove only the stable copy. The download is in `/Applications/Wingmirror.app`. A default source build is in `~/Applications/Wingmirror.app`. Keep your shared settings and connections.
+If you’re removing an older copy but keeping Wingmirror, turn off **Open at Login** in the old copy, quit it and remove only that copy. The download is in `/Applications/Wingmirror.app`. A default source build is in `~/Applications/Wingmirror.app`. Keep your shared settings and connections.
 
-To remove Wingmirror completely, first disconnect any preview integrations in that version. Ask Dot and each Grok Bot you configured to forget the Wingmirror reporting instruction. Then follow these steps.
+**To remove Wingmirror completely, disconnect optional assistants first.** If you connected Grok Build, choose **Disconnect Grok Build…** and restart Grok Build. In **Assistant Updates…**, turn off shortcuts and choose **Remove Skill…** if you installed the local skill. Ask Dot and each Grok Bot you configured to forget the Wingmirror reporting instruction. Removing the skill alone leaves those instructions in place. Review Mac access separately in each assistant’s settings.
 
-1. Choose **Disconnect Claude Code**, **Disconnect Codex**, **Disconnect GitHub Copilot** and **Disconnect Cursor** in the menu, and disconnect each Shopify store under **Shopify**, which takes its secret out of the Keychain.
+1. Disconnect any connected coding tools in the menu. Disconnect each store under **Shopify** to remove its secret from Keychain.
 2. If you added the MCP server to a client, remove the `wingmirror` server there.
 3. Untick **Open at Login**, then **Quit Wingmirror**.
 4. Move any installed copies of Wingmirror to the Bin.
-5. To remove saved layouts, actions, widgets and settings shared by both versions and reset Input Monitoring permission, run the following commands. Back up anything you need first.
+5. To remove saved layouts, actions, widgets and settings shared by installed copies and reset Input Monitoring permission, run the following commands. Back up anything you need first.
 
 ```
 rm -r ~/Library/Application\ Support/Wingmirror
@@ -1436,6 +1451,7 @@ WINGMIRROR_PORT=7399 swift run Wingmirror --headless   # no panel, only the serv
 tools/fake-agent.sh allow     # replays a recorded Claude Code session; also deny, timeout, keyboard
 ```
 
+`--ambient` opens the ambient page once on launch when the panel is available and no decision is waiting. Tap to return to the cards. Your usual idle delay stays the same.
 `--window` keeps the live instance in a window even with the Edge attached, whatever is chosen under **Panel On**. A spare-port run is always in a window and offers no choice of display.
 
 `--view-size 1920x1080`, with `--snapshot`, draws the picture as a view of that size holds the panel, to check where it sits on a display of another shape. `--inject-tap` is then measured from that view's top left.
@@ -1544,7 +1560,7 @@ Wingmirror diagnostics report <log file>             the diagnostics report made
 
 The static website lives in `site/`. Edit the landing page in `site/index.html`. For the manual, edit `docs/manual.md`, `docs/widget-authoring.md`, `docs/integrations.md`, `docs/ROADMAP.md` or `tools/site-docs.css`. Register new second-level manual headings in the page list in `tools/make-site-docs.py`. That script uses Python 3 to generate the pages and search index in `site/docs/` and write `site/sitemap.xml`.
 
-Keep the landing page, [Quick start](#quick-start) and [installation guide](#install) in sync. Distinguish the stable download from the preview build instructions.
+Keep the landing page, [Quick start](#quick-start) and [installation guide](#install) in sync.
 
 Run these commands from the repository root and include generated changes with their source files.
 
@@ -1562,7 +1578,7 @@ To preview at `http://127.0.0.1:8000/`, run the following command. Stop the serv
 python3 -m http.server --directory site --bind 127.0.0.1 8000
 ```
 
-Run `python3 tools/check-site.py --public-source` before deploying the website. This additional network check verifies that GitHub returns the same commit on `main` to a signed-out visitor as your clean checkout. It also checks that the v1.0.2 release is public and stable.
+Run `python3 tools/check-site.py --public-source` before deploying the website. This additional network check verifies that GitHub returns the same commit on `main` to a signed-out visitor as your clean checkout. It also checks that the v1.1.0 release is public and stable.
 
 After a deployment, `python3 tools/check-site.py --live` compares the published pages and selected assets on `wingmirror.app` with the local files and checks the missing-page response. It sends no requests to third-party sites.
 
@@ -1588,10 +1604,10 @@ The panel is plain HTML, CSS and JavaScript served by the app, with no build ste
 
 ### Making a release
 
-This is a packaging step for maintainers. For a local install, [use the download](#from-a-release) or [build from source](#from-source). The following example creates `dist/Wingmirror-1.0.2.dmg` with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.
+This is a packaging step for maintainers. For a local install, [use the download](#from-a-release) or [build from source](#from-source). The following example creates `dist/Wingmirror-1.1.0.dmg` with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.
 
 ```
-tools/make-release.sh 1.0.2
+tools/make-release.sh 1.1.0
 ```
 
 The script accepts these environment variables.
@@ -1603,7 +1619,7 @@ The script accepts these environment variables.
 | `WINGMIRROR_BUILD` | The build number. The commit count unless given. |
 | `WINGMIRROR_VERSION` | Set by the release script from its version argument. When you run `tools/make-app.sh` directly this overrides the default app version. |
 
-For distribution, use a Developer ID Application identity and a saved Keychain profile. The script checks the signature and team of the app and disk image, hardened runtime, stapled ticket and Gatekeeper before replacing the output. You can repeat the checks with `tools/verify-release.sh dist/Wingmirror-1.0.2.dmg 1.0.2`. Test a fresh installation on a separate Mac before announcing the download.
+For distribution, use a Developer ID Application identity and a saved Keychain profile. The script checks the signature and team of the app and disk image, hardened runtime, stapled ticket and Gatekeeper before replacing the output. You can repeat the checks with `tools/verify-release.sh dist/Wingmirror-1.1.0.dmg 1.1.0`. Test a fresh installation on a separate Mac before announcing the download.
 
 Without a Developer ID, the image is unsigned and the app uses the local development identity if available, otherwise an ad hoc signature. Keep these builds for local packaging tests. The script prints the image's size and SHA-256 and leaves publication to the maintainer.
 
@@ -1730,7 +1746,7 @@ log show --last 10m --predicate 'subsystem == "app.wingmirror.Wingmirror"'
 lsof -nP -iTCP:7317 -sTCP:LISTEN
 ```
 
-**"Could not check for updates".** Wingmirror checks GitHub for published releases. Check the network connection and open the [release page](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.2) in your browser. GitHub can temporarily limit update checks. See [Updating](#updating) for both the downloaded app and source builds.
+**"Could not check for updates".** Wingmirror checks GitHub for published releases. Check the network connection and open the [release page](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.1.0) in your browser. GitHub can temporarily limit update checks. See [Updating](#updating) for both the downloaded app and source builds.
 
 ### Shopify problems
 
@@ -1764,7 +1780,7 @@ The menu says how each store stands under **Shopify**, and the widget says the s
 
 ## Status and known limits
 
-[Download Wingmirror 1.0.2](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg) for Apple silicon Macs running macOS 14 or later, or [build from source](#from-source).
+[Download Wingmirror 1.1.0](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg) for Apple silicon Macs running macOS 14 or later, or [build from source](#from-source).
 
 ### Common issues
 
@@ -1775,6 +1791,8 @@ The menu says how each store stands under **Shopify**, and the widget says the s
 
 ### Sessions and approvals
 
+- **[Dot and Grok Bot](assistant-progress.md#report-tasks-without-asking-every-time).** Only local tasks that follow a saved instruction can appear. Updates can be missed and may need approval. Wingmirror cannot monitor cloud chats.
+- **[Grok Build](grok-build.md).** Only local terminal sessions can appear. Answer approval requests in Grok.
 - **Claude Code.** Waiting status and prompt dismissal depend on local session records. If Wingmirror cannot read them, a card may stay open until the tool finishes. The same can happen with simultaneous requests. Desktop sessions are local only, omit context, cost and lines changed, and cannot be stopped with End session.
 - **Time limits.** A session request can stay on the panel for up to 12 hours while Wingmirror runs. Older sessions may still use 10 minutes. Helper requests default to five minutes. A background helper may wait that long before prompting in the terminal.
 - **Codex.** Trust the hooks in Codex and check them again after updates. Cloud tasks, context usage and token totals are unavailable. The Terminal button cannot select a specific Codex tab.
@@ -1788,9 +1806,28 @@ The menu says how each store stands under **Shopify**, and the widget says the s
 - **Shopify.** Tap the store name to change stores. We’ve checked one live store with an Admin API token. The client ID and secret option still needs a live test. See [Shopify limits](#limits).
 - **Editing.** The on-screen keyboard has a limited character set and edits from the end of a label. Action Grid cannot send keystrokes.
 
+### Background performance
+
+For smoother movement, leave **Normal** on. If you keep Ambient open all day, try **Low Power**. To stop the animation and keep the clock, figures and alerts, choose **Off**. You’ll find all three under **Edit → Display → Motion**. Tap **Done** to save. Changing this setting also affects the empty spaces between agent cards.
+
+We measured full-screen Ambient on a Mac Studio with one Corsair Xeneon Edge at 2560 × 720. We chose Silk with the Sunset palette, left four sessions idle and kept the same clock and layout. **Low Power used about 31% less CPU** in these two one-minute runs.
+
+| Motion | Average CPU | Range of five-second readings |
+| --- | --- | --- |
+| Normal | 22.8% | 20.6% to 24.1% |
+| Low Power | 15.6% | 14.8% to 16.8% |
+
+100% means one logical CPU core. We counted Wingmirror and its three WebKit processes. WindowServer serves every display and is excluded. Most of the saving came from WebKit drawing and updating the page. These readings tell us about CPU use only. Battery life and GPU usage need separate measurements.
+
+We used the 1.1 preview (build 54) on 18 December 2026. The app confirmed Ambient on the Edge during each run. Normal averaged 22.1% on a further 30-second check with diagnostics off. An earlier Normal run averaged 10.8%, but we could only confirm the page at launch. We haven’t explained that result. Build 56 uses the same scenes with a change to frame timing. We haven’t measured the final installer overnight.
+
+The previous renderer moved pre-drawn layers. In an eight-hour check on build 52, only 34 minutes 30 seconds met the quiet, awake conditions. That sample averaged 11.86% of one core and missed our target of under 10%. The log could not confirm which page stayed visible, so we can’t compare that result directly with the table.
+
 ### What we’ve tested
 
-We checked the 1.0.2 installer on the build Mac and tested the animation settings with sample sessions. The previous 1.0.1 installer (build 45) also passed installation and first launch on a separate MacBook. Our touch checks used one Mac and one Xeneon Edge in landscape. We’ve used touch to approve Claude Code requests and checked Codex sessions, local messages, the System widget, brightness, sleep and wake. We checked Shopify figures and date ranges with a real store in a test window.
+The release installer was checked on the build Mac. The separate MacBook installation and first-launch test covered 1.0.1 (build 45). Our touch checks used one Mac and one Xeneon Edge in landscape. We’ve used touch to approve Claude Code requests and checked Codex sessions, local messages, the System widget, brightness, sleep and wake. We checked Shopify figures and date ranges with a real store in a test window.
+
+On one Mac, Dot and the primary Grok Bot each reported **Running** and **Done** for one local task after saving an instruction. A live Grok Build session appeared as idle. We’ve tested the other states in simulations. We still need to run a full Grok Build task, close the session and test a Claude Duet handoff with live accounts.
 
 Automated tests and simulated sessions cover more cases than we’ve tried on hardware. We’re still checking the following areas.
 

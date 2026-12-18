@@ -758,7 +758,7 @@
 
   // Which of the look's choices a page may have for itself is the host's to say; the theme,
   // where the bar is and what it shows belong to the whole panel.
-  const LOOK_KEYS = ["theme", "density", "accent", "accent_hue", "surface", "background", "rail", "wordmark", "theme_wording", "effects", "arrival", "arrival_again", "continuous_backdrops"];
+  const LOOK_KEYS = ["theme", "density", "accent", "accent_hue", "surface", "background", "rail", "wordmark", "theme_wording", "effects", "arrival", "arrival_again", "continuous_backdrops", "backdrop_quality", "backdrop_palette"];
   const ACCENT_NAMES = { amber: "Amber", cyan: "Cyan", green: "Green", violet: "Violet", rose: "Rose", white: "White" };
 
   function lookMain() {
@@ -845,6 +845,24 @@
   const arrivalIs = (chosen) => (ARRIVAL_SAYS[chosen.arrival] ? chosen.arrival : themesOwn(chosen));
   const arrivalName = (chosen) => ARRIVALS.find((entry) => entry[0] === arrivalIs(chosen))[1];
 
+  // Display and Effects edit the same saved motion setting for the whole panel.
+  function backdropMotion() {
+    const look = draft.look;
+    const enabled = look.effects !== false;
+    const mode = !enabled || look.continuous_backdrops === false ? "off" :
+      look.backdrop_quality === "low" ? "low" : "normal";
+    const choices = [["normal", "Normal"], ["low", "Low Power"], ["off", "Off"]];
+    const hint = !enabled ? "Effects are off" : mode === "off" ? "Still background" :
+      mode === "low" ? "Fewer frames" : "Full detail";
+    return row("Motion", seg("Backdrop motion", choices, mode, (next) => {
+      // Retain the original switch so older installations also honour Off.
+      look.continuous_backdrops = next !== "off";
+      if (next !== "off") look.backdrop_quality = next;
+      did = "Backdrop motion · " + choices.find(c => c[0] === next)[1];
+      draw();
+    }, { disabled: !enabled }), { under: hint });
+  }
+
   /// The right-hand column while Effects is chosen under the picture: the switch for all of
   /// them, the way a session starting to need the owner is said, and whether it is said again
   /// while the request waits. Choosing a way plays it once on the picture of the page.
@@ -872,11 +890,7 @@
       row("When an agent needs you", styles, { stacked: true }),
       el("p", { class: "edit-note", text: !on ? "Effects are off." : (chosen === "theme" ? `${own}, which is this theme's own. ` : "") + ARRIVAL_SAYS[arrivalIs(draft.look)] }),
       row("Remind", again, { under: "while it waits" }),
-      toggle("Animate backdrops", on && draft.look.continuous_backdrops !== false, (next) => {
-        draft.look.continuous_backdrops = next;
-        did = next ? "Backdrops moving" : "Backdrops still";
-        draw();
-      }, { disabled: !on, cls: "tall", under: "Turn off to save power on Agents and Ambient" }),
+      backdropMotion(),
       el("div", { class: "edit-space" }),
       el("div", { class: "edit-foot" },
         el("p", { class: "edit-note", text: "Said again more gently. None of it plays while the Mac is set to reduce motion." }),
@@ -1060,6 +1074,24 @@
     }
   }
 
+  function paletteRow() {
+    const palettes = window.wmBackdrop.palettes;
+    const selected = Object.hasOwn(palettes, draft.look.backdrop_palette) ? draft.look.backdrop_palette : "Theme";
+    const group = el("div", { class: "edit-palettes", role: "group", "aria-label": "Backdrop colours" });
+    for (const [name, colours] of Object.entries(palettes)) {
+      const stops = colours.map(ink => ink === "currentColor" ? "var(--wm-accent)" : ink);
+      const swatch = el("i", { "aria-hidden": "true", style: `background:linear-gradient(110deg,${stops.join(",")})` });
+      group.append(el("button", { type: "button", "aria-pressed": String(name === selected), onclick: () => {
+        if (name === selected) return;
+        draft.look.backdrop_palette = name;
+        did = `Backdrop colours · ${name} on Agents and Ambient`;
+        draw();
+        hush();
+      } }, swatch, el("span", { text: name })));
+    }
+    return row("Colours", group, { under: "Agents + Ambient", cls: "palette" });
+  }
+
   function displayMain() {
     const minutes = Number(draft.look.ambient_minutes) || 0;
     ambientBox = el("div", { class: "edit-ambient-frame" });
@@ -1068,7 +1100,7 @@
       el("div", { class: "edit-display-lower" },
         el("section", { class: "edit-ambient", "aria-label": "The ambient page" },
           el("span", { class: "edit-lab" }, el("span", { text: minutes > 0 ? `Ambient page, shown after ${minutes} quiet minutes` : "Ambient page, not shown by itself" })),
-          ambientBox),
+          ambientBox, paletteRow()),
         nowBlock()));
   }
 
@@ -1083,7 +1115,8 @@
       rulesBlock(),
       el("hr", {}),
       row("Ambient after", seg("Ambient after", [[0, "Never"], [2, "2 min"], [5, "5 min"], [15, "15 min"]], Number(look.ambient_minutes) || 0, (next) => set("ambient_minutes", next, next ? `Ambient page after ${next} minutes` : "Ambient page not shown by itself"))),
-      row("Backdrop", seg("Backdrop", [["drift", "Drift"], ["flow", "Flow"], ["stars", "Stars"]], look.ambient_style, (next) => set("ambient_style", next, `Ambient backdrop set to ${next[0].toUpperCase()}${next.slice(1)}`))),
+      row("Backdrop", seg("Backdrop", [["drift", "Drift"], ["flow", "Flow"], ["stars", "Stars"], ["silk", "Silk"]], look.ambient_style, (next) => set("ambient_style", next, `Ambient backdrop set to ${next[0].toUpperCase()}${next.slice(1)}`))),
+      backdropMotion(),
       row("Clock", seg("Clock", [["large", "Large"], ["small", "Small"], ["off", "Off"]], look.ambient_clock, (next) => set("ambient_clock", next, `Ambient clock ${next}`), { disabled: off })),
       el("div", { class: "edit-switches" },
         toggle("Quotes under the clock", look.ambient_quotes === true, (next) => set("ambient_quotes", next, `Ambient quotes ${next ? "on" : "off"}`), { disabled: off }),
@@ -1092,7 +1125,7 @@
         // Off unless asked for: the clock wanders so that it does not sit on the same pixels all day.
         toggle("Keep the clock still", look.ambient_still === true, (next) => set("ambient_still", next, `Ambient clock ${next ? "kept still" : "left to wander"}`), { disabled: off })),
       el("div", { class: "edit-space" }),
-      el("p", { class: "edit-note", text: off ? "The Ambient widget is not on the ambient page, so there is no clock or figure to set. Layout, Ambient puts it back." : (!disp.state && noEdge() ? "The ambient page is arranged under Layout and saved with Done." : "Brightness, Blank, Reset and the two rules take effect at once. The ambient page is arranged under Layout and saved with Done.") }));
+      el("p", { class: "edit-note", text: off ? "The Ambient widget is not on the ambient page, so there is no clock or figure to set. Layout, Ambient puts it back." : (!disp.state && noEdge() ? "The ambient page is arranged under Layout and saved with Done." : "Brightness, Blank, Reset and both rules apply immediately. Tap Done to save the other settings.") }));
   }
 
   // ---- pages ----------------------------------------------------------------------------------

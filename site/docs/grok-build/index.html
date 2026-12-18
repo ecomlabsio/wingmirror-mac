@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grok Build terminal sessions · Wingmirror docs</title>
+<meta name="description" content="Connect and disconnect the local Grok Build terminal client. Which events reach the panel.">
+<meta name="theme-color" content="#08090A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://wingmirror.app/docs/grok-build/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://wingmirror.app/docs/grok-build/">
+<meta property="og:site_name" content="Wingmirror">
+<meta property="og:title" content="Grok Build terminal sessions · Wingmirror docs">
+<meta property="og:description" content="Connect and disconnect the local Grok Build terminal client. Which events reach the panel.">
+<meta property="og:image" content="https://wingmirror.app/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wingmirror running in demo mode on an optional Corsair Xeneon Edge below a monitor. Desk mockup.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+<div class="wide top-inner">
+<a class="brand" href="/" aria-label="Wingmirror, the front page"><img src="/images/wingmirror-logotype-on-dark.svg" alt="Wingmirror" width="179" height="26"></a>
+<nav class="nav" aria-label="The site">
+<a class="wide-only" href="/#what">what it does</a>
+<a class="wide-only" href="/#panel">see the panel</a>
+<a href="/docs/" aria-current="true">docs</a>
+<a class="get" href="/#install">[ download ]</a>
+</nav>
+</div>
+</header>
+
+<div class="wide doc-shell">
+<details class="doc-menu">
+<summary><span class="label">Docs</span> Grok Build preview</summary>
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/" aria-current="page">Grok Build preview</a>
+<ul>
+<li><a href="#connect">Connect</a>
+</li>
+<li><a href="#what-reaches-the-panel">What reaches the panel</a>
+</li>
+<li><a href="#disconnect">Disconnect</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</details>
+<aside class="doc-side">
+<nav class="doc-nav" aria-label="Docs pages">
+<ul class="home">
+<li><a href="/docs/">All pages</a></li>
+</ul>
+<p class="label">Start</p>
+<ul>
+<li><a href="/docs/overview/">Overview</a></li>
+<li><a href="/docs/install/">Install and set up</a></li>
+</ul>
+<p class="label">Agents</p>
+<ul>
+<li><a href="/docs/claude-code/">Claude Code</a></li>
+<li><a href="/docs/codex/">Codex</a></li>
+<li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
+<li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/" aria-current="page">Grok Build preview</a>
+<ul>
+<li><a href="#connect">Connect</a>
+</li>
+<li><a href="#what-reaches-the-panel">What reaches the panel</a>
+</li>
+<li><a href="#disconnect">Disconnect</a>
+</li>
+</ul>
+</li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
+<li><a href="/docs/other-agents/">Other agents</a></li>
+</ul>
+<p class="label">The panel</p>
+<ul>
+<li><a href="/docs/arranging-the-panel/">Arranging the panel</a></li>
+<li><a href="/docs/action-grid/">The action grid</a></li>
+<li><a href="/docs/pull-requests/">Pull requests in the Git widget</a></li>
+<li><a href="/docs/shopify/">Shopify</a></li>
+<li><a href="/docs/panel-control/">Panel control and rules</a></li>
+<li><a href="/docs/approving/">Approving and answering</a></li>
+</ul>
+<p class="label">The app</p>
+<ul>
+<li><a href="/docs/menu/">The menu</a></li>
+<li><a href="/docs/diagnostics/">Diagnostics</a></li>
+<li><a href="/docs/files/">Files, updating and removing</a></li>
+<li><a href="/docs/privacy/">Privacy and security</a></li>
+</ul>
+<p class="label">Going further</p>
+<ul>
+<li><a href="/docs/own-widgets/">Writing your own widgets</a></li>
+<li><a href="/docs/building/">Building from source</a></li>
+</ul>
+<p class="label">Help and status</p>
+<ul>
+<li><a href="/docs/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/docs/status/">Status and known limits</a></li>
+<li><a href="/docs/licence/">Licence</a></li>
+</ul>
+<p class="label">Guides</p>
+<ul>
+<li><a href="/docs/widget-authoring/">Writing a widget</a></li>
+<li><a href="/docs/integrations/">Connecting coding agents</a></li>
+<li><a href="/docs/roadmap/">Roadmap</a></li>
+</ul>
+</nav>
+</aside>
+<main id="main" class="doc-main">
+<p class="label doc-crumb"><a href="/docs/">Docs</a> · Agents</p>
+<article class="doc">
+<h1 id="top">Grok Build terminal sessions</h1>
+<p><strong>Grok Build (preview) in Wingmirror 1.1.</strong> This optional connection shows local Grok Build terminal sessions in the Agents widget. We’ve seen a live Grok Build 2.0.21 terminal appear as idle on the Mac. Automated tests cover the other session states. We still need to check a complete turn and exit on a live account. Grok Bot is a separate product.</p>
+<h2 id="connect">Connect</h2>
+<ol>
+<li>Follow the <a href="/docs/install/#from-a-release">Mac installation guide</a>. Exit Demo. In <strong>Edit → Layout</strong>, tap <strong>Agents</strong> and check that <strong>Show idle sessions</strong> is on. Choose <strong>Done</strong>.</li>
+<li>Install <a href="https://docs.grok.com/build/overview">Grok Build</a> on the same Mac. Run <code>grok login --oauth</code> and finish sign-in in the browser.</li>
+<li>If you installed an earlier manual bridge, move its registration out of the hooks folder first. In Wingmirror’s menu choose <strong>Grok Build (preview)</strong>, then <strong>Connect Grok Build…</strong>. You can also use the Grok Build row in <strong>Setup</strong>.</li>
+<li>Start a fresh <code>grok</code> session in an empty folder you control. Review any folder trust prompt carefully. Trust can enable other tools and project instructions too. Check <code>/hooks</code> for one Wingmirror status command per event. Grok can also import Claude Code and Cursor hooks. Review any duplicates before continuing.</li>
+<li>Ask “What is 12 times 7? Answer without using tools.” The Agents card should show the folder, change to running, then return to idle. Exit the session and check that the card disappears. Wingmirror’s Setup row shows when it received its last event.</li>
+</ol>
+<p>If the row is missing, check that you have started the terminal client at least once. The Grok Bot app alone cannot provide these hooks. For a custom install, run the following in Terminal after Grok Build has created <code>~/.grok</code>. Change the app path if you installed Wingmirror elsewhere.</p>
+<pre tabindex="0"><code class="language-sh">app="/Applications/Wingmirror.app/Contents/MacOS/Wingmirror"
+"$app" hooks install grok
+"$app" hooks status grok</code></pre>
+<h2 id="what-reaches-the-panel">What reaches the panel</h2>
+<p>Wingmirror installs <code>~/.grok/hooks/wingmirror.json</code> and <code>~/.grok/hooks/wingmirror-grok-build.sh</code>. The helper sends only the event name, session ID and workspace root to the Wingmirror server on this Mac. It checks for a child session marker and discards the input. It never forwards prompts or tool arguments. It returns no decision and always exits successfully, even when the panel is closed. Approvals stay in Grok Build.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
+<table class="cols-2">
+<thead>
+<tr><th scope="col">Grok Build event</th><th scope="col">Wingmirror card</th></tr>
+</thead>
+<tbody>
+<tr><td>SessionStart</td><td>Idle</td></tr>
+<tr><td>UserPromptSubmit</td><td>Running</td></tr>
+<tr><td>PostToolUse or PostToolUseFailure</td><td>Running</td></tr>
+<tr><td>Stop, StopFailure or StopCancelled</td><td>Idle</td></tr>
+<tr><td>Notification matching <code>idle_prompt</code></td><td>Idle if the stop was missed</td></tr>
+<tr><td>SessionEnd</td><td>Removed</td></tr>
+</tbody>
+</table>
+</div>
+<p>An idle card can mean the session has just started or a turn has stopped. It does not say whether the task succeeded. The preview has no model, quota, context or live tool details. There is no heartbeat. After two minutes of silence a card becomes quiet, and after ten it disappears. A new turn brings it back. A late event from an interrupted turn can briefly change the status of a newer turn. Check the terminal if the card looks out of date.</p>
+<h2 id="disconnect">Disconnect</h2>
+<p>Choose <strong>Disconnect Grok Build</strong> in Wingmirror’s menu, or run <code>"$app" hooks uninstall grok</code> in the same Terminal window. Restart Grok Build to clear cached hooks. Disconnect removes the matching files and leaves any edited files alone. A file conflict requires a manual review before reconnecting. Keep backup JSON files outside the hooks folder because Grok reads every JSON file there.</p>
+<p>See <a href="https://docs.grok.com/build/features/hooks">Grok Build’s terminal hook reference</a> for the upstream event and configuration formats.</p>
+</article>
+<nav class="doc-pager" aria-label="Previous and next page">
+<a class="prev" href="/docs/cursor/" rel="prev"><span class="label">Previous</span>Cursor</a>
+<a class="next" href="/docs/assistant-progress/" rel="next"><span class="label">Next</span>Assistant updates</a>
+</nav>
+</main>
+</div>
+
+<footer class="wide foot">
+<div class="foot-row">
+<strong>Free, MIT licensed.</strong>
+<nav class="foot-nav" aria-label="More">
+<a href="https://github.com/ecomlabsio/wingmirror-mac">GitHub</a>
+<a href="/docs/">docs</a>
+<a href="/docs/status/">status and known limits</a>
+<a href="/docs/privacy/">privacy</a>
+<a href="https://github.com/ecomlabsio/wingmirror-mac/issues/new?template=bug_report.md">report a bug on GitHub ↗</a>
+</nav>
+</div>
+<div class="small">
+<p><a href="/docs/licence/#mit-licence">MIT licence</a>. Built by <a href="https://ecomlabs.io/">ecomlabs</a>. © 2026 Ecomlabs.</p>
+<p>This page sets no cookies and loads nothing from anywhere else.</p>
+<p>Wingmirror is an independent project. It is not made, endorsed or supported by Corsair, by Shopify or by the makers of Claude Code, Codex, GitHub Copilot or Cursor. Xeneon Edge, Shopify, Claude Code, Codex, GitHub Copilot and Cursor are named only to say what it works with, and belong to their owners.</p>
+<p>Set in <a href="/fonts/Doto-OFL.txt">Doto</a>, <a href="/fonts/IBMPlexSans-OFL.txt">IBM Plex Sans</a> and <a href="/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a>, under the SIL Open Font License 1.1.</p>
+</div>
+</footer>
+</body>
+</html>

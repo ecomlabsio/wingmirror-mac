@@ -1,6 +1,6 @@
 #!/bin/sh
 # Verify the final image and the app inside it, without launching or installing it.
-#   tools/verify-release.sh dist/Wingmirror-1.0.2.dmg 1.0.2 [--local-test]
+#   tools/verify-release.sh dist/Wingmirror-1.1.0.dmg 1.1.0 [--local-test]
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ] || { [ "$#" -eq 3 ] && [ "$3" != "--local-test" ]; }; then
   echo 'usage: tools/verify-release.sh image.dmg version [--local-test]' >&2
@@ -34,6 +34,7 @@ check_value() {
 }
 check_value CFBundleIdentifier app.wingmirror.Wingmirror
 check_value CFBundleShortVersionString "$version"
+if [ -n "${WINGMIRROR_BUILD:-}" ]; then check_value CFBundleVersion "$WINGMIRROR_BUILD"; fi
 check_value LSMinimumSystemVersion 14.0
 check_value CFBundleExecutable Wingmirror
 test -s "$app/Contents/Resources/Wingmirror.icns"
@@ -45,8 +46,16 @@ check_resource() {
     exit 1
   fi
 }
+check_resource Hooks grok-build-hook.sh
+check_resource Hooks wingmirror-progress/SKILL.md
+check_resource Hooks wingmirror-progress/scripts/progress.sh
 check_resource Panel web/index.html
 check_resource Panel web/host.js
+check_resource Panel web/layout-editor.js
+check_resource Panel web/sdk/backdrop.js
+check_resource Panel web/sdk/motion.js
+check_resource Panel web/sdk/twgl.min.js
+check_resource Panel widgets/ambient/index.html
 check_resource Panel widgets/agents/index.html
 for hook in claude-statusline codex-hook codex-notify copilot-hook cursor-hook; do
   check_resource Hooks "$hook.sh"

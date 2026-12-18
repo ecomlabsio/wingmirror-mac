@@ -2,7 +2,7 @@
 
 Wingmirror is a free Mac app designed for the Corsair Xeneon Edge touchscreen. When Claude Code or Codex needs permission to edit a file or run a command, glance down, review the request and tap **Approve** or **Deny**. Your pointer stays in place on your main screen.
 
-**[Download for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg)** · [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.2)
+**[Download for Mac](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg)** · [Website](https://wingmirror.app/) · [22-second tour](https://wingmirror.app/#panel) · [Setup guide](https://wingmirror.app/docs/install/) · [Release notes](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.1.0)
 
 ![Wingmirror showing four sample coding sessions with a request for approval and a question](docs/images/panel-attention.png)
 
@@ -10,7 +10,7 @@ The display is optional. Use a mouse or trackpad in a Mac window, or [set up tou
 
 ## Quick start
 
-[Download Wingmirror 1.0.2](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.0.2/Wingmirror-1.0.2.dmg.sha256)
+[Download Wingmirror 1.1.0](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg) · [SHA-256 checksum](https://github.com/ecomlabsio/wingmirror-mac/releases/download/v1.1.0/Wingmirror-1.1.0.dmg.sha256)
 
 Quit any running copy. Open the downloaded disk image, drag **Wingmirror** to **Applications**, eject the disk image and open Wingmirror from Applications. The app is signed and notarised. No Xcode or Terminal required.
 
@@ -21,7 +21,9 @@ Quit any running copy. Open the downloaded disk image, drag **Wingmirror** to **
 
 Already installed? Follow the [update instructions](https://wingmirror.app/docs/files/#updating).
 
-**New in 1.0.2** · Less drawing while idle. Animations are on by default. To save power, turn off **Animate backdrops** under **Edit → Look → Effects**, then tap **Done**. [Changelog](CHANGELOG.md)
+**New in 1.1.0** · Live backgrounds, three motion settings and optional assistant updates. [See all changes](CHANGELOG.md).
+
+**Performance** · Choose **Edit → Display → Motion**. Normal gives the smoothest movement. Low Power used about 31% less CPU in a short [Mac Studio and Xeneon Edge test](docs/PERFORMANCE.md). Off holds the background still while cards, clocks and approvals keep updating.
 
 ## Build from source
 
@@ -40,6 +42,7 @@ This installs the app in `~/Applications`. Quit any other copy first. Both copie
 
 - **Claude Code and Codex** can show local sessions and send requests for review.
 - **GitHub Copilot and Cursor** have experimental activity monitoring. Both still need verification with live sessions.
+- **[Grok Build](docs/grok-build.md)** can show local terminal sessions. **[Dot and Grok Bot](docs/assistant-progress.md)** can send task reports when they follow a saved instruction. These connections are experimental. Answer prompts in the original apps.
 - **Multiple-choice questions** need a tool that uses the optional [HTTP or MCP connection](docs/manual.md#other-agents). Connecting Claude Code or Codex alone enables permission requests.
 - **Widgets** can show messages, pull requests, Mac performance and Shopify sales.
 
@@ -47,7 +50,7 @@ Treat panel decisions like terminal prompts. Approving a live request can run a 
 
 ## Known limits and support
 
-Changing pages closes an open review. Reopen it on the Agents page. Claude Code can report a weekly quota without a five-hour reading. [See all known limits](https://wingmirror.app/docs/status/) and [what’s planned](docs/ROADMAP.md). The [v1.1 preview](https://github.com/ecomlabsio/wingmirror-mac/tree/preview/v1.1#quick-start) is available separately for testing.
+Changing pages closes an open review. Reopen it on the Agents page. Claude Code can report a weekly quota without a five-hour reading. [See all known limits](https://wingmirror.app/docs/status/) and [what’s planned](docs/ROADMAP.md).
 
 - [Search the manual](https://wingmirror.app/docs/) or [read it offline](docs/manual.md).
 - [Troubleshoot a missing session](https://wingmirror.app/docs/troubleshooting/) or [search existing reports](https://github.com/ecomlabsio/wingmirror-mac/issues).

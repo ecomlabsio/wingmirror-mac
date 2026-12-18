@@ -190,6 +190,8 @@ body[data-rail="top"] .edit-words { box-shadow: 0 1px 0 var(--wm-line); }
 .edit-side { position: absolute; right: 0; top: 0; width: 720px; height: 720px; box-sizing: border-box; padding: 20px 32px; display: flex; flex-direction: column; gap: 12px;
   border-left: 1px solid var(--wm-line); background: var(--wm-surface); }
 .edit-side.look { gap: 10px; }
+.edit-side.display { gap: 5px; }
+.edit-side.display > .edit-note { line-height: 1.12; }
 .edit-side.over { top: var(--grid-top); height: 624px; padding: 16px 32px; z-index: 3; box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
 .edit-side.over.left { left: 232px; right: auto; border-left: 0; border-right: 1px solid var(--wm-line); }
 /* It comes in from beyond its own edge and goes back the same way. */
@@ -354,7 +356,14 @@ body[data-rail="top"] .edit-words { box-shadow: 0 1px 0 var(--wm-line); }
 .edit-choice:disabled span, .edit-choice:disabled small { color: var(--wm-dim); }
 
 /* ---- the Display screen ---- */
-.edit-main.display { padding: 24px 44px; gap: 20px; }
+.edit-main.display { padding: 20px 44px; gap: 16px; }
+.edit-row.palette { grid-template-columns: 200px minmax(0, 1fr); }
+.edit-palettes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.edit-palettes button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 66px; border-radius: 8px; border: 2px solid var(--wm-border);
+  background: var(--wm-surface); color: var(--wm-muted); font: 600 max(19px, calc(25px * var(--k, 1)))/1 var(--wm-font-text); }
+.edit-palettes i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff35; }
+.edit-palettes button[aria-pressed="true"] { color: var(--wm-fg); background: var(--wm-track); border-color: currentColor; }
+.edit-palettes button:active { background: var(--wm-border); }
 .edit-bright { flex: none; display: flex; flex-direction: column; gap: 14px; }
 .edit-bright-head { flex: none; display: flex; align-items: baseline; gap: 20px; min-height: 44px; }
 .edit-figure { font-family: var(--wm-font-mono); font-variant-numeric: tabular-nums; font-weight: 500; font-size: calc(40px * var(--k, 1)); line-height: 1; }

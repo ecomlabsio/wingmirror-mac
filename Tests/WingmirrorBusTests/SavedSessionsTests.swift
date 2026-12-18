@@ -526,6 +526,38 @@ final class SavedSessionsTests: XCTestCase {
         XCTAssertEqual(segments.first?["to"] as? String, SavedSessionsTests.iso.string(from: clock.now))
     }
 
+    func testProgressCanWaitButAStateOrTerminalChangeCannot() {
+        let time = clock.now
+        let saved = SavedSession(id: "a", agent: "codex", state: "running", startedAt: time, updatedAt: time, lastHeard: time)
+        var next = saved
+        next.updatedAt = time.addingTimeInterval(1)
+        next.lastHeard = time.addingTimeInterval(2)
+        next.contextPct = 21
+        next.costUSD = 0.5
+        next.linesAdded = 8
+        next.linesRemoved = 3
+        XCTAssertNotEqual(next, saved)
+        XCTAssertEqual(next.withoutProgress, saved.withoutProgress)
+        next.terminal = ["tty": "/dev/ttys003"]
+        XCTAssertNotEqual(next.withoutProgress, saved.withoutProgress)
+        next.terminal = [:]
+        next.state = "needs_input"
+        XCTAssertNotEqual(next.withoutProgress, saved.withoutProgress)
+    }
+
+    func testSnapshotRefreshesTallyAtMidnightWithoutAnEvent() async throws {
+        let before = try await state()
+        func day(_ state: [String: Any]) -> String? {
+            let tally = state["tally"] as? [String: Any]
+            return (tally?["days"] as? [[String: Any]])?.last?["day"] as? String
+        }
+        XCTAssertEqual(day(before), Tally.day(clock.now))
+        clock.advance(86400)
+        let after = try await state()
+        XCTAssertEqual(day(after), Tally.day(clock.now))
+        XCTAssertNotEqual(day(before), day(after))
+    }
+
     // MARK: the file by itself
 
     func testWhatIsWrittenIsWhatIsReadBack() throws {

@@ -2,6 +2,13 @@
 
 [Download for Mac](https://wingmirror.app/#install) · [Update an existing copy](https://wingmirror.app/docs/files/#updating) · [Known limits](https://wingmirror.app/docs/status/)
 
+## [1.1.0](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.1.0) · 18 December 2026
+
+- Try Silk with Sunset on the Ambient page. Choose from five palettes and set **Motion** to **Normal**, **Low Power** or **Off** under **Edit → Display**. Normal is the default. If you previously switched off moving backgrounds, they stay off.
+- Flow follows the display’s refresh clock to keep movement even when a card update runs late. The Agents page draws only the area around empty slots. A full grid pauses the background.
+- Live updates refresh the affected card. Wingmirror avoids repeating work when saving sessions and preparing the timeline. [See how we measured CPU use](docs/PERFORMANCE.md).
+- Connect [Grok Build](docs/grok-build.md) for local session status. Try [Assistant Updates](docs/assistant-progress.md) to see messages, set up task reporting from Dot and Grok Bot or add shortcuts for ChatGPT, Grok Bot and Claude Duet. These integrations are experimental. They leave approvals with the original app.
+
 ## [1.0.2](https://github.com/ecomlabsio/wingmirror-mac/releases/tag/v1.0.2) · 17 December 2026
 
 - Moving backgrounds redraw less often, and the panel skips unnecessary updates while idle. Covered widgets pause their animations.

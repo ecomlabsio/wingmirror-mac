@@ -26,8 +26,10 @@
   /* It fades out towards the widget's own edges, so a light is never cut off square there.
      Drift's lights are hundreds of pixels across and are given a longer way to fade. */
   #space.wide { --soft-x: 220px; --soft-y: 150px; }
-  #space canvas { -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--soft-x, 72px), #000 calc(100% - var(--soft-x, 72px)), transparent 100%), linear-gradient(180deg, transparent 0, #000 var(--soft-y, 56px), #000 calc(100% - var(--soft-y, 56px)), transparent 100%); -webkit-mask-composite: source-in;
+  #space .wm-sky { -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--soft-x, 72px), #000 calc(100% - var(--soft-x, 72px)), transparent 100%), linear-gradient(180deg, transparent 0, #000 var(--soft-y, 56px), #000 calc(100% - var(--soft-y, 56px)), transparent 100%); -webkit-mask-composite: source-in;
                   mask: linear-gradient(90deg, transparent 0, #000 var(--soft-x, 72px), #000 calc(100% - var(--soft-x, 72px)), transparent 100%), linear-gradient(180deg, transparent 0, #000 var(--soft-y, 56px), #000 calc(100% - var(--soft-y, 56px)), transparent 100%); mask-composite: intersect; }
+  #space .space-window { position: absolute; }
+  #space .space-window .wm-sky { mask-size: var(--field); mask-position: var(--offset); mask-repeat: no-repeat; }
   #space.dimmed { opacity: 0.3; }
   #space.plain { transition: none; }
   /* A session that has just turned up: its card eases in as the picture gives way under it. */
@@ -84,7 +86,7 @@
   .spacer { flex: 1 1 auto; min-height: 0; }
   /* What the session has been doing: its last few tools, the newest at the bottom, as many
      whole lines as the card has room for. */
-  .recent { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; margin: 16px 0 16px; }
+  .recent { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; margin: 16px 0 16px; }
   .recent .row { flex: none; display: flex; gap: 14px; font-size: 22px; font-weight: 500; line-height: 28px; color: var(--wm-dim); white-space: nowrap; min-width: 0; }
   .recent .what { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .recent .ago { flex: none; color: var(--wm-dim); }
@@ -168,8 +170,8 @@
   }
   .drain { position: absolute; left: 10px; right: 10px; bottom: 0; height: 5px; pointer-events: none; }
   .drain[hidden] { display: none; }
-  .drain div { height: 100%; background: var(--wm-accent); }
-  .lively .drain div { transition: width 1s linear; }
+  .drain div { height: 100%; background: var(--wm-accent); transform-origin: left; }
+  .lively .drain div { transition: transform 1s linear; }
   @media (prefers-reduced-motion: reduce) { .lively .drain div { transition: none; } }
   [data-theme="guildhall"] .drain { left: calc(12 * var(--gh-px)); right: calc(12 * var(--gh-px)); bottom: calc(5 * var(--gh-px)); }
   .card .project { margin-top: 20px; font-size: 52px; }
@@ -490,6 +492,8 @@
 <div id="root"></div>
 <button id="undo" class="wm-button" type="button" data-diag="Undo hide" hidden></button>
 <script src="/web/sdk/wm.js"></script>
+<script src="/web/sdk/twgl.min.js"></script>
+<script src="/web/sdk/motion.js"></script>
 <script src="/web/sdk/backdrop.js"></script>
 <script>
 (async () => {
@@ -649,9 +653,24 @@
     const moved = !!was.across && (was.across !== across || was.rows !== rows || Array.from(was.seats).some(([id, seat]) => seats.has(id) && seats.get(id) !== seat));
     return { seats, across, rows, columns, fill: now.fill, tall: now.tall, more: rest.length ? across * rows - 1 : -1, rest, memory: memory.slice(0, 60), owed, moved };
   }
+
+  const needsYou = (s) => s.state === "waiting_permission" || s.state === "needs_input";
+  const age = (a, b) => Date.parse(a.started_at) - Date.parse(b.started_at) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const rank = (s) => (s.pending_action ? 0 : needsYou(s) ? 1 : s.state === "running" ? 2 : 3);
+  const waited = (s) => Date.parse((s.pending_action || {}).created_at || s.state_since);
+  // Prefer recent work when idle cards overflow. A fresh terminal may have no
+  // tools yet. Don't let a heartbeat on an older session bring it to the front.
+  const activeAt = (s) => Date.parse(s.last_active || s.state_since || s.updated_at || s.started_at);
+  function byAttention(a, b) {
+    const priority = rank(a) - rank(b);
+    if (priority) return priority;
+    if (needsYou(a) && needsYou(b)) return waited(a) - waited(b) || age(a, b);
+    if (rank(a) === 3) return activeAt(b) - activeAt(a) || age(a, b);
+    return age(a, b);
+  }
   /* places:end */
 
-  const AGENTS = { claude: "claude code", codex: "codex cli", copilot: "github copilot", cursor: "cursor" };
+  const AGENTS = { claude: "claude code", codex: "codex cli", copilot: "github copilot", cursor: "cursor", "grok-build": "grok build" };
   // A theme may have a turn of phrase of its own for states and labels. This is the whole of it
   // for this widget: the plain words on the left, the theme's on the right. Tool names, commands,
   // projects, models and figures are never reworded, and neither are Approve, Deny or Advisory.
@@ -671,7 +690,6 @@
   const say = (words) => { const own = WORDS[words]; return !own || pinched ? words : Array.isArray(own) ? own[tight ? 1 : 0] : own; };
   const STATES = { running: "Running", idle: "Idle", completed: "Done", waiting_permission: "Needs approval", needs_input: "Needs input" };
   const stateOf = (s) => (STATES[s.state] ? say(STATES[s.state]) : s.state);
-  const needsYou = (s) => s.state === "waiting_permission" || s.state === "needs_input";
   // A session that has stopped reporting is not known to be doing what it last said. Its card
   // says that it has gone quiet and for how long, in whole minutes, in place of its state.
   function quietText(since) {
@@ -716,18 +734,24 @@
   function fitAge(node) {
     const line = node.parentNode;
     for (let form = Number(node.dataset.form) || 0; form < 3; form += 1) {
-      const text = ageForm(node.dataset.since, form);
-      if (node.dataset.form === String(form) && node.textContent === text) return;
-      if (node.textContent !== text) node.textContent = text;
-      if (node.dataset.form !== String(form)) node.dataset.form = String(form);
+      if (clockFits(node, form, ageForm(node.dataset.since, form))) return;
       if (line.scrollWidth <= line.clientWidth + 1) break;
     }
+  }
+  // Both clocks are monospaced. Between changes of font or layout, an already fitted
+  // form that keeps its character count can tick without measuring the header again.
+  function clockFits(node, form, text) {
+    const same = node.dataset.form === String(form);
+    const fitted = same && node.textContent.length === text.length;
+    setText(node, text);
+    if (!same) node.dataset.form = String(form);
+    return fitted;
   }
   const modelLine = (s) => [AGENTS[s.agent] || s.agent, (s.model || "").toLowerCase()].filter(Boolean).join(" · ");
   // An agent's mark is two letters and a colour of its own. The agents with adapters have theirs
   // set; any other name gets its first two letters and a colour worked out from the name, so it
   // is the same every time.
-  const MARKS = { claude: ["CC", "#E0895F"], codex: ["CX", "#6FA8FF"], copilot: ["CP", "#B58CF2"], cursor: ["CU", "#5FC9A8"] };
+  const MARKS = { claude: ["CC", "#E0895F"], codex: ["CX", "#6FA8FF"], copilot: ["CP", "#B58CF2"], cursor: ["CU", "#5FC9A8"], "grok-build": ["GB", "#BDD3EB"] };
   function markOf(agent) {
     if (MARKS[agent]) return MARKS[agent];
     const name = String(agent || "");
@@ -783,11 +807,22 @@
   const dot = (s) => el("span", { class: "dot" + (s.state === "running" && !s.stale ? "" : " ring"), "aria-hidden": "true" });
 
   // ---- a session that is getting on with it ----
+  const working = new Map();  // visible working and rested cards, by session id
+  const listedPct = new Map();
+  function activityOf(s) {
+    return {
+      doing: JSON.stringify([s.current_tool, s.helpers]),
+      recent: JSON.stringify(historyOf(s)),
+      stats: JSON.stringify([s.lines_added, s.lines_removed, typeof s.cost_usd === "number" && s.cost_usd > 0 ? s.cost_usd.toFixed(2) : null]),
+      spark: (s.context_history || []).join(","),
+      value: pct(s),
+    };
+  }
   function workingColumn(s, quiet) {
-    const value = pct(s);
+    const activity = activityOf(s);
     const told = !!nudge && nudge.key === s.id;
     // A card is known by its session, never by its project: two sessions in one project are two cards.
-    return el("article", { class: "col" + (quiet ? " quiet" : "") + (s.stale ? " stale" : "") + (told && nudge.fresh && wm.lively() ? " shake" : ""), "data-key": s.id, onclick: () => look(s.id, s.id) },
+    const card = el("article", { class: "col" + (quiet ? " quiet" : "") + (s.stale ? " stale" : "") + (told && nudge.fresh && wm.lively() ? " shake" : ""), "data-key": s.id, onclick: () => look(s.id, s.id) },
       el("header", {},
         el("div", { class: "state" }, dot(s), stateLabel(s)),
         // How long a session has been open counts on only while it is known to be open.
@@ -795,7 +830,48 @@
       el("h2", { class: "project", text: s.project || s.id }),
       modelOf(s),
       recentList(s), told ? toldLine() : doingLine(s), statsRow(s), sparkline(s),
-      contextRow(value));
+      contextRow(activity.value));
+    working.set(s.id, { card, activity });
+    return card;
+  }
+
+  // Several tools can start and finish in one second. Keep the measured names, request
+  // buttons, backdrop mask and running animations where they are while the grid is the same.
+  function refreshActivity(list) {
+    const trim = [];
+    for (const s of list) {
+      const kept = working.get(s.id);
+      if (!kept) continue;
+      const { card, activity: was } = kept, next = activityOf(s);
+      if (next.doing !== was.doing && s.state === "running" && !s.stale && nudge?.key !== s.id) {
+        updateDoing(card.querySelector(".doing"), s);
+      }
+      if (next.value !== was.value) {
+        card.querySelector(".meter").remove();
+        card.querySelector(".context").replaceWith(contextRow(next.value));
+      }
+      let refit = next.recent !== was.recent;
+      if (next.spark !== was.spark) {
+        const old = card.querySelector(".spark"), spark = sparkline(s);
+        if (!!old !== !!spark) refit = true;
+        old?.remove();
+        if (spark) card.querySelector(".context").before(spark);
+      }
+      if (next.stats !== was.stats) {
+        const old = card.querySelector(".stats"), stats = statsRow(s);
+        if (!!old !== !!stats) refit = true;
+        old?.remove();
+        if (stats) card.querySelector(".spark, .context").before(stats);
+      }
+      // A stats row or chart coming or going changes how many tools fit.
+      if (refit) {
+        const recent = recentList(s);
+        card.querySelector(".recent").replaceWith(recent);
+        trim.push(recent);
+      }
+      kept.activity = next;
+    }
+    trimRecent(trim);
   }
 
   // ---- a tap that cannot open a session ----
@@ -902,10 +978,22 @@
   }
   function doingLine(s) {
     if (s.state !== "running" || s.stale) return restedLine(s);
+    const line = el("p", { class: "doing wm-mono" },
+      el("span", { class: "beat", "aria-hidden": "true" }), el("span", { class: "what" }));
+    updateDoing(line, s);
+    return line;
+  }
+  function updateDoing(line, s) {
+    const text = doingText(s);
+    if (line.getAttribute("aria-label") !== text) {
+      line.setAttribute("aria-label", text);
+      setText(line.querySelector(".what"), text);
+    }
     const from = s.current_tool ? s.current_tool.since : s.state_since;
-    return el("p", { class: "doing wm-mono", "aria-label": doingText(s) },
-      el("span", { class: "beat", "aria-hidden": "true" }), el("span", { class: "what", text: doingText(s) }),
-      from ? el("span", { class: "for", "data-spent": from, text: spent(from) }) : null);
+    const timer = line.querySelector(".for");
+    if (timer?.dataset.spent === from) return;
+    timer?.remove();
+    if (from) line.append(el("span", { class: "for", "data-spent": from, text: spent(from) }));
   }
 
   const toolLine = (t) => `› ${t.tool}  ${t.summary === t.tool ? "" : t.summary}`;
@@ -1024,12 +1112,19 @@
       }
     }
   }
-  // Whole lines only: the oldest go first when there is no room.
-  function trimRecent() {
-    for (const list of root.querySelectorAll(".recent")) {
+  // The list takes the space left by the other rows, independent of its contents.
+  // Measure each list once, before removing anything that would force another layout.
+  function trimRecent(lists = root.querySelectorAll(".recent")) {
+    const crowded = [];
+    for (const list of lists) {
+      if (!list.firstElementChild) continue;
       const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      const fit = Math.floor((list.clientHeight + 1 + gap) / (list.firstElementChild.offsetHeight + gap));
+      if (list.children.length > fit) crowded.push([list, fit]);
+    }
+    for (const [list, fit] of crowded) {
       // The oldest go first, but for the decision that is being kept in sight.
-      while (list.firstElementChild && list.children.length * (list.firstElementChild.offsetHeight + gap) - gap > list.clientHeight + 1) (Array.from(list.children).find((row) => !row.dataset.held) || list.firstElementChild).remove();
+      while (list.children.length > fit) (Array.from(list.children).find((row) => !row.dataset.held) || list.firstElementChild).remove();
     }
   }
 
@@ -1155,8 +1250,7 @@
     const forms = [`${waited} · ${clock} left`, `${clock} left`, `${left}s left`, `${left}s`];
     const line = node.parentNode, badge = line.querySelector(".badge");
     for (let form = Number(node.dataset.form) || 0; form < forms.length; form += 1) {
-      if (node.textContent !== forms[form]) node.textContent = forms[form];
-      node.dataset.form = String(form);
+      if (clockFits(node, form, forms[form])) break;
       if (line.scrollWidth <= line.clientWidth + 1 && (!badge || badge.scrollWidth <= badge.clientWidth + 1)) break;
     }
     if (!holder) return;
@@ -1164,7 +1258,7 @@
     // The whole bar is a minute, or the whole hold where that is shorter.
     const whole = Math.max(1, Math.min(60, (until - Date.parse(node.dataset.made)) / 1000 || 60));
     drain.hidden = false;
-    drain.firstChild.style.width = `${Math.max(0, Math.min(100, (left / whole) * 100)).toFixed(1)}%`;
+    drain.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / whole)).toFixed(3)})`;
   }
   function showWaitings() {
     root.classList.toggle("lively", wm.lively());
@@ -1653,6 +1747,7 @@
 
   // ---- everything that did not get a column ----
   function moreColumn(rest) {
+    for (const s of rest) listedPct.set(s.id, pct(s));
     const asking = rest.filter(needsYou).length;
     // Any that are waiting come first, so they are among the ones there is room to list.
     const listed = rest.filter(needsYou).concat(rest.filter((s) => !needsYou(s)));
@@ -1828,7 +1923,7 @@
   // One slow picture from the shared backdrop, behind the whole widget, let through only where
   // the grid has no card: the spare columns beside a few cards, the end of a second row, or all
   // of it when there are no sessions. It is the owner's choice of picture, or none.
-  const SPACES = { Drift: ["drift", 0.5], Flow: ["flow", 0.3], Stars: ["stars", 0.7] };
+  const SPACES = { Drift: ["drift", 0.5], Flow: ["flow", 0.62], Stars: ["stars", 0.7], Silk: ["silk", 0.7] };
   // The picture has a black ground of its own. On the widget's own ground that black adds
   // nothing, and inside a frame it is a window; but where the panel paints the page itself
   // behind a see-through widget (Dusk, Glow, a theme's own background) it would be a black
@@ -1839,6 +1934,9 @@
   const bare = seeThrough && !framed;
   const space = bare && theme && theme.ambient === true ? null : SPACES[settings.empty_space === undefined ? "Stars" : settings.empty_space] || null;
   const spaceHost = document.getElementById("space");
+  const spaceLayer = space ? el("div", { class: "space-window" }) : spaceHost;
+  if (spaceLayer !== spaceHost) spaceHost.append(spaceLayer);
+  let flowWindow = null;
   spaceHost.classList.toggle("bare", bare);
   root.classList.toggle("spaced", !!space);
   spaceHost.classList.toggle("wide", !!space && space[0] === "drift" && !ornate);
@@ -1851,15 +1949,33 @@
   let lastKeys = null;      // the cards on show at the last drawing, or null before the first
   const arrived = new Map();    // card -> when it turned up, while it is still easing in
 
+  // Include places still fading either way. Their union only changes at the start or
+  // end of a transition. Keep the feathering aligned to the edges of the whole field.
+  function cropSpace() {
+    if (spaceLayer === spaceHost || !spaceCells.size) return;
+    const cells = Array.from(spaceCells.values());
+    const x = Math.min(...cells.map(c => c.x)), y = Math.min(...cells.map(c => c.y));
+    const w = Math.max(...cells.map(c => c.x + c.w)) - x, h = Math.max(...cells.map(c => c.y + c.h)) - y;
+    const width = spaceHost.clientWidth, height = spaceHost.clientHeight;
+    if (!w || !h || !width || !height) return;
+    const next = { x, y, w, h, width, height };
+    if (flowWindow && Object.keys(next).every(key => flowWindow[key] === next[key])) return;
+    flowWindow = next;
+    Object.assign(spaceLayer.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+    spaceLayer.style.setProperty("--field", `${width}px ${height}px`);
+    spaceLayer.style.setProperty("--offset", `${-x}px ${-y}px`);
+    backdrop?.update({ flowWindow });
+  }
+
   /// The picture's mask: one patch for each empty place, as see-through as the place is part
   /// way through coming or going. Towards a card beside it a patch thins away to nothing, so
   /// the picture seems to go behind the card and is not cut off square at its edge.
   function spaceMask() {
     const patches = Array.from(spaceCells.values()).filter((cell) => cell.alpha > 0.004);
     const ink = (cell, share) => `rgba(0, 0, 0, ${(cell.alpha * share).toFixed(3)})`;
-    const all = patches.map((cell) => `linear-gradient(90deg, ${ink(cell, cell.l ? 0 : 1)} 0, ${ink(cell, 1)} ${cell.l}px, ${ink(cell, 1)} ${cell.w - cell.r}px, ${ink(cell, cell.r ? 0 : 1)} ${cell.w}px) ${cell.x}px ${cell.y}px / ${cell.w}px ${cell.h}px no-repeat`).join(", ") || "linear-gradient(transparent, transparent)";
-    spaceHost.style.webkitMask = all;
-    spaceHost.style.mask = all;
+    const all = patches.map((cell) => `linear-gradient(90deg, ${ink(cell, cell.l ? 0 : 1)} 0, ${ink(cell, 1)} ${cell.l}px, ${ink(cell, 1)} ${cell.w - cell.r}px, ${ink(cell, cell.r ? 0 : 1)} ${cell.w}px) ${cell.x - (flowWindow?.x || 0)}px ${cell.y - (flowWindow?.y || 0)}px / ${cell.w}px ${cell.h}px no-repeat`).join(", ") || "linear-gradient(transparent, transparent)";
+    spaceLayer.style.webkitMask = all;
+    spaceLayer.style.mask = all;
   }
   function spaceStep(now) {
     spaceFrame = 0;
@@ -1869,6 +1985,7 @@
       cell.alpha = cell.from + (cell.to - cell.from) * (t * (2 - t));
       if (t < 1) moving = true; else if (cell.to === 0) spaceCells.delete(place);
     }
+    if (!moving) cropSpace();
     spaceMask();
     if (moving) spaceFrame = requestAnimationFrame(spaceStep);
     else if (!spaceCells.size) spaceRest();
@@ -1924,13 +2041,14 @@
     spaceHost.classList.toggle("plain", !lively);
     spaceHost.classList.toggle("dimmed", dimmed);
     spaceDimmed = dimmed;
+    cropSpace();
     if (!backdrop) {
       // Drift is not told of the sessions. It would then have a light for each, and with a
       // few sessions the few lights are as likely to be behind the cards as beside them; left
       // alone it has five of its own across the whole widget.
-      backdrop = wmBackdrop(spaceHost, space[0], theme, {
+      backdrop = wmBackdrop(spaceLayer, space[0], theme, {
         intensity: ornate && space[0] === "drift" ? 0.5 : space[1], ground: !bare,
-        still: theme?.backdrops === false,
+        still: theme?.backdrops === false, flowWindow,
       });
     }
     spaceRun();
@@ -2011,13 +2129,8 @@
 
   function draw() {
     if (held || moving) { owed = true; return; }
-    const age = (a, b) => Date.parse(a.started_at) - Date.parse(b.started_at) || (a.id < b.id ? -1 : 1);
-    // What can be answered with a tap comes first, then other questions by how long they have
-    // waited, then sessions at work, then the idle ones.
-    const rank = (s) => (s.pending_action ? 0 : needsYou(s) ? 1 : s.state === "running" ? 2 : 3);
-    const waited = (s) => Date.parse((s.pending_action || {}).created_at || s.state_since);
-    const list = sessions.filter((s) => needsYou(s) || showIdle || s.state === "running")
-      .sort((a, b) => rank(a) - rank(b) || (needsYou(a) && needsYou(b) ? waited(a) - waited(b) : age(a, b)));
+    const list = sessions.filter((s) => needsYou(s) || showIdle || s.state === "running");
+    if (!pinned) list.sort(byAttention);
     if (pinned) {
       // Kept in place: every session keeps the place it has, and one with no place yet is
       // given one, in the order last remembered and then oldest first. What any of them is
@@ -2053,12 +2166,17 @@
     // A session is open only while nothing needs the owner: a request is never left behind it.
     const about = !open && viewing && !list.some(needsYou) ? list.find((s) => s.id === viewing) : null;
     if (!about && viewing) { viewing = null; clearTimeout(viewTimer); }
-    const basis = JSON.stringify([root.clientWidth, root.clientHeight, viewing, ending, viewNote, nudge && nudge.key, sessions.length, nobodyConnected(), marks, markColour, pinned, pinned && [plan.across, plan.rows, Array.from(plan.seats)], COLUMNS, fill, width, reading, page, document.fonts.status, Array.from(busy), (open ? [open] : list).map((s) => [s.id, s.agent, s.icon, s.project, s.model, s.state, s.state_since, s.last_active, s.stale, s.interrupted,
-      s.started_at, pct(s), s.last_tool && [s.last_tool.tool, s.last_tool.summary], (s.recent_tools || []).map((t) => t.at), (s.context_history || []).length,
-      s.current_tool && [s.current_tool.tool, s.current_tool.summary, s.current_tool.since], playful, (s.helpers || []).map((h) => [h.tool, h.summary]),
-      s.lines_added, s.lines_removed, typeof s.cost_usd === "number" ? s.cost_usd.toFixed(2) : null, s.pending_action && [(s.pending_action.choices || []).join("|"), s.pending_action.id, s.pending_action.tool, s.pending_action.summary, s.pending_action.detail, s.pending_action.truncated, s.pending_action.can_approve, s.pending_action.advisory, s.pending_action.created_at]])]);
-    if (basis === drawn) return;
+    const basis = JSON.stringify([root.clientWidth, root.clientHeight, viewing, ending, viewNote, nudge && nudge.key, sessions.length, nobodyConnected(), marks, markColour, pinned, pinned && [plan.across, plan.rows, Array.from(plan.seats)], COLUMNS, fill, width, reading, page, document.fonts.status, Array.from(busy),
+      (open ? [open] : about ? [about] : list).map((s) => [s.id, s.agent, s.icon, s.project, s.model, s.state, s.state_since, s.last_active, s.stale, s.stale && s.updated_at, s.interrupted, s.started_at, s.pending_action]),
+      about && [about.cwd, about.generic, activityOf(about)]]);
+    // A percentage in the overflow list shares its line with a measured name.
+    if (basis === drawn && !list.some((s) => listedPct.has(s.id) && listedPct.get(s.id) !== pct(s))) {
+      if (working.size) refreshActivity(list);
+      return;
+    }
     drawn = basis;
+    working.clear();
+    listedPct.clear();
     round += 1;
     // Pictures of sessions and files that have gone are let go.
     const wantedNow = new Set(list.filter((s) => s.icon).map((s) => `${s.id} ${s.icon}`));

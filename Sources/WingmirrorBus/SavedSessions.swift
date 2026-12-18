@@ -61,10 +61,20 @@ struct SavedSession: Equatable {
         return text
     }
 
-    /// The session as it is written. Without `moving`, what moves with every word from it is
-    /// left out: when it was last changed and heard from, and its figures. What is left is what
-    /// makes a write worth making at once.
-    func json(moving: Bool = true) -> [String: Any] {
+    /// A heartbeat or changing figures can wait for the next refresh. All other
+    /// differences, including newly added fields, trigger the normal immediate save.
+    var withoutProgress: SavedSession {
+        var copy = self
+        copy.updatedAt = startedAt
+        copy.lastHeard = startedAt
+        copy.contextPct = nil
+        copy.costUSD = nil
+        copy.linesAdded = nil
+        copy.linesRemoved = nil
+        return copy
+    }
+
+    func json() -> [String: Any] {
         var out: [String: Any] = [
             "id": id, "agent": agent, "cwd": cwd ?? NSNull(), "model": model ?? NSNull(), "state": state,
             "state_since": SavedSession.stamp(stateSince), "started_at": SavedSession.stamp(startedAt),
@@ -72,14 +82,12 @@ struct SavedSession: Equatable {
             "ended_at": SavedSession.stamp(endedAt), "end_lingers": endLingers ?? NSNull(), "turn_ended_at": SavedSession.stamp(turnEndedAt),
         ]
         if generic { out["generic"] = true }
-        if moving {
-            out["updated_at"] = SavedSession.stamp(updatedAt)
-            out["last_heard"] = SavedSession.stamp(lastHeard)
-            out["context_pct"] = contextPct ?? NSNull()
-            out["cost_usd"] = costUSD ?? NSNull()
-            out["lines_added"] = linesAdded ?? NSNull()
-            out["lines_removed"] = linesRemoved ?? NSNull()
-        }
+        out["updated_at"] = SavedSession.stamp(updatedAt)
+        out["last_heard"] = SavedSession.stamp(lastHeard)
+        out["context_pct"] = contextPct ?? NSNull()
+        out["cost_usd"] = costUSD ?? NSNull()
+        out["lines_added"] = linesAdded ?? NSNull()
+        out["lines_removed"] = linesRemoved ?? NSNull()
         return out
     }
 

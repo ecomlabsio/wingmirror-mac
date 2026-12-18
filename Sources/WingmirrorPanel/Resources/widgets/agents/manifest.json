@@ -29,7 +29,7 @@
       "key": "empty_space",
       "type": "select",
       "label": "Empty space",
-      "options": ["Off", "Drift", "Flow", "Stars"],
+      "options": ["Off", "Drift", "Flow", "Stars", "Silk"],
       "default": "Stars"
     },
     {

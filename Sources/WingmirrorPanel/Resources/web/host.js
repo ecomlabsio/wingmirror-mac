@@ -9,6 +9,7 @@
   // of [4, 2] there is 8 by 4 here.
   const GRID = { cols: 24, rows: 8, margin: 12, gutter: 8, cellWidth: 98, cellHeight: 68, width: 2560, height: 720, railHeight: 96, per: 2 };
   const TOPICS = ["sessions", "pending", "usage", "activity", "display", "clock", "pages", "status", "cards", "connections", "tally", "hidden"];
+  const LOCAL = ["clock", "pages", "status"];  // made by the host, independent of the snapshot
   // Topics the app supplies from outside the bus; each arrives in the snapshot under `extras`.
   const EXTRA = ["system", "git", "grid", "shopify"];
   const GUARDED = ["resolve_pending", "answer_pending", "open_terminal", "set_display", "run_action", "hide_session", "end_session"];
@@ -62,7 +63,7 @@
   let page = 0;
   let snapshot = { sessions: [], pending: [], usage: { raw: null, tokens: null }, activity: [], display: null };
   let online = null;             // not known until the first attempt to reach the bus
-  const published = {};          // topic -> the JSON last sent to the widgets
+  const snapshotText = new Map();  // comparisons made so far for the current snapshot
   // While the editor shows a page wearing a look that is not saved yet, `layout` and `page` are
   // the editor's draft, and what is saved waits here to be put back.
   let saved = null;
@@ -136,7 +137,7 @@
     density: "large", accent: "amber", accent_hue: 200, surface: "flat", background: "black",
     ambient_minutes: 0, ambient_style: "drift", ambient_clock: "large", ambient_figures: true, ambient_quotes: false, ambient_still: false,
     rail: "bottom", wordmark: true, ambient_button: false, theme: "classic", theme_wording: true, effects: true,
-    arrival: "theme", arrival_again: 0, continuous_backdrops: true,
+    arrival: "theme", arrival_again: 0, continuous_backdrops: true, backdrop_quality: "normal", backdrop_palette: "Theme",
   };
   const PER_PAGE = ["density", "accent", "accent_hue", "surface", "background"];
   const DENSITY = { large: 1, standard: 0.8, fine: 0.66 };
@@ -257,6 +258,9 @@
       effects: effectsOn(chosen),
       // The backdrop itself tracks changes to Reduce Motion, even after the panel has loaded.
       backdrops: chosen.effects !== false && chosen.continuous_backdrops !== false,
+      backdropMode: chosen.effects === false || chosen.continuous_backdrops === false ? "off" :
+        chosen.backdrop_quality === "low" ? "low" : "normal",
+      backdropPalette: chosen.backdrop_palette,
       vars, scale: scaleOf(chosen), style: chosen.surface === "cards" ? "cards" : "flat",
       bg: read("--wm-bg"), surface: read("--wm-surface"), track: read("--wm-track"), line: read("--wm-line"), border: read("--wm-border"),
       dim: read("--wm-dim"), muted: read("--wm-muted"), fg: read("--wm-fg"), accent: read("--wm-accent"), accentPressed: read("--wm-accent-pressed"),
@@ -301,7 +305,7 @@
     if (box) Object.assign(element.style, { left: box.left + "px", top: box.top + "px", width: box.width + "px", height: box.height + "px" });
     element.src = `/widgets/${encodeURIComponent(id)}/index.html`;
     container.appendChild(element);
-    const frame = { id, manifest, element, size, settings: Object.assign(defaults(manifest), settings || {}), topics: new Set(), slot: slot || null };
+    const frame = { id, manifest, element, size, settings: Object.assign(defaults(manifest), settings || {}), topics: new Map(), slot: slot || null };
     frames.set(element.contentWindow, frame);
     return frame;
   }
@@ -378,9 +382,60 @@
     return all.map((session) => (session.pending_action ? Object.assign({}, session, { pending_action: short(session.pending_action) }) : session));
   }
 
+  // Compare only topics in use, once per snapshot even if several frames want them. The
+  // built-in bar counts states and Ambient counts agents and draws a light per id. A change
+  // to a tool or a timestamp needn't copy every session into those frames.
+  function textFor(topic, frame) {
+    if (LOCAL.includes(topic)) return null;
+    let key = topic;
+    if (topic === "sessions" && frame.manifest.built_in === true) {
+      if (frame.id === "ambient") key = "sessionIds";
+      if (frame.id === "rail") key = "sessionStates";
+    }
+    if (!snapshotText.has(key)) {
+      let data = value(topic);
+      if (key === "sessionIds") data = data.map(s => s.id);
+      if (key === "sessionStates") data = data.map(s => s.state);
+      if (key === "sessions") data = [data, snapshot.agent_icons || {}];
+      snapshotText.set(key, JSON.stringify(data));
+    }
+    return snapshotText.get(key);
+  }
+
+  // Installed widgets keep receiving every change. Keep drawing behind the opening too,
+  // and in off-screen pictures, where the document itself can stay hidden throughout.
+  function resting(frame) {
+    return frame.manifest.built_in === true && frame.seen === false && opening.hidden && !(document.hidden && window.wingmirrorQuiet);
+  }
+
+  function sendSnapshot(source, frame) {
+    if (resting(frame)) return;
+    for (const [topic, last] of frame.topics) {
+      if (last === null) continue;  // clock, pages and status are published separately
+      const text = textFor(topic, frame);
+      if (text === last) continue;
+      frame.topics.set(topic, text);
+      post(source, { type: "data", topic, value: valueFor(frame, topic) });
+    }
+  }
+
   function publish(topic) {
     for (const [source, frame] of frames) {
-      if (frame.topics.has(topic)) post(source, { type: "data", topic, value: valueFor(frame, topic) });
+      if (topic === "clock" && resting(frame)) {
+        // The timeline's axis moves with the clock even when its data is unchanged.
+        // After missing ticks, redraw it on reveal instead of waiting another 15 seconds.
+        if (frame.topics.get("activity")) frame.topics.set("activity", undefined);
+        continue;
+      }
+      if (!frame.topics.has(topic)) continue;
+      // The built-in Ambient clock shows minutes. Keep the shared tick for
+      // second hands, but avoid waking this frame 59 extra times a minute.
+      if (topic === "clock" && frame.id === "ambient" && frame.manifest.built_in === true) {
+        const minute = Math.floor(Date.now() / 60000);
+        if (frame.clockMinute === minute) continue;
+        frame.clockMinute = minute;
+      }
+      post(source, { type: "data", topic, value: valueFor(frame, topic) });
     }
   }
 
@@ -610,6 +665,8 @@
       const seen = seenBy(frame);
       if (seen === frame.seen) continue;
       frame.seen = seen;
+      // Bring the widget straight to the latest values before it restarts its timers.
+      if (seen && frame.manifest.built_in === true) sendSnapshot(source, frame);
       post(source, { type: "seen", seen });
     }
   }
@@ -888,7 +945,7 @@
         break;
       case "subscribe":
         if (!(TOPICS.includes(message.topic) || EXTRA.includes(message.topic)) || !(frame.manifest.data || []).includes(message.topic)) return;
-        frame.topics.add(message.topic);
+        frame.topics.set(message.topic, textFor(message.topic, frame));
         post(event.source, { type: "data", topic: message.topic, value: valueFor(frame, message.topic) });
         break;
       case "note":
@@ -934,9 +991,9 @@
   // page takes the whole panel. A touch sends it away for another such stretch; a session
   // starting work or needing you sends it away at once.
   //
-  // What is behind the page is the Ambient widget too, in a frame of its own under the others
-  // and as large as the panel, told to draw the backdrop and nothing else; so the host still
-  // draws nothing itself. Over it go the widgets the owner has placed, on the same 24 by 8 cells
+  // The default Ambient widget draws the whole scene in a single frame. Arranged pages
+  // can place the clock anywhere, so they get a separate full-size backdrop beneath the
+  // widgets the owner has placed. The widgets go on the same 24 by 8 cells
   // as any page, set in the middle of the panel's height since there is no bar here. One that
   // covers every cell is drawn to the panel's edges. None of them can be touched, and none is
   // granted any action.
@@ -944,8 +1001,9 @@
   let asked = false;   // shown because someone asked for it, not because the time came
   const ambientSize = () => ({ cols: GRID.cols / GRID.per, rows: GRID.rows / GRID.per, width: GRID.width, height: GRID.height });
   const ambientSettings = (chosen) => ({ style: chosen.ambient_style, clock: chosen.ambient_clock, figures: chosen.ambient_figures !== false, quotes: chosen.ambient_quotes === true, still: chosen.ambient_still === true });
+  const fullPanel = slot => slot.col === 0 && slot.row === 0 && slot.cols === GRID.cols && slot.rows === GRID.rows;
   const ambientRect = (slot) => {
-    if (slot.col === 0 && slot.row === 0 && slot.cols === GRID.cols && slot.rows === GRID.rows) return { left: 0, top: 0, width: GRID.width, height: GRID.height };
+    if (fullPanel(slot)) return { left: 0, top: 0, width: GRID.width, height: GRID.height };
     const box = rect(slot);
     // The cells are the ones a page has above its bar; with no bar they stand half its height lower.
     return Object.assign(box, { top: box.top + GRID.railHeight / 2 });
@@ -971,8 +1029,14 @@
       frame.element.inert = true;
       return frame;
     };
-    put("ambient", ambientSize(), Object.assign(ambientSettings(chosen), { layer: "backdrop" }), null).element.classList.add("layer");
-    for (const slot of ambientOf(whole).widgets || []) {
+    // Avoid a second transparent 2560 × 720 web surface, a second SDK and duplicate
+    // deliveries when there is just the standard full-panel clock over the artwork.
+    const slots = ambientOf(whole).widgets;
+    const single = slots.length === 1 && slots[0].widget === "ambient" && fullPanel(slots[0]);
+    const settings = single ? ambientSettings(chosen) : Object.assign(ambientSettings(chosen), { layer: "backdrop" });
+    put("ambient", ambientSize(), settings, null).element.classList.add("layer");
+    if (single) return true;
+    for (const slot of slots) {
       if (!manifests.has(slot.widget) || slot.widget === "rail" || !fits(slot)) continue;
       const box = ambientRect(slot);
       const size = { cols: slot.cols / GRID.per, rows: slot.rows / GRID.per, width: box.width, height: box.height };
@@ -1005,6 +1069,13 @@
     const live = (snapshot.sessions || []).filter((s) => !s.stale);
     const needed = live.some((s) => ["waiting_permission", "needs_input"].includes(s.state));
     const busy = needed || live.some((s) => s.state === "running");
+    // The command-line request is consumed once. Never cover a pending decision
+    // or open the clock later because the panel was locked or disconnected.
+    if (window.wingmirrorStartAmbient && opening.hidden) {
+      window.wingmirrorStartAmbient = false;
+      if (online && !needed && !snapshot.pending?.length && !covered() && !document.hidden
+          && !window.wingmirrorEditor?.isOpen()) showAmbient(true);
+    }
     // A session at work sends away a page that came by itself, but not one that was asked for:
     // that one stays until it is touched or an agent needs the owner.
     if (needed || online !== true || (busy && !asked)) { quietSince = null; return hideAmbient(); }
@@ -1060,25 +1131,21 @@
   function showSnapshot(state) {
     setOnline(true);
     const logoBefore = snapshot.logo;
+    const displayBefore = snapshot.display;
     snapshot = state;
+    snapshotText.clear();
     if (!heardFromBus) { heardFromBus = true; heardAt = Date.now(); settleOpening(); }
     // The rail may have finished loading before the first snapshot supplied a saved logo.
     if ((snapshot.logo || null) !== (logoBefore || null)) { renderRail(); if (logoWatcher) logoWatcher(); }
     // A widget was added, changed or removed, or a grant changed: load the list again and redraw.
     if (!demoMode && snapshot.widgets_version !== loadedVersion) reloadWidgets();
-    blank.hidden = !(snapshot.display && snapshot.display.power !== "on");
-    tellSeen();
-    setNoting(snapshot.diagnostics === true);
-    // Sessions report in every few seconds; most of what they send leaves most topics as
-    // they were, and a widget that is told nothing changed has nothing to redraw.
-    for (const topic of ["sessions", "pending", "usage", "activity", "display", "cards", "connections", "tally", "hidden"].concat(EXTRA)) {
-      // The sessions go out again when a picture for an agent appears, changes or goes.
-      const text = JSON.stringify(topic === "sessions" ? [value(topic), snapshot.agent_icons || {}] : value(topic));
-      if (text === published[topic]) continue;
-      published[topic] = text;
-      publish(topic);
-      if (topic === "display" && displayWatcher) displayWatcher(value(topic));
+    if (displayBefore?.power !== snapshot.display?.power) {
+      blank.hidden = !(snapshot.display && snapshot.display.power !== "on");
+      tellSeen();
     }
+    setNoting(snapshot.diagnostics === true);
+    for (const [source, frame] of frames) sendSnapshot(source, frame);
+    if (displayWatcher && JSON.stringify(displayBefore) !== JSON.stringify(snapshot.display)) displayWatcher(value("display"));
     checkAmbient();
     noteArrivals();
   }
@@ -1388,7 +1455,7 @@
       + (ambient.hidden ? "" : ", ambient page up") + (editing ? ", settings open" : "") + (blank.hidden ? "" : " [blanked]");
   }
 
-  window.wingmirror = { touch, health, showEffect, effectsPlayed: () => Object.assign({}, played), remindEvery: (seconds) => { remindEvery = seconds === null ? null : Number(seconds) || 0; }, showOpening: () => { openingHeld = true; opening.hidden = false; opening.classList.remove("leaving"); opening.classList.add("still"); tellSeen(); }, setLocked, showAmbient: () => showAmbient(true), hideAmbient, grid: GRID, editLayout: () => ACTIONS.edit_layout(), showPage: (index) => ACTIONS.show_page({ index }), frames: () => Array.from(frames.values()).map((frame) => ({ id: frame.id, size: frame.size })) };
+  window.wingmirror = { touch, health, ambientVisible: () => !document.hidden && !covered() && !ambient.hidden, showEffect, effectsPlayed: () => Object.assign({}, played), remindEvery: (seconds) => { remindEvery = seconds === null ? null : Number(seconds) || 0; }, showOpening: () => { openingHeld = true; opening.hidden = false; opening.classList.remove("leaving"); opening.classList.add("still"); tellSeen(); }, setLocked, showAmbient: () => showAmbient(true), hideAmbient, grid: GRID, editLayout: () => ACTIONS.edit_layout(), showPage: (index) => ACTIONS.show_page({ index }), frames: () => Array.from(frames.values()).map((frame) => ({ id: frame.id, size: frame.size })) };
 
   start().catch(() => { setOnline(false); setTimeout(() => location.reload(), 3000); });
 })();

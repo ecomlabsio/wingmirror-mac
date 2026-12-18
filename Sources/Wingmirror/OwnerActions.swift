@@ -4,7 +4,8 @@ import WingmirrorBus
 /// The owner's own actions for the action grid: shortcuts, scripts and the like, defined in a
 /// file on this Mac. Nothing on the panel, and no agent, can add to them or change what one does.
 ///
-/// They live in `actions.json` in the app's support folder:
+/// Custom actions live in `actions.json` in the app's support folder. Optional assistant
+/// shortcuts are fixed app or website destinations chosen in the Mac menu.
 ///
 ///     {
 ///       "actions": [
@@ -30,8 +31,8 @@ import WingmirrorBus
 /// on one tap. A file with anything wrong in it changes nothing: the last good set stays, and
 /// the grid says what the problem is.
 ///
-/// The commands run with the owner's full rights, so the file is the only place they are ever
-/// read from. The panel sends an id and nothing else, and what is published for the grid is the
+/// Shell commands run with the owner's full rights and are only read from the file.
+/// The panel sends an id and nothing else, and what is published for the grid is the
 /// buttons (ids, labels, icons), never what they run.
 /// Mutable state is confined to the owner-actions queue. Public entry points enqueue or
 /// synchronise before accessing it, including callbacks from Process and FileHandle.
@@ -61,7 +62,9 @@ final class OwnerActions: @unchecked Sendable {
 
     // Everything below is touched only on this queue.
     private let queue = DispatchQueue(label: "wingmirror.owner-actions")
-    private var actions: [Action] = []
+    private var configured: [Action] = []
+    private var shortcuts: [Action] = []
+    private var actions: [Action] { Self.combined(configured, shortcuts) }
     private var problem: String?
     private var running: [String: Run] = [:]
     private var last: [String: Any]?
@@ -116,6 +119,22 @@ final class OwnerActions: @unchecked Sendable {
 
     // MARK: the file
 
+    /// Owner entries retain their original positions, destinations and priority. An
+    /// invalid file keeps the previous set, even when a shortcut changes meanwhile.
+    static func combined(_ configured: [Action], _ shortcuts: [Action]) -> [Action] {
+        let taken = Set(configured.map(\.id))
+        return configured + shortcuts.filter { !taken.contains($0.id) }.prefix(most - configured.count)
+    }
+
+    func setAssistantShortcuts(_ choices: Set<AssistantShortcut>) {
+        guard file != nil else { return }
+        let selected = AssistantShortcut.allCases.filter(choices.contains).compactMap(\.action)
+        queue.sync {
+            shortcuts = selected
+            publish()
+        }
+    }
+
     private func reload() {
         dispatchPrecondition(condition: .onQueue(queue))
         guard let file else { return }
@@ -131,13 +150,13 @@ final class OwnerActions: @unchecked Sendable {
                 // A real file is a few kilobytes; anything huge is not one.
                 guard stamp.size <= 256 * 1024 else { throw Rejected(reason: "the file is larger than 256 KB") }
                 guard let data = try? Data(contentsOf: file) else { throw Rejected(reason: "the file could not be read") }
-                actions = try OwnerActions.parse(data)
+                configured = try OwnerActions.parse(data)
                 problem = nil
             } catch {
                 problem = (error as? Rejected)?.reason ?? "the file could not be read"
             }
         } else {
-            actions = []
+            configured = []
             problem = nil
         }
         NSLog("owner actions: %d loaded%@", actions.count, problem == nil ? "" : ", the file was rejected")

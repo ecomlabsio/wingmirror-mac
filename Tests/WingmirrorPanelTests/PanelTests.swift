@@ -252,7 +252,7 @@ final class PanelServingTests: XCTestCase {
     }
 
     func testServesScriptsStylesAndFonts() async throws {
-        for (path, type) in [("/web/host.js", "text/javascript"), ("/web/sdk/wm.js", "text/javascript"), ("/web/sdk/backdrop.js", "text/javascript"), ("/web/tokens.css", "text/css"),
+        for (path, type) in [("/web/host.js", "text/javascript"), ("/web/sdk/wm.js", "text/javascript"), ("/web/sdk/backdrop.js", "text/javascript"), ("/web/sdk/twgl.min.js", "text/javascript"), ("/web/sdk/motion.js", "text/javascript"), ("/web/tokens.css", "text/css"),
                              ("/web/fonts/Barlow-SemiBold.ttf", "font/ttf"), ("/web/fonts/JetBrainsMono-Variable.ttf", "font/ttf"), ("/web/fonts/Barlow-OFL.txt", "text/plain")] {
             let reply = try await get(path)
             XCTAssertEqual(reply.status, 200, path)
@@ -383,7 +383,7 @@ final class PanelServingTests: XCTestCase {
         XCTAssertEqual(agents["data"] as? [String], ["sessions", "clock", "connections"])
         // What the Agents widget shows where it has no card is the owner's choice, and stars unless they say.
         let space = (agents["settings"] as? [[String: Any]] ?? []).first { $0["key"] as? String == "empty_space" }
-        XCTAssertEqual(space?["options"] as? [String], ["Off", "Drift", "Flow", "Stars"])
+        XCTAssertEqual(space?["options"] as? [String], ["Off", "Drift", "Flow", "Stars", "Silk"])
         XCTAssertEqual(space?["default"] as? String, "Stars")
     }
 

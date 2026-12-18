@@ -49,9 +49,19 @@ final class WidgetKitTests: XCTestCase {
 
         // What comes in the snapshot goes out again whenever it changes; the three the page
         // makes for itself are sent from where they change.
-        let sentOnChange = try names(after: "for (const topic of [")
-        XCTAssertEqual(Set(sentOnChange), Set(fromTheBus).subtracting(["clock", "pages", "status"]))
-        for topic in fromTheBus where !["clock", "pages", "status"].contains(topic) {
+        let local = try names(after: "const LOCAL = [")
+        XCTAssertEqual(Set(local), ["clock", "pages", "status"])
+        XCTAssertTrue(Set(local).isSubset(of: fromTheBus))
+        XCTAssertTrue(Set(fromTheBus).isDisjoint(with: fromOutside))
+        for topic in local {
+            XCTAssertTrue(host.contains("publish(\"\(topic)\")"), "\(topic) is never published")
+        }
+        XCTAssertTrue(host.contains("if (LOCAL.includes(topic)) return null;"))
+        XCTAssertTrue(host.contains("frame.topics.set(message.topic, textFor(message.topic, frame))"))
+        XCTAssertTrue(host.contains("for (const [topic, last] of frame.topics)"))
+        XCTAssertTrue(host.contains("const text = textFor(topic, frame)"))
+        XCTAssertTrue(host.contains("if (EXTRA.includes(topic)) return (snapshot.extras && snapshot.extras[topic])"))
+        for topic in fromTheBus where !local.contains(topic) {
             XCTAssertTrue(host.contains("case \"\(topic)\": return snapshot.\(topic)"), "\(topic) is never read out of the snapshot")
         }
 

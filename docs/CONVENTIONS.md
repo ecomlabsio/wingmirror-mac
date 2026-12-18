@@ -16,7 +16,7 @@ Working rules for this repository. `docs/BUILD_PLAN.md` is the design and its de
 - Widgets and agents can never define actions; actions exist only in local config and in manifests the user installed.
 - Develop and test the panel on a spare port (`WINGMIRROR_PORT=7399`) with made-up sessions. Port 7317 receives real permission requests from every open session, and a stray click there approves a real command.
 - Commits: one change per commit, made once `swift build --build-tests` has no warnings and `swift test` passes. History is not rewritten.
-- The docs pages under `site/docs` are written by `tools/make-site-docs.py` from the manual and three files in `docs/`. After changing any of them, run it and commit what it writes in the same commit; `tools/make-site-docs.py --check` must pass, and the checks run it.
+- After changing the manual or any guide listed in `tools/make-site-docs.py`, run that script and commit the updated pages under `site/docs` and the sitemap with the source change. Verify with `tools/make-site-docs.py --check`.
 - No unit serial numbers in any committed file.
 - A change that can only be proved on the Edge itself says so, with exactly what needs running on the hardware.
 - Hardware writes: the Corsair control device (0x1b1c:0x1d0d) and the touch controller (0x27c0:0x0859) may be written to. Never write VCP 0x60. Leave the Prolific USB-I2C device (0x067b:0x2360) alone.

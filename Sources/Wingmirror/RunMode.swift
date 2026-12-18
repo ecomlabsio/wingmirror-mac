@@ -29,6 +29,9 @@ struct RunMode {
         guard photos <= 1, !(headless && isSnapshot), !(options.preferWindow && isAutomated) else {
             throw Invalid("Choose one window, headless or snapshot mode per run")
         }
+        if options.startAmbient && isAutomated {
+            throw Invalid("--ambient requires an interactive panel")
+        }
         if options.snapshot == nil, options.demo || options.evaluate != nil || options.tapApprove || options.gateCheck ||
             !options.injectTaps.isEmpty || !options.injectDrags.isEmpty || options.injectLost ||
             options.viewSize != nil || options.settle != nil || options.page != 0 {

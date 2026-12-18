@@ -57,6 +57,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -131,6 +133,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -300,18 +304,20 @@ wm.onSeen((seen) =&gt; { if (seen) loop.start(); else loop.stop(); });</code></p
 <p>A widget on a page, and the bar, are not seen while the ambient page is up, while the panel is blanked or the Mac is locked, while the panel is still opening, while the panel's page itself is hidden, and in the settings area, except on its Look screen, which shows the page and the bar themselves. A widget on the ambient page is seen while that page is up, and so is one in the settings area's picture of it under Display. A widget on a page that is left is not told anything: its frame is taken down, and made again when the page is next shown.</p>
 <p>Stop a timer or a frame loop of your own on <code>false</code>, and on <code>true</code> start it again and bring up to date whatever it would have changed meanwhile. Topics go on arriving while a widget is covered, so one that only draws when a topic arrives has nothing to do. The Agents widget rests the picture in its empty space this way, and the Ambient widget its backdrop and its clock.</p>
 <h3 id="the-shared-backdrop">The shared backdrop</h3>
-<p>The slow pictures behind the ambient page (Drift, Flow and Stars) are in a file of their own, so a widget can have one behind an empty area of its own. Load it after the SDK and give it somewhere to draw:</p>
-<pre tabindex="0"><code class="language-html">&lt;div id="quiet"&gt;&lt;/div&gt;
+<p>The built-in backdrops use WebGL 2 with a locally bundled copy of <a href="https://twgljs.org/">TWGL</a>. Load these scripts in order for accelerated rendering. Widgets loading only the original backdrop script still get animated Canvas 2D paths.</p>
+<pre tabindex="0"><code class="language-html">&lt;div id="quiet" style="position:absolute;inset:0"&gt;&lt;/div&gt;
 &lt;script src="/web/sdk/wm.js"&gt;&lt;/script&gt;
+&lt;script src="/web/sdk/twgl.min.js"&gt;&lt;/script&gt;
+&lt;script src="/web/sdk/motion.js"&gt;&lt;/script&gt;
 &lt;script src="/web/sdk/backdrop.js"&gt;&lt;/script&gt;</code></pre>
 <pre tabindex="0"><code class="language-js">const { theme } = await wm.ready();
 const backdrop = wmBackdrop(document.getElementById("quiet"), "stars", theme, { intensity: 0.5 });
 wm.subscribe("sessions", (sessions) =&gt; backdrop.update({ sessions }));</code></pre>
 <p><code>wmBackdrop(target, style, theme, options)</code>:</p>
 <ul>
-<li><code>target</code> is an element, which is given a canvas that fills it; the element must be positioned (<code>position: relative</code> or <code>absolute</code>). Keep that element for the backdrop alone and lay what goes over it in a positioned element after it. It can also be a canvas of your own, sized with CSS: do not set its <code>width</code> and <code>height</code> attributes, the backdrop does.</li>
-<li><code>style</code> is <code>"drift"</code>, <code>"flow"</code> or <code>"stars"</code>. Under Guildhall, Drift is drawn as embers rising from a hearth, as on the ambient page. Nothing is asked of you for that.</li>
-<li><code>theme</code> is the one from <code>wm.ready()</code>. The accent, the theme's id and the type scale are read from it.</li>
+<li><code>target</code> is a container for a generated canvas. Position it with CSS (<code>position: relative</code> or <code>absolute</code>). Keep that element for the backdrop alone and lay what goes over it in a positioned element after it. It can also be a canvas of your own, sized with CSS: do not set its <code>width</code> and <code>height</code> attributes, the backdrop does.</li>
+<li><code>style</code> is <code>"drift"</code>, <code>"flow"</code>, <code>"stars"</code> or <code>"silk"</code>. Under Guildhall, Drift is drawn as embers rising from a hearth, as on the ambient page. Nothing is asked of you for that.</li>
+<li><code>theme</code> is the one from <code>wm.ready()</code>. The backdrop reads the accent, theme ID, type scale, <code>backdropPalette</code>, <code>backdropMode</code> (normal, low or off) and <code>backdrops</code> switch.</li>
 <li><code>options</code> are all optional: <code>sessions</code> (the <code>sessions</code> topic's value, or a list of ids; Drift has one light for each, and five of its own with none), <code>intensity</code> (0 to 1, how bright; 1 if left out), <code>still</code> (<code>true</code> for one frame and no movement) and <code>ground</code> (<code>false</code> for the lights alone on a canvas that is otherwise clear; read once, when the backdrop is made).</li>
 </ul>
 <p>It draws at once and gives back a handle:</p>
@@ -321,20 +327,20 @@ wm.subscribe("sessions", (sessions) =&gt; backdrop.update({ sessions }));</code>
 <tr><th scope="col">Call</th><th scope="col">What it does</th></tr>
 </thead>
 <tbody>
-<tr><td><code>update(options)</code></td><td>Takes the same options and changes only the ones given. Passing <code>sessions</code> every time the topic arrives is fine: nothing is rebuilt.</td></tr>
-<tr><td><code>stop()</code></td><td>Ends the frame loop and leaves the last frame up.</td></tr>
+<tr><td><code>update(options)</code></td><td>Takes the same options and changes only the ones given. Passing the same session IDs again leaves the artwork in place.</td></tr>
+<tr><td><code>stop()</code></td><td>Pauses the picture in place.</td></tr>
 <tr><td><code>start()</code></td><td>Sets it moving again.</td></tr>
-<tr><td><code>destroy()</code></td><td>Stops it for good, lets go of its listeners, and removes a canvas it made.</td></tr>
+<tr><td><code>destroy()</code></td><td>Stops it for good, lets go of its listeners, and removes the canvas it made.</td></tr>
 </tbody>
 </table>
 </div>
 <p>What it looks after itself:</p>
 <ul>
-<li><strong>Size.</strong> It draws at the size the canvas really is, follows it when that changes, and counts in pixels on the glass under any type setting. On a screen with finer pixels a small canvas is drawn finer, but never with more pixels than the whole panel has. How many stars, lines and sparks there are goes by area, so a 4 × 4 widget shows a piece of what the whole panel would show, not all of it squeezed in. Drift, on anything smaller than the whole panel, has its share of the lights by area and never fewer than one.</li>
+<li><strong>Size.</strong> The renderer follows the canvas size. It limits the full field to roughly 2560 × 720 pixels. Low Power scales each dimension down to 65%. The Agents widget crops the field to visible slots and keeps particle positions aligned with the full grid.</li>
 <li><strong>Rest.</strong> Nothing is drawn while the panel's page is hidden, and where the Mac is set to reduce motion there is one still frame. Call <code>stop()</code> yourself while the area the backdrop is in is covered or empty of it, and while <code>wm.seen()</code> is false: the backdrop does not know what the panel has put over the widget.</li>
-<li><strong>Colour.</strong> The ground is black and the light is the accent and a few fixed greys, as on the ambient page. Where the page shows through your widget (a Dusk or Glow background, or a theme's own, with widgets flat), a black ground would be a slab over it: pass <code>ground: false</code> there and the lights are drawn over whatever is behind. The Agents widget does this for its empty space. Draw your own content over it with the tokens as usual, and use <code>intensity</code> to keep it behind what matters: about 0.5 under text.</li>
+<li><strong>Colour.</strong> By default the picture uses the palette under <strong>Edit → Display → Colours</strong>. To choose one for a widget, pass <code>palette</code> in the options. The choices are <code>Theme</code>, <code>Tide</code>, <code>Iris</code>, <code>Sunset</code> and <code>Mist</code>. Where the page shows through your widget (a Dusk or Glow background, or a theme's own, with widgets flat), a black ground would be a slab over it: pass <code>ground: false</code> there and the lights are drawn over whatever is behind. The Agents widget does this for its empty space. Draw your own content over it with the tokens as usual, and use <code>intensity</code> to keep it behind what matters: about 0.5 under text.</li>
 </ul>
-<p>It is decoration. Twenty frames a second on a canvas the size of the whole panel is what the ambient page costs, so keep one to a widget.</p>
+<p>Use a positioned container for GPU rendering. A caller-owned 2D canvas or a device without WebGL 2 uses a live vector renderer. Motion stops when the page is hidden. The scripts ship with Wingmirror and need no network access. To rebuild the vendored TWGL helper from its pinned dependencies, run <code>npm ci --ignore-scripts</code> and <code>npm run build</code> in <code>tools/motion</code> only when updating it.</p>
 <h3 id="on-the-ambient-page">On the ambient page</h3>
 <p>The owner can place any widget on the ambient page, the one the panel shows when nothing is going on, over its backdrop. A widget there is drawn at the same sizes as on a page and gets its topics as usual, with two differences:</p>
 <ul>
@@ -358,7 +364,7 @@ wm.subscribe("sessions", (sessions) =&gt; backdrop.update({ sessions }));</code>
 <tr><td><code>pages</code></td><td><code>{ pages: [{ id, name, widgets }], current }</code>. <code>widgets</code> is the ids of the widgets on that page, in the order they were placed, one for each time a widget is there; <code>current</code> is the place in the list of the page on show.</td></tr>
 <tr><td><code>status</code></td><td><code>{ online, offline_since }</code>: whether the panel can reach the app on the Mac, and, while it cannot, the time it stopped answering (otherwise null). While <code>online</code> is false every other topic holds what it last had, so a figure drawn from them is as old as <code>offline_since</code>.</td></tr>
 <tr><td><code>cards</code></td><td>Notes agents have put on the panel, newest first: <code>[{ id, agent, session_id, title, text, progress, created_at, updated_at, expires_at }]</code>.</td></tr>
-<tr><td><code>connections</code></td><td>What is known of each agent's connection: <code>{ claude, codex, copilot, cursor, other }</code>, each <code>{ installed, seen }</code>. <code>installed</code> is true when the agent's hooks are all in place, false when they are not, and null when that is not known (always for <code>other</code>, which is any agent that reports without an adapter of its own, and for every agent on a run that was not told). <code>seen</code> is true once anything has been heard from the agent since the app started, and stays true after its sessions have gone. Two separate facts: hooks in place with nothing seen may only mean no session has been opened yet.</td></tr>
+<tr><td><code>connections</code></td><td>What is known of each agent's connection: <code>{ claude, codex, copilot, cursor, grok-build, other }</code>, each <code>{ installed, seen }</code>. <code>installed</code> is true when the agent's hooks are all in place, false when they are not, and null when that is not known (always for <code>other</code>, which is any agent that reports without an adapter of its own, and for every agent on a run that was not told). <code>seen</code> is true once anything has been heard from the agent since the app started, and stays true after its sessions have gone. Two separate facts: hooks in place with nothing seen may only mean no session has been opened yet.</td></tr>
 <tr><td><code>hidden</code></td><td>The sessions whose cards the owner has hidden and that are still away, oldest first: <code>[{ id, agent, project }]</code>. Empty when none are.</td></tr>
 <tr><td><code>tally</code></td><td>The last fourteen days, counted: <code>{ days: [{ day, held, outcomes, panel, elsewhere, sessions }] }</code>, oldest first, ending with today, and with a record for a day on which nothing happened. <code>day</code> is the local day as <code>YYYY-MM-DD</code>. <code>held</code> is how many requests were held for the owner. <code>outcomes</code> is <code>{ approved, denied, answered, answered_elsewhere, lapsed }</code>, counts of how they ended: the first three on the panel, <code>answered_elsewhere</code> at the keyboard or by the agent moving on while the request was still held, <code>lapsed</code> when the hold ran out unanswered. They can add up to less than <code>held</code>: a request still open, or one that ended with its session, is in none. <code>panel</code> and <code>elsewhere</code> are each <code>{ count, total_seconds, median_seconds }</code>, the time from a request being held to its being answered on the panel or elsewhere; the median is null when there were none, and for <code>elsewhere</code> the time is until the app learned of the answer, less the time the tool ran where Claude Code reports it, so at most what it took. <code>sessions</code> is <code>{ total, by_agent }</code>, the different sessions heard from that day and the same by agent name. Sent again when any figure changes and when the day does.</td></tr>
 <tr><td><code>system</code></td><td>The Mac's own figures, every two seconds while a widget that lists the topic is on a page: <code>{ cpu, cores, load, memory: { used_gb, total_gb, pressure, level }, disk: { free_gb, total_gb }, battery: { percent, charging, on_battery } or null, thermal, uptime_s, history: { cpu, memory } }</code>. Null until the first reading.</td></tr>

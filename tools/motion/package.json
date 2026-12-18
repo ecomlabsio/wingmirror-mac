@@ -1,0 +1,9 @@
+{
+  "name": "wingmirror-motion",
+  "private": true,
+  "scripts": { "build": "node build.cjs" },
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "twgl.js": "7.0.5"
+  }
+}

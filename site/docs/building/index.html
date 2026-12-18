@@ -57,6 +57,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -129,6 +131,8 @@
 <li><a href="/docs/codex/">Codex</a></li>
 <li><a href="/docs/github-copilot/">GitHub Copilot</a></li>
 <li><a href="/docs/cursor/">Cursor</a></li>
+<li><a href="/docs/grok-build/">Grok Build preview</a></li>
+<li><a href="/docs/assistant-progress/">Assistant updates</a></li>
 <li><a href="/docs/other-agents/">Other agents</a></li>
 </ul>
 <p class="label">The panel</p>
@@ -217,7 +221,8 @@ tools/demo-sessions.sh attention             # also: calm, one, many, eight, twe
 <p>Other ways to run it:</p>
 <pre tabindex="0"><code>WINGMIRROR_PORT=7399 swift run Wingmirror --headless   # no panel, only the server
 tools/fake-agent.sh allow     # replays a recorded Claude Code session; also deny, timeout, keyboard</code></pre>
-<p><code>--window</code> keeps the live instance in a window even with the Edge attached, whatever is chosen under <strong>Panel On</strong>. A spare-port run is always in a window and offers no choice of display.</p>
+<p><code>--ambient</code> opens the ambient page once on launch when the panel is available and no decision is waiting. Tap to return to the cards. Your usual idle delay stays the same.
+<code>--window</code> keeps the live instance in a window even with the Edge attached, whatever is chosen under <strong>Panel On</strong>. A spare-port run is always in a window and offers no choice of display.</p>
 <p><code>--view-size 1920x1080</code>, with <code>--snapshot</code>, draws the picture as a view of that size holds the panel, to check where it sits on a display of another shape. <code>--inject-tap</code> is then measured from that view's top left.</p>
 <p><code>tools/fake-agent.sh</code> answers its own request, which only the panel may do when there is one, so it needs a <code>--headless</code> run.</p>
 <p>To drive a windowed run from a script, choose its secret with <code>WINGMIRROR_PANEL_TOKEN=dev</code> and send it as the header <code>X-Wingmirror-Panel: dev</code>. Port 7317 never takes a secret from outside.</p>
@@ -307,7 +312,7 @@ Wingmirror diagnostics report &lt;log file&gt;             the diagnostics repor
 <p><code>swift test</code> covers the server's contract, the panel rules, the daily tally, the token scanner, the list of sessions kept across a restart, the reading of the Claude desktop app's records, the watching of Claude Code's own record of a session for a prompt answered at the keyboard, the MCP server driven from the outside, the installers for the four agents, screen placement, the widget kit, the display driver against a stand-in panel, terminal selection, the touch parser, and the diagnostics: what is said of a touch, what the panel may write and how fast, and the report made from a log. <code>WingmirrorAppTests</code> covers the app itself where that can be done without a person: the questions the menu asks before it acts and what each says, the menu bar mark with and without its dot, the count of sessions waiting against a bus started for the test, the setup window's wording and its test question, the words for where the panel is and the choices under <strong>Panel On</strong>, finding a session's process, the window that connects a Shopify store, and what an exported layout leaves out. Every bus a test starts takes a free port, never 7317. Three of its tests draw pictures for looking at and are skipped unless <code>WINGMIRROR_TEST_PICTURES</code> names a folder. The parsers are pinned to payloads captured from real sessions and the real panel, kept in <code>Tests/fixtures/</code> with paths and ids replaced. Those with no capture yet are listed under <a href="/docs/status/">Status and known limits</a>. <code>WingmirrorShopifyTests</code> covers the Shopify client against made-up answers in the shapes a real store gave: the fixed queries, both ways of signing in, every refusal and pause, the figures made from the answers, and the provider's pace. No test touches the network or the Keychain.</p>
 <h2 id="the-website">The website</h2>
 <p>The static website lives in <code>site/</code>. Edit the landing page in <code>site/index.html</code>. For the manual, edit <code>docs/manual.md</code>, <code>docs/widget-authoring.md</code>, <code>docs/integrations.md</code>, <code>docs/ROADMAP.md</code> or <code>tools/site-docs.css</code>. Register new second-level manual headings in the page list in <code>tools/make-site-docs.py</code>. That script uses Python 3 to generate the pages and search index in <code>site/docs/</code> and write <code>site/sitemap.xml</code>.</p>
-<p>Keep the landing page, <a href="/docs/overview/#quick-start">Quick start</a> and <a href="/docs/install/#install">installation guide</a> in sync. Distinguish the stable download from the preview build instructions.</p>
+<p>Keep the landing page, <a href="/docs/overview/#quick-start">Quick start</a> and <a href="/docs/install/#install">installation guide</a> in sync.</p>
 <p>Run these commands from the repository root and include generated changes with their source files.</p>
 <pre tabindex="0"><code>python3 tools/make-site-docs.py
 python3 tools/make-site-docs.py --check
@@ -315,7 +320,7 @@ python3 tools/check-site.py</code></pre>
 <p>CI runs the last two checks offline. The generator checks for stale output and unsupported Markdown. The site check covers local links, fragments, assets, page metadata, the sitemap and the install instructions. Review external references separately to make sure they still open the intended pages.</p>
 <p>To preview at <code>http://127.0.0.1:8000/</code>, run the following command. Stop the server with Control-C.</p>
 <pre tabindex="0"><code>python3 -m http.server --directory site --bind 127.0.0.1 8000</code></pre>
-<p>Run <code>python3 tools/check-site.py --public-source</code> before deploying the website. This additional network check verifies that GitHub returns the same commit on <code>main</code> to a signed-out visitor as your clean checkout. It also checks that the v1.0.2 release is public and stable.</p>
+<p>Run <code>python3 tools/check-site.py --public-source</code> before deploying the website. This additional network check verifies that GitHub returns the same commit on <code>main</code> to a signed-out visitor as your clean checkout. It also checks that the v1.1.0 release is public and stable.</p>
 <p>After a deployment, <code>python3 tools/check-site.py --live</code> compares the published pages and selected assets on <code>wingmirror.app</code> with the local files and checks the missing-page response. It sends no requests to third-party sites.</p>
 <h2 id="source-layout">Source layout</h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
@@ -342,8 +347,8 @@ python3 tools/check-site.py</code></pre>
 </div>
 <p>The panel is plain HTML, CSS and JavaScript served by the app, with no build step. The app is one Swift package using Apple frameworks only.</p>
 <h2 id="making-a-release">Making a release</h2>
-<p>This is a packaging step for maintainers. For a local install, <a href="/docs/install/#from-a-release">use the download</a> or <a href="/docs/install/#from-source">build from source</a>. The following example creates <code>dist/Wingmirror-1.0.2.dmg</code> with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.</p>
-<pre tabindex="0"><code>tools/make-release.sh 1.0.2</code></pre>
+<p>This is a packaging step for maintainers. For a local install, <a href="/docs/install/#from-a-release">use the download</a> or <a href="/docs/install/#from-source">build from source</a>. The following example creates <code>dist/Wingmirror-1.1.0.dmg</code> with the app and a link to Applications. A test build stops if a file with that name exists. A distribution build replaces the previous image only after verification. The app is built in a temporary folder, leaving your installed copy alone.</p>
+<pre tabindex="0"><code>tools/make-release.sh 1.1.0</code></pre>
 <p>The script accepts these environment variables.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table. On a small screen it scrolls sideways.">
 <table class="cols-2">
@@ -358,7 +363,7 @@ python3 tools/check-site.py</code></pre>
 </tbody>
 </table>
 </div>
-<p>For distribution, use a Developer ID Application identity and a saved Keychain profile. The script checks the signature and team of the app and disk image, hardened runtime, stapled ticket and Gatekeeper before replacing the output. You can repeat the checks with <code>tools/verify-release.sh dist/Wingmirror-1.0.2.dmg 1.0.2</code>. Test a fresh installation on a separate Mac before announcing the download.</p>
+<p>For distribution, use a Developer ID Application identity and a saved Keychain profile. The script checks the signature and team of the app and disk image, hardened runtime, stapled ticket and Gatekeeper before replacing the output. You can repeat the checks with <code>tools/verify-release.sh dist/Wingmirror-1.1.0.dmg 1.1.0</code>. Test a fresh installation on a separate Mac before announcing the download.</p>
 <p>Without a Developer ID, the image is unsigned and the app uses the local development identity if available, otherwise an ad hoc signature. Keep these builds for local packaging tests. The script prints the image's size and SHA-256 and leaves publication to the maintainer.</p>
 </article>
 <nav class="doc-pager" aria-label="Previous and next page">

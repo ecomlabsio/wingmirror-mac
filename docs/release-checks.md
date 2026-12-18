@@ -4,7 +4,8 @@ Use an isolated test profile and sample sessions for integration checks. Port 73
 
 ## Every build
 
-- Check a fresh layout with **Effects** and **Animate backdrops** on. Save a still background, reopen and confirm it stays still while clocks, session changes and approvals continue. Check macOS Reduce Motion and the panel cover. Compare idle CPU with the prior release on the same layout.
+- On the Edge, compare **Normal** and **Low Power** with the same clock, palette and sessions. Confirm Ambient is visible during both runs. Record build, interval length and session activity. Keep WindowServer separate and flag outliers. [Performance notes](PERFORMANCE.md).
+- Test migration from **Animate backdrops** off, each motion mode, Reduce Motion, sleep and wake. Under **Off**, the clock and approval cards should still update. Check that a full grid stops background drawing and freeing a slot resumes it.
 
 - Test Claude quota with just a weekly figure, a true five-hour zero, a partial report and a reset while idle. Confirm the weekly ring stays current and a fresh reading replaces the waiting state.
 - Check the release notes menu item opens the matching version, issues and roadmap. Verify the tagged source and update check without GitHub credentials.
@@ -30,10 +31,10 @@ Use an isolated test profile and sample sessions for integration checks. Port 73
 - After a change to the headline or sample request, run `node tools/make-site-share.cjs` with Playwright and Chromium available. Inspect the 1200 × 630 share image. Playwright is only needed for this optional refresh.
 - At 320, 375, 390 and 1280 pixels, try both demo answers and replay. Check the stable download and checksum links, source build steps, quick start, store layout and update instructions. Confirm the copy button copies exactly the commands shown. Follow a search result with the keyboard. Disable scripts and check navigation still works. Open a deep link and check the heading clears the header.
 - Before publishing source, review the files, history, branches, author details, pull requests and workflow logs that visitors will see. Build and test from a fresh checkout. Publish only the reviewed source.
-- Once the source and the stable tag are public, run `python3 tools/check-site.py --public-source` from a clean checkout of the published commit. Try the first install steps signed out on a Mac before publishing the site. Check that the download points to the verified stable disk image and the preview links lead to the separate build instructions.
+- Once the source and the stable tag are public, run `python3 tools/check-site.py --public-source` from a clean checkout of the published commit. Try the first install steps signed out on a Mac before publishing the site. Check that the download points to the verified stable disk image and the optional integration guides point to the installed app.
 - Publish only `site/` as the web root. Its Caddyfile handles directory redirects and missing pages. After the deployment succeeds, run `python3 tools/check-site.py --live` from the same checkout. Review changed external links separately in a signed-out browser.
 
 ## Before distribution
 
 - Use a test store to exercise credential replacement, a failed removal, retry and disconnect during a refresh. Verify that polling stops and no stale figures return.
-- Run `tools/verify-release.sh dist/Wingmirror-1.0.2.dmg 1.0.2` on the final disk image. Recheck its SHA-256 after downloading it anonymously. Check first launch on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.
+- Verify the final disk image with the exact version being distributed. For 1.1.0, run `tools/verify-release.sh dist/Wingmirror-1.1.0.dmg 1.1.0`. Recheck its SHA-256 after downloading it anonymously. Check first launch on a clean Mac. Verify first launch, Input Monitoring, login, updates and uninstall. Record the commit, build number, OS, hardware and any checks still outstanding.
