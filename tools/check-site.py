@@ -20,6 +20,7 @@ TOUR = "/panel/tour.mp4"
 VIEWS = {f"/panel/{name}.png" for name in ("agents", "review", "usage", "store", "desk")}
 REPO = "ecomlabsio/wingmirror-mac"
 SOURCE = "https://github.com/" + REPO
+PRODUCT_HUNT = "https://www.producthunt.com/products/wingmirror?embed=true&utm_source=embed&utm_medium=post_embed"
 VERSION = "v1.1.0"
 RELEASE = f"{SOURCE}/releases/tag/{VERSION}"
 DOWNLOAD = f"{SOURCE}/releases/download/{VERSION}/Wingmirror-{VERSION[1:]}.dmg"
@@ -102,7 +103,7 @@ class Page(HTMLParser):
         if url in ("/", "/docs/install/") and CHECKSUM not in links:
             self.errors.append(f"{self.path}: missing the disk image checksum")
         if url == "/":
-            for link in ("#install", "#release", "#how", "#panel", SOURCE, RELEASE, CHANGELOG, ISSUES, BUG_REPORT, SECURITY_REPORT, "/docs/grok-build/", "/docs/assistant-progress/", "/docs/status/#background-performance", "/docs/troubleshooting/", "/docs/install/#from-a-release", "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
+            for link in ("#install", "#release", "#how", "#panel", PRODUCT_HUNT, SOURCE, RELEASE, CHANGELOG, ISSUES, BUG_REPORT, SECURITY_REPORT, "/docs/grok-build/", "/docs/assistant-progress/", "/docs/status/#background-performance", "/docs/troubleshooting/", "/docs/install/#from-a-release", "/docs/install/#from-source", "/docs/status/", "/docs/roadmap/"):
                 if link not in links:
                     self.errors.append(f"{self.path}: missing launch link {link}")
         if url == "/docs/assistant-progress/" and not set(ASSISTANT_FILES).issubset(links):

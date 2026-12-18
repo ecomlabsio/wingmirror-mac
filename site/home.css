@@ -73,6 +73,38 @@ figure > .caption { margin-top: 22px; }
 /* Fit the original demo over the display in the 1536 × 1024 desk mockup. */
 .edge-frame .edge-screen { position: absolute; left: 6%; top: 28.7%; width: 89.2%; height: 37.6%; }
 
+/* Product Hunt launch card */
+.launch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 18px 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.launch img { border-radius: 12px; }
+.launch h2 { font: 600 19px/1.3 var(--text); }
+.launch p { color: var(--soft); font-size: 16px; }
+.launch a {
+  background: #ff6154;
+  color: var(--bg);
+  text-decoration: none;
+  text-align: center;
+  font: 600 16px/1.35 var(--text);
+  padding: 12px 18px;
+  border-radius: 999px;
+}
+.launch a:hover { background: #ff887e; }
+.launch a span { margin-left: 4px; }
+@media (max-width: 760px) {
+  .launch { grid-template-columns: auto minmax(0, 1fr); padding: 16px; gap: 14px; margin-top: 32px; }
+  .launch img { width: 48px; height: 48px; }
+  .launch p { font-size: 15px; }
+  .launch a { grid-column: 1 / -1; padding-inline: 8px; font-size: 15px; }
+}
+
 /* The working example uses the same card styles as the illustrations. */
 .example { --u: 14px; font: 400 14px/1.3 var(--mono); color: var(--p-fg); min-width: 0; }
 .example .glass { padding: 14px; gap: 12px; grid-template-columns: 0.9fr 1.1fr; }
