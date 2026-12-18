@@ -11,6 +11,15 @@
 	encode zstd gzip
 	respond /health 200
 
+	# Keep the counters on this origin. Only recognise the fixed event vocabulary.
+	# Railway can aggregate these 204 responses without another access log.
+	@count {
+		method POST
+		header X-Wingmirror-Count 1
+		path_regexp ^/_counts/(view/(home|docs)|download/(hero|install|docs))/(producthunt|github|x|linkedin|facebook|reddit|hackernews|ecomlabs|search|internal|direct|other)$
+	}
+	respond @count 204
+
 	header {
 		-Server
 		X-Content-Type-Options nosniff

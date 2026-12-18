@@ -46,6 +46,7 @@ class Page(HTMLParser):
         self.ids = set()
         self.sections = set()
         self.links = []
+        self.counters = 0
         self.meta = {}
         self.text = []
 
@@ -58,6 +59,8 @@ class Page(HTMLParser):
             self.ids.add(a["id"])
             if tag in ("h2", "h3", "h4") and a["id"]:
                 self.sections.add(a["id"])
+        if tag == "script" and a.get("src") == "/counts.js":
+            self.counters += 1
         if tag == "base":
             self.errors.append(f"{where}: base changes the meaning of local URLs")
         if tag == "img" and not (a.get("src") or a.get("srcset")):
@@ -97,6 +100,8 @@ class Page(HTMLParser):
             self.errors.append(f"{self.path}: stale access or download wording")
         if url in ("/", "/docs/install/") and " && ".join(BUILD) not in text:
             self.errors.append(f"{self.path}: include the complete first install commands in order")
+        if self.counters != (0 if url == "/404.html" else 1):
+            self.errors.append(f"{self.path}: load one site counter per page, except the 404 page")
         links = {link for _, link, anchor in self.links if anchor}
         if url in ("/", "/docs/overview/", "/docs/install/") and DOWNLOAD not in links:
             self.errors.append(f"{self.path}: missing the stable Mac download")

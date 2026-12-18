@@ -1302,6 +1302,12 @@ Wingmirror handles session and approval data on your Mac. There is no Wingmirror
 - **Actions are yours alone.** What the action grid's buttons run is defined in a file on the Mac. The panel never sees the commands, only the buttons' names and icons.
 - **Your logo is shown as a picture only.** An SVG chosen as a logo can run no script and load nothing.
 
+### Website statistics
+
+The Wingmirror app has no analytics. On wingmirror.app we count visible page loads and clicks on Mac download links. Your browser sends our site a page or button category and a broad source such as Product Hunt, GitHub, search or direct/unknown. The counter sends no full referring address, search terms or visitor ID. It uses no cookies, browser storage or external analytics scripts. It skips these events when Global Privacy Control or Do Not Track is enabled. Downloads work without the counter.
+
+Our host, Railway, keeps ordinary HTTP request logs for 30 days, including IP addresses and browser information. We use aggregate counts of distinct network addresses to estimate reach. Several people can share an address and one person can use more than one. A click tells us that someone followed a link. GitHub serves the file separately. Neither figure tells us how many people installed the app.
+
 ## Writing your own widgets
 
 A widget is a folder with two files, `manifest.json` and `index.html`, in `~/Library/Application Support/Wingmirror/widgets/`. The panel scans for changes every two seconds. Each folder must pass the same checks as `widget validate`. It may contain at most 500 regular files, 500 subfolders and 32 MiB in total. Unreadable files, symbolic links inside the folder or incomplete scans keep it off the panel.
